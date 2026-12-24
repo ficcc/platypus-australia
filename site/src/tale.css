@@ -92,7 +92,11 @@ body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 3
 }
 /* A phone on its side. */
 @media (max-height: 599px) and (orientation: landscape) {
-  .tall .card { width: min(400px, 44vw); --pad: 18px; padding: 12px var(--pad) 2px; }
+  /* At the bottom, so that the sources have room above. */
+  .tall .card { top: auto; bottom: calc(var(--under) + 14px); translate: none; width: min(400px, 44vw); --pad: 18px; padding: 12px var(--pad) 2px; }
+  .tall .foot .why > div { max-height: calc(100vh - var(--menu) - 76px); max-height: calc(100svh - var(--menu) - 76px); }
+  /* Here "Keep scrolling" may need a line of its own. */
+  .tall #dry .foot .why > div { max-height: calc(100vh - var(--menu) - 112px); max-height: calc(100svh - var(--menu) - 112px); }
   .tall .beat h3 { font-size: 26px; }
   .tall .beat p { margin-top: 6px; font-size: 16px; line-height: 1.35; }
   .tall .beat[data-chapter]::before { margin-bottom: 4px; font-size: 15px; }

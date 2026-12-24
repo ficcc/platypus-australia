@@ -13,6 +13,8 @@ export interface PondLook {
   /** How many platypuses are in it. Part of one is a platypus on its way out. */
   platypuses: number;
   time: number;
+  /** How green the land is after rain, 0 to 1. */
+  lush?: number;
   /** There are no words on the picture. */
   alone?: boolean;
 }
@@ -102,6 +104,8 @@ function tufts(seed: number, many: number, from: number, to: number): Blade[] {
 }
 /** Round the bank, where it is green while there is water. */
 let bank: Blade[] = [];
+/** Further away, after rain. */
+let meadow: Blade[] = [];
 function drawGrass(ctx: Ctx, { x, y, r }: Box, blades: Blade[], colour: string, time: number): void {
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(1, r * 0.0055);
@@ -222,11 +226,17 @@ export function swimmersIn(k: number, time: number): { x: number; y: number; ang
 }
 
 /** A pond from above. It is a drawing, not the shape of a real one. */
-export function drawPond(ctx: Ctx, { w, h }: Size, { level, platypuses, time, alone }: PondLook): void {
+export function drawPond(ctx: Ctx, { w, h }: Size, { level, platypuses, time, lush = 0, alone }: PondLook): void {
   const box = pondBox(w, h, alone);
   const { x, y, r } = box;
   const k = reachOf(clamp(level));
   ctx.drawImage(keep(ctx, { w, h }, 'land', x, (g) => paintLand(g, { w, h }, box)), 0, 0, w, h);
+  if (lush > 0) {
+    ctx.fillStyle = `rgb(66 96 52 / ${0.5 * lush})`;
+    ctx.fillRect(0, 0, w, h);
+    if (!meadow.length) meadow = tufts(17, 70, 1.14, 2.6);
+    drawGrass(ctx, box, meadow, `rgb(134 166 88 / ${0.75 * lush})`, time);
+  }
   if (k > 0) drawDamp(ctx, box, k);
   if (!bank.length) bank = tufts(4, 64, 1.05, 1.12);
   drawGrass(ctx, box, bank, tint(STRAW, GREEN, rise(0.25, 0.95, level)), time);

@@ -122,5 +122,48 @@
       }
     ],
     "ours": "The sparks are our drawing. Electricity this weak cannot be seen, and nobody knows what it feels like to a platypus."
+  },
+  "rain": {
+    "facts": [
+      {
+        "id": "rain-ponds",
+        "text": "Rain filled the ponds at Tidbinbilla again, so the platypuses could go home.",
+        "authors": "Caroline Tang, UNSW",
+        "year": 2020,
+        "title": "More rescue missions possible as platypuses rehomed",
+        "url": "https://www.unsw.edu.au/newsroom/news/2020/05/more-rescue-missions-possible-as-platypuses-rehomed",
+        "where": "The paragraph about rain",
+        "label": "Zoo or university",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "rain-filled",
+        "text": "In May 2020 a news story also said that rain had filled the streams and ponds there.",
+        "authors": "Michael Weaver, Region",
+        "year": 2020,
+        "title": "Platypus visitors return home to Tidbinbilla after summer rescue mission",
+        "url": "https://region.com.au/platypi-return-home-to-tidbinbilla-after-rescue-mission/373812/",
+        "where": "The paragraph about recent rainfall",
+        "label": "News report",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "This pond is our drawing, not a real one. We do not know if any pond at Tidbinbilla dried out completely."
+  },
+  "fill": {
+    "facts": [
+      {
+        "id": "fill-rain",
+        "text": "By the start of May 2020, rain had filled the ponds again.",
+        "authors": "Caroline Tang, UNSW",
+        "year": 2020,
+        "title": "More rescue missions possible as platypuses rehomed",
+        "url": "https://www.unsw.edu.au/newsroom/news/2020/05/more-rescue-missions-possible-as-platypuses-rehomed",
+        "where": "The paragraph about rain",
+        "label": "Zoo or university",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "This pond is our drawing, not a real one. Here it fills in ten seconds. A real pond takes much longer."
   }
 }

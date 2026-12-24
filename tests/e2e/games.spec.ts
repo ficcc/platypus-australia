@@ -138,6 +138,81 @@ test('nothing moves by itself in the hunt with less motion, but it can be won', 
   await expect(says(page)).toHaveText('Five! You found them all with your eyes shut.');
 });
 
+/* ---- Fill the pond ---- */
+
+const level = async (page: Page) => Number(await page.locator('#fill-pad').getAttribute('data-level'));
+/** Starts the rain, and gives back what stops it. */
+async function makeItRain(page: Page, way: Way): Promise<() => Promise<unknown>> {
+  await toGame(page, 'fill');
+  if (way === 'keys') { await page.locator('#fill-go').focus(); await page.keyboard.press('Space'); return () => page.keyboard.press('Space'); }
+  const sky = (await page.locator('#fill-sky').boundingBox())!;
+  const at = { x: sky.x + sky.width * 0.4, y: sky.y + sky.height * 0.5 };
+  if (way === 'mouse') { await page.mouse.move(at.x, at.y); await page.mouse.down(); return () => page.mouse.up(); }
+  const phone = await page.context().newCDPSession(page);
+  await phone.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+  // A finger never lies quite still.
+  await phone.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x + 3, y: at.y + 14 }] });
+  return () => phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+for (const way of ['finger', 'mouse', 'keys'] as const) {
+  test(`the pond can be filled with ${way === 'finger' ? 'a finger' : way === 'mouse' ? 'the mouse' : 'the keyboard'}, and stays full`, async ({ page, isMobile }) => {
+    test.skip(isMobile !== (way === 'finger'), 'the other size does this');
+    const problems = problemsOn(page);
+    await openStory(page);
+    await toGame(page, 'fill');
+    await expect(page.locator('#fill-say')).toHaveText('The pond is empty.');
+    const top = await page.evaluate(() => scrollY);
+    const stop = await makeItRain(page, way);
+    await expect(page.locator('#fill-say')).toHaveText('The water climbs over its old edges.', { timeout: 8_000 });
+    await expect(page.locator('#fill-say')).toHaveText('Full again. A good place for a platypus.', { timeout: 14_000 });
+    if (way !== 'keys') await stop();
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+    expect(await level(page)).toBe(1);
+    await expect(page.locator('#fill-go')).toBeHidden();
+    await toPart(page, 'zoo', 0.5);
+    await toGame(page, 'fill');
+    expect(await level(page)).toBe(1);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('a pond left half way keeps its water, and rains only while somebody wants it to', async ({ page, isMobile }) => {
+  await openStory(page);
+  const stop = await makeItRain(page, isMobile ? 'finger' : 'mouse');
+  await expect.poll(() => level(page)).toBeGreaterThan(0.12);
+  await stop();
+  await page.waitForTimeout(700);
+  const was = await level(page);
+  expect(was).toBeLessThan(0.5);
+  await page.waitForTimeout(500);
+  expect(await level(page)).toBe(was);
+  await toPart(page, 'dry', 0.2);
+  await page.waitForTimeout(500);
+  await toGame(page, 'fill');
+  expect(await level(page)).toBe(was);
+  // One short press of the button keeps it raining, until the next.
+  await page.locator('#fill-go').click();
+  await expect(page.locator('#fill-go')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => level(page)).toBeGreaterThan(was + 0.08);
+  await page.locator('#fill-go').click();
+  await expect(page.locator('#fill-go')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a finger on the sky makes rain and does not scroll, until the pond is full. On the land it scrolls', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'needs a finger');
+  await openStory(page);
+  await toGame(page, 'fill');
+  const touch = (id: string) => page.locator(id).evaluate((e) => getComputedStyle(e).touchAction);
+  expect(await touch('#fill-sky')).toBe('none');
+  expect(await touch('#fill-pad')).toBe('pan-y');
+  const [sky, pad] = [(await page.locator('#fill-sky').boundingBox())!, (await page.locator('#fill-pad').boundingBox())!];
+  expect(sky.height).toBeLessThan(pad.height * 0.45);
+  const stop = await makeItRain(page, 'finger');
+  await expect(page.locator('#fill-say')).toHaveText(/^Full again/, { timeout: 16_000 });
+  await stop();
+  await expect(page.locator('#fill-sky')).toBeHidden();
+});
+
 /* ---- Every game ---- */
 
 test('if the games do not load, the words stay and the page says so', async ({ page }) => {

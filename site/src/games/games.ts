@@ -2,6 +2,7 @@ import { byId } from '../dom.ts';
 import type { Frames } from '../frames.ts';
 import type { Story } from '../story.ts';
 import type { GameId } from '../tale.ts';
+import { mountFill } from './fill.ts';
 import { mountHunt } from './hunt.ts';
 
 export interface Game {
@@ -11,7 +12,7 @@ export interface Game {
 /** What every game is given: whether nothing may move by itself, and how sharp its picture may be. */
 export interface Table { calm: boolean; step: () => number }
 
-const GAMES: Partial<Record<GameId, (table: Table) => Game>> = { hunt: mountHunt };
+const GAMES: Partial<Record<GameId, (table: Table) => Game>> = { hunt: mountHunt, fill: mountFill };
 
 /** Runs the games that are on show, and only those. */
 export function mountGames(story: Story, frames: Frames, calm: boolean): void {

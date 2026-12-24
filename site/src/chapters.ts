@@ -2,6 +2,7 @@ import { byId } from './dom.ts';
 import { clamp, fitCanvas, mix, rise, type Paper } from './draw/canvas.ts';
 import { drawPond } from './draw/pond.ts';
 import { drawPool } from './draw/pool.ts';
+import { drawDrops, rainAt } from './draw/rain.ts';
 import type { Frames } from './frames.ts';
 import type { Story } from './story.ts';
 import type { PartId } from './tale.ts';
@@ -17,9 +18,20 @@ const dry: Painter = (ctx, { w, h, p, time, calm }) =>
 const zoo: Painter = (ctx, { w, h, p, time, calm }) =>
   drawPool(ctx, { w, h }, { gone: 3 * clamp((p - 0.5) / 0.36), grown: rise(0.74, 1, p), time, alone: calm });
 
-export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo };
+/** The empty bed. Then it rains on it, but it does not fill: that is for the child to do. */
+const rain: Painter = (ctx, { w, h, p, time, calm }) => {
+  drawPond(ctx, { w, h }, { level: 0, platypuses: 0, time, alone: calm });
+  const amount = rise(0.36, 0.7, p);
+  if (amount <= 0) return;
+  // The mud gets darker as it gets wet.
+  ctx.fillStyle = `rgb(20 34 40 / ${0.46 * amount})`;
+  ctx.fillRect(0, 0, w, h);
+  drawDrops(ctx, rainAt(time, amount, { w, h }), { size: Math.min(34, w * 0.055), long: 20 });
+};
+
+export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo, rain };
 /** The moment shown when nothing may move. */
-export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8 };
+export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, rain: 1 };
 /** Late enough that every ring on the water has spread. */
 const STILL_TIME = 20;
 
