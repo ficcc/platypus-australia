@@ -1,0 +1,149 @@
+/* The front page: a platypus to explore, the seven chapters, and the way to everything else. */
+main { font-size: 19px; line-height: 1.42; overflow-x: clip; }
+main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
+main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; padding: 13px 24px; font-size: 19px; }
+.soft { border: 1.5px solid rgb(246 244 230 / .5); background: rgb(12 33 31 / .6); }
+
+#meet { position: relative; background: var(--moss); }
+#pond-stage { position: relative; height: calc(100vh - 74px); height: calc(100svh - 74px); min-height: 560px; overflow: clip; background: linear-gradient(#2f5a4e, #35573f 55%, #4c4a2a); }
+#pond-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#pond { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab; opacity: 0; transition: opacity .5s; }
+#pond.held { cursor: grabbing; }
+#pond:focus-visible { outline-offset: -6px; }
+[data-platypus="ready"] #pond { opacity: 1; }
+/* It goes once the 3D is there, not before, so nothing shows through between them. */
+[data-platypus="ready"] #pond-still img { opacity: 0; transition: opacity 0s .5s; }
+#pond-stage #menu { position: absolute; z-index: 4; inset: 0 0 auto; background: linear-gradient(rgb(12 33 31 / .75), rgb(12 33 31 / .5) 60%, transparent); }
+#intro { position: absolute; z-index: 3; left: var(--edge); top: 50%; translate: 0 -54%; width: min(420px, 34vw); display: grid; gap: 16px; justify-items: start; pointer-events: none; }
+#intro > * { pointer-events: auto; }
+#intro h1 { font-size: clamp(40px, 5.2vw, 76px); }
+
+/* The parts of the platypus: a plain list until the script turns each one into a card. */
+#parts { list-style: none; padding: 32px var(--edge); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px 32px; }
+#parts h2 { font-size: clamp(28px, 3vw, 42px); }
+#parts h2:focus-visible { outline: none; }
+#parts p { margin-top: 10px; }
+
+#chapters { padding: 26px var(--edge) 64px; background: linear-gradient(var(--moss), var(--pond) 420px); }
+#chapters > h2 { font-size: clamp(30px, 3.2vw, 46px); padding: 0 0 22px; }
+.tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+/* Seven is four and three. */
+.tiles li { grid-column: span 4; position: relative; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #2b5349; }
+.tiles li:nth-child(-n + 4) { grid-column: span 3; }
+.tiles img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.tiles :is(h3, p) { margin: 16px 18px 0; }
+.tiles h3 { font-size: clamp(23px, 2.1vw, 30px); }
+.tiles p { margin: 6px 18px 18px; color: var(--quiet); font-size: 18px; }
+/* The chapter's link covers its card. The game's button lies on top of it. */
+.tiles h3 a { color: var(--text); text-decoration: none; }
+.tiles h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.tiles h3 a:focus-visible { outline: none; }
+.tiles h3 a:focus-visible::after { outline: 3px solid var(--wattle); outline-offset: -3px; }
+.tiles li:hover h3 a { text-decoration: underline; text-underline-offset: 4px; }
+.tiles .go { align-self: start; min-height: 44px; margin: auto 18px 18px; padding: 10px 18px; font-size: 18px; position: relative; z-index: 1; }
+
+#curious { padding: 48px var(--edge) 56px; display: grid; gap: 22px; background: var(--deep); }
+#curious h2 { font-size: clamp(28px, 3vw, 40px); }
+#curious ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+#curious a { display: inline-block; padding: 9px 0; font-size: 21px; }
+
+@media (max-width: 760px) {
+  main { font-size: 17px; }
+  #chapters > h2 { padding-bottom: 16px; }
+  .tiles { gap: 12px; }
+  .tiles li, .tiles li:nth-child(-n + 4) { grid-column: span 6; }
+  .tiles li:first-child { grid-column: 1 / -1; }
+  .tiles img { aspect-ratio: 4 / 3; }
+  .tiles li:first-child img { aspect-ratio: 2 / 1; }
+  .tiles h3 { font-size: 21px; margin: 12px 12px 0; }
+  .tiles p { margin: 6px 12px 12px; font-size: 16px; line-height: 1.3; }
+  .tiles .go { margin: auto 12px 13px; padding: 9px 12px; font-size: 16px; }
+  #curious ul { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+
+/* ---- Exploring: the parts are cards beside the platypus, opened from its dots or from a row of names. ---- */
+/* Folded away until the script turns them into cards. If it never comes, they unfold by themselves. */
+@media (scripting: enabled) { #meet:not(.exploring) #parts { animation: unfold 1ms 4s backwards; } }
+@keyframes unfold { from { max-height: 0; padding-block: 0; overflow: hidden; visibility: hidden; } }
+.exploring #parts { display: block; padding: 0; }
+.exploring #parts li { display: none; }
+.exploring #parts li.on { position: absolute; z-index: 3; left: var(--edge); top: 50%; translate: 0 -50%; width: min(400px, 36vw); max-height: calc(100% - 120px); overflow: auto; display: grid; gap: 14px; padding: 24px 26px; border-radius: 14px; background: rgb(12 33 31 / .92); }
+.exploring #parts p { margin-top: 0; }
+.exploring .why { margin-top: 0; }
+.exploring .why > div { width: auto; padding: 4px 0 0; background: none; }
+.controls { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+#dots { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+#dots button { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; display: grid; place-items: center; border: 0; background: none; pointer-events: auto; touch-action: pan-y pinch-zoom; user-select: none; transition: opacity .3s; }
+#dots i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; background: var(--wattle); }
+#dots span { position: absolute; left: 42px; top: 50%; translate: 0 -50%; padding: 3px 10px; border-radius: 6px; background: rgb(12 33 31 / .85); color: var(--text); font-size: 17px; white-space: nowrap; }
+/* Where the dots are close together, their names go different ways. */
+#dots button:is(:nth-child(2), :nth-child(6)) span { left: 50%; top: -8px; translate: -50% -50%; }
+#dots button:hover span { background: var(--wattle); color: var(--on-wattle); }
+#dots .found i { background: #fff; }
+#dots .back, .near #dots .on { visibility: hidden; opacity: 0; }
+.near #dots button:not(.on, .back) { opacity: .4; }
+.near #dots span { display: none; }
+
+#hint { position: absolute; z-index: 3; right: var(--edge); bottom: 20px; display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 8px; background: rgb(12 33 31 / .7); font-size: 17px; white-space: nowrap; pointer-events: none; }
+#hint svg { width: 40px; height: 24px; }
+.near #hint, .spun #hint { visibility: hidden; }
+
+#chips { position: absolute; z-index: 4; inset: auto 0 16px; display: none; gap: 8px; overflow-x: auto; padding: 4px var(--edge); scrollbar-width: none; }
+#chips button { flex: none; min-height: 44px; padding: 9px 15px; border-radius: 22px; border: 1.5px solid rgb(246 244 230 / .45); background: rgb(12 33 31 / .85); font-size: 17px; }
+#chips .found { border-color: var(--wattle); }
+#chips [aria-pressed="true"] { background: var(--wattle); }
+[data-platypus="flat"] #chips, [data-platypus="still"] #chips { display: flex; }
+@keyframes appear { from { visibility: hidden; opacity: 0; } }
+
+@media (min-width: 1200px) { [data-platypus="still"] #chips { animation: appear .3s 1.5s backwards; } }
+@media (prefers-reduced-motion: no-preference) {
+  #dots i { animation: call 2.2s infinite; }
+  #dots .found i { animation: none; }
+  #hint svg { animation: sway 2.6s ease-in-out infinite; }
+  @keyframes call { 0% { box-shadow: 0 0 0 0 rgb(255 210 74 / .8); } 75%, 100% { box-shadow: 0 0 0 20px rgb(255 210 74 / 0); } }
+  @keyframes sway { 50% { transform: translateX(8px); } }
+}
+@media (max-width: 760px) {
+  .exploring #parts h2 { font-size: 28px; }
+  .controls :is(.go, .soft) { min-height: 48px; padding: 10px 14px; font-size: 17px; }
+  .row { gap: 8px; }
+  #dots i { width: 20px; height: 20px; }
+}
+/* Too narrow for names on the platypus: they are in a row below it. */
+@media (max-width: 1199px) {
+  #dots span { display: none; }
+  #chips { display: flex; }
+  #hint { bottom: 76px; }
+  .exploring #parts li.on { top: calc(50% - 16px); max-height: calc(100% - 150px); }
+}
+/* Upright: words above the platypus, the open card below it. front/screen.ts has the same rule. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  #pond-stage { height: calc(100vh - 64px); height: calc(100svh - 64px); min-height: 480px; }
+  #intro { inset: 62px var(--edge) auto; width: auto; translate: none; gap: 8px; }
+  #intro h1 { font-size: clamp(38px, 7vw, 60px); }
+  #intro p { max-width: 34ch; }
+  #chips { inset: auto 0 12px; }
+  #hint { inset: auto auto 72px 50%; translate: -50%; }
+  .exploring #parts li.on { inset: auto var(--edge) 78px; margin: 0 auto; translate: none; width: auto; max-width: 560px; max-height: min(58%, 400px); gap: 10px; padding: 16px 18px; }
+}
+@media (max-width: 760px) and (orientation: portrait) { #intro .go { min-height: 46px; padding: 10px 20px; font-size: 18px; } }
+@media (max-height: 680px) and (orientation: portrait) { #intro h1 { font-size: 32px; } #intro #invite { display: none; } }
+/* A phone held sideways: everything smaller, so the platypus and the words fit on the screen together. */
+@media (max-height: 700px) and (orientation: landscape) { #intro h1 { font-size: 44px; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  #pond-stage { height: calc(100vh - 40px); height: calc(100svh - 40px); min-height: 300px; }
+  #intro { top: 62px; translate: none; width: 40vw; gap: 8px; font-size: 16px; line-height: 1.35; }
+  #intro h1 { font-size: 28px; }
+  #intro .go { min-height: 44px; padding: 8px 16px; font-size: 17px; }
+  #intro #invite, #hint { display: none; }
+  #chips { inset: auto 0 8px; }
+  .exploring #parts li.on { top: 60px; bottom: 62px; translate: none; width: 44vw; max-height: none; gap: 8px; padding: 12px 16px; font-size: 16px; align-content: start; }
+  .exploring #parts h2 { font-size: 24px; }
+  .controls { gap: 6px; }
+  .controls :is(.go, .soft) { min-height: 44px; padding: 8px 12px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pond-stage *, #parts * { transition: none !important; }
+}

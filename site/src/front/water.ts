@@ -1,8 +1,14 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RedFormat, RepeatWrapping, type MeshStandardMaterial } from 'three';
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, MeshStandardMaterial, RedFormat, RepeatWrapping, type MeshStandardMaterialParameters } from 'three';
 import { ripples } from './ripples.ts';
 
 /** What everything under water shares: the time, and the pattern of the light that falls through it. */
 export interface Water { uSea: { value: number }; uLit: { value: DataTexture } }
+export type Matter = MeshStandardMaterial | MeshLambertMaterial;
+
+/** What things are made of. Without a graphics card nothing shines, which is much less work. */
+export function matter(weak: boolean, { roughness, ...rest }: MeshStandardMaterialParameters): Matter {
+  return weak ? new MeshLambertMaterial(rest) : new MeshStandardMaterial({ roughness, ...rest });
+}
 
 export function makeWater(size: 128 | 256): Water {
   const picture = new DataTexture(ripples(size), size, size, RedFormat);
@@ -25,7 +31,7 @@ float litAt(vec2 p) {
 `;
 
 /** Adds to a material: the moving light, the platypus's soft shadow, and anything else `paint` says. `vAt` is where a point is in the pond. */
-export function underWater(material: MeshStandardMaterial, water: Water, { move = '', paint = '', glow = 1 }: { move?: string; paint?: string; glow?: number } = {}): MeshStandardMaterial {
+export function underWater<M extends Matter>(material: M, water: Water, { move = '', paint = '', glow = 1 }: { move?: string; paint?: string; glow?: number } = {}): M {
   material.dithering = true;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, water, { uGlow: { value: glow } });
@@ -45,6 +51,6 @@ export function underWater(material: MeshStandardMaterial, water: Water, { move 
         float shade = exp(-(vAt.x * vAt.x / 17. + vAt.z * vAt.z / 2.8));
         diffuseColor.rgb *= (.72 + 2.1 * uGlow * litAt(vAt.xz + vAt.y * .25) * (1. - .75 * shade)) * (1. - .45 * shade);`);
   };
-  material.customProgramCacheKey = () => `water${move}${paint}`;
+  material.customProgramCacheKey = () => `water${material.type}${move}${paint}`;
   return material;
 }

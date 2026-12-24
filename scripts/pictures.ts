@@ -1,8 +1,9 @@
 /** Photographs the 3D platypus. Run by hand after it changes.
  * npx tsx scripts/pictures.ts look   every view, into .superpowers/shots/ (not kept in the repository)
  * npx tsx scripts/pictures.ts weak   the same, as a device without a graphics card gets it
+ * npx tsx scripts/pictures.ts still  the front page's still pictures, which are shown until the 3D is there
  * For only some views, add their names: npx tsx scripts/pictures.ts look eyes spur */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, statSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 import { PARTS, type Part } from '../content/schema.ts';
@@ -57,6 +58,22 @@ async function look(weak: boolean): Promise<void> {
   }));
 }
 
+/** The front page's first view with nothing moving and no words, so nothing jumps when the 3D arrives. */
+async function still(): Promise<void> {
+  await Promise.all(([['computer', 1280, 800, 74], ['phone', 375, 812, 58]] as const).map(async ([size, width, height, quality]) => {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: size === 'phone' ? 2 : 1, reducedMotion: 'reduce' });
+    await page.goto(`${site}/index.html`);
+    await page.locator('#meet[data-platypus="ready"]').waitFor();
+    await page.addStyleTag({ content: '#pond-stage > :not(#pond) { visibility: hidden; }' });
+    await page.waitForTimeout(700);
+    const path = `site/src/front/cards/platypus-${size}.jpg`;
+    await page.locator('#pond-stage').screenshot({ path, type: 'jpeg', quality });
+    console.log(path, `${Math.round(statSync(path).size / 1024)} KB`);
+    await page.close();
+  }));
+}
+
 if (what === 'look' || what === 'weak') await look(what === 'weak');
+if (what === 'still') await still();
 await browser.close();
 await server.close();

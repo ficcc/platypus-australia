@@ -10,7 +10,7 @@ test('phones and weak devices start with less fur', () => {
 test('fur goes before sharpness, and then it stops', () => {
   const seen: number[][] = [];
   for (let p: Pace | null = startPace(1280, false); p; p = slower(p)) seen.push([p.layers, p.sharp]);
-  expect(seen).toEqual([[16, 1.6], [8, 1.6], [4, 1.6], [4, 1], [4, 0.75]]);
+  expect(seen).toEqual([[16, 1.6], [8, 1.6], [4, 1.6], [4, 1], [4, 0.75], [4, 0.55]]);
 });
 
 test('fewer layers of fur are spread evenly, and the outermost always stays, so the fur keeps its length', () => {

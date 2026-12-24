@@ -1,20 +1,21 @@
 import { defineConfig } from '@playwright/test';
 
 const SPEED = '**/speed.spec.ts';
+/** On GitHub there is no graphics card, so 3D is worked out by the processor. SOFT=1 does the same here. */
+const soft = Boolean(process.env.CI || process.env.SOFT);
 
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   // GitHub's machines are smaller.
   workers: process.env.CI ? 2 : 6,
-  // GitHub's computers have no graphics card, so they get longer to draw the 3D whale.
-  timeout: process.env.CI ? 40_000 : 30_000,
-  expect: { timeout: process.env.CI ? 10_000 : 5_000 },
+  // Without a graphics card, 3D takes longer.
+  timeout: soft ? 45_000 : 30_000,
+  expect: { timeout: soft ? 10_000 : 5_000 },
   reporter: [['dot']],
   use: {
     baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU',
-    // Lets 3D be worked out by the processor where there is no graphics card, as on GitHub.
-    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
+    launchOptions: { args: soft ? ['--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist', '--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] },
   },
   webServer: {
     command: 'npm run build -- --outDir ../dist-e2e && npx vite preview --config site/vite.config.ts --outDir ../dist-e2e --port 4173 --strictPort',

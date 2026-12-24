@@ -1,8 +1,8 @@
 import {
-  BackSide, BufferAttribute, Color, DoubleSide, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3, type Scene,
+  BackSide, BufferAttribute, Color, DoubleSide, InstancedMesh, Mesh, Object3D, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3, type Scene,
 } from 'three';
 import { blotches, clamp, mix } from './curve.ts';
-import { LIT, underWater, type Water } from './water.ts';
+import { LIT, matter, underWater, type Matter, type Water } from './water.ts';
 
 /** The colour of the water far away. */
 export const FAR = '#2f5a4e';
@@ -63,12 +63,12 @@ export function makePond(scene: Scene, water: Water, weak: boolean): Pond {
   }
   mud.setAttribute('color', new BufferAttribute(paint, 3));
   mud.computeVertexNormals();
-  const floor = new Mesh(mud, underWater(new MeshStandardMaterial({ vertexColors: true, roughness: 1 }), water));
+  const floor = new Mesh(mud, underWater(matter(weak, { vertexColors: true, roughness: 1 }), water));
   floor.position.y = FLOOR;
   scene.add(floor);
   const heightAt = (x: number, z: number) => FLOOR + (blotches(x * 0.21 + 40, 0.5, z * 0.21 + 40) - 0.5) * 0.7;
 
-  const many = (count: number, geometry: SphereGeometry | PlaneGeometry, material: MeshStandardMaterial, set: (one: Object3D, colour: Color, i: number) => void) => {
+  const many = (count: number, geometry: SphereGeometry | PlaneGeometry, material: Matter, set: (one: Object3D, colour: Color, i: number) => void) => {
     const mesh = new InstancedMesh(geometry, material, count);
     const [one, colour] = [new Object3D(), new Color()];
     for (let i = 0; i < count; i++) { set(one, colour, i); one.updateMatrix(); mesh.setMatrixAt(i, one.matrix); mesh.setColorAt(i, colour); }
@@ -91,7 +91,7 @@ export function makePond(scene: Scene, water: Water, weak: boolean): Pond {
     }
     stone.setAttribute('color', new BufferAttribute(speckle, 3));
     stone.computeVertexNormals();
-    many(count, stone, underWater(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), water, { glow: 0.8 }), (one, colour) => {
+    many(count, stone, underWater(matter(weak, { vertexColors: true, roughness: 0.8 }), water, { glow: 0.8 }), (one, colour) => {
       const size = roll(0.13, 0.6) * (roll(0, 1) < 0.12 ? 2.2 : 1);
       const [x, z] = [roll(-20, 20), roll(-21, 7)];
       one.position.set(x, heightAt(x, z) + size * 0.14, z);
@@ -105,7 +105,7 @@ export function makePond(scene: Scene, water: Water, weak: boolean): Pond {
   const grit = dice(3);
   const pebble = new SphereGeometry(1, 9, 6);
   pebble.setAttribute('color', new BufferAttribute(new Float32Array(pebble.getAttribute('position').count * 3).fill(0.95), 3));
-  many(weak ? 200 : 520, pebble, underWater(new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), water, { glow: 0.8 }), (one, colour) => {
+  many(weak ? 200 : 520, pebble, underWater(matter(weak, { vertexColors: true, roughness: 0.85 }), water, { glow: 0.8 }), (one, colour) => {
     // More of it in some places than in others.
     let [x, z] = [grit(-14, 14), grit(-12, 7)];
     if (blotches(x * 0.5, 3, z * 0.5) < 0.5) [x, z] = [grit(-14, 14), grit(-12, 7)];
@@ -129,7 +129,7 @@ export function makePond(scene: Scene, water: Water, weak: boolean): Pond {
   blade.computeVertexNormals();
   const CLUMPS = [[-13, -9], [-8.5, -14], [-16, -3], [12, -12], [16, -7], [3, -17], [-3, -19], [19, -15]] as const;
   const grow = dice(21);
-  many(weak ? 56 : 112, blade, underWater(new MeshStandardMaterial({ vertexColors: true, roughness: 0.65, side: DoubleSide }), water, {
+  many(weak ? 56 : 112, blade, underWater(matter(weak, { vertexColors: true, roughness: 0.65, side: DoubleSide }), water, {
     glow: 0.7,
     // They all lean with the same current, whichever way each blade is turned.
     move: `mat3 turned = mat3(instanceMatrix);

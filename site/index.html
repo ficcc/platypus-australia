@@ -11,7 +11,45 @@
 <script type="module" src="./src/front.ts"></script>
 </head>
 <body>
-<nav id="menu" aria-label="Main"><a href="story.html">The story</a> <a href="index.html#chapters">Games</a> <a href="sources.html">Sources</a></nav>
-<main><h1>Meet the platypus.</h1><section id="chapters"></section></main>
+<main>
+  <section id="meet" aria-label="A platypus to explore">
+    <div id="pond-stage">
+      <picture id="pond-still"><source media="(max-width: 1100px) and (orientation: portrait)" srcset="./src/front/cards/platypus-phone.jpg"><img src="./src/front/cards/platypus-computer.jpg" alt="A platypus swimming over the stones of a pond"></picture>
+      <nav id="menu" aria-label="Main"><a href="story.html">The story</a> <a href="#chapters">Games</a> <a href="sources.html">Sources</a></nav>
+      <div id="intro">
+        <h1>Meet the platypus.</h1>
+        <p>One dry summer, seven of them had to be rescued. This is the story of one who went home.</p>
+        <a class="go" href="story.html">Follow him home</a>
+      </div>
+    </div>
+    <ul id="parts">
+      <li data-part="bill" data-act="Sense something"><h2>Bill</h2><p>It feels for food with this. It can pick up the tiny bits of electricity that living things give off.</p><div data-why="bill"></div></li>
+      <li data-part="eyes" data-act="Shut them"><h2>Eyes and ears</h2><p>When it looks for food under water, it shuts its eyes, its ears and its nostrils.</p><div data-why="eyes"></div></li>
+      <li data-part="feet" data-act="Paddle hard"><h2>Front feet</h2><p>These wide webbed feet pull it through the water. The back feet do the steering.</p><div data-why="feet"></div></li>
+      <li data-part="fur"><h2>Fur</h2><p>Thick and waterproof, to keep it warm in cold water.</p><div data-why="fur"></div></li>
+      <li data-part="spur"><h2>Spur</h2><p>Only males have these, one on each back ankle. A sting from one is very, very sore.</p><div data-why="spur"></div></li>
+      <li data-part="tail" data-act="Flick it"><h2>Tail</h2><p>It keeps spare fat in here, for when food is hard to find.</p><div data-why="tail"></div></li>
+    </ul>
+  </section>
+  <section id="chapters">
+    <h2>The platypus who went home, in seven chapters</h2>
+    <ul class="tiles" id="chapter-cards">
+      <li><img src="./src/front/cards/dry.svg" alt="" width="640" height="360" loading="lazy"><h3><a href="story.html#dry">1. The ponds dry up</a></h3><p>A long drought, and a rescue.</p></li>
+      <li><img src="./src/front/cards/zoo.svg" alt="" width="640" height="360" loading="lazy"><h3><a href="story.html#zoo">2. A strange place</a></h3><p>Months at the zoo, until it rains.</p><a class="go" href="story.html#hunt">Hunt in the dark</a></li>
+      <li><img src="./src/front/cards/rain.svg" alt="" width="640" height="360" loading="lazy"><h3><a href="story.html#rain">3. Rain</a></h3><p>The ponds fill up again.</p><a class="go" href="story.html#fill">Fill the pond</a></li>
+      <li><img src="./src/front/cards/home.svg" alt="" width="640" height="360" loading="lazy"><h3><a href="story.html#home">4. Home</a></h3><p>He gets a tag, and goes back.</p><a class="go" href="story.html#ping">Hear his first ping</a></li>
+      <li><!--heard:card-picture--><img src="./src/front/cards/wander.svg" alt="" width="640" height="360" loading="lazy"><!--/heard:card-picture--><h3><a href="story.html#wander">5. The wanderer</a></h3><p>Eleven places, and he visits them all.</p><!--heard:card-guess--><!--/heard:card-guess--></li>
+      <li><img src="./src/front/cards/silence.svg" alt="" width="640" height="360" loading="lazy"><h3><a href="story.html#silence">6. Silence</a></h3><p>One day, the signal stops.</p></li>
+      <li><img src="./src/front/cards/find.svg" alt="" width="640" height="360" loading="lazy"><h3><a href="story.html#find">7. Could you find one?</a></h3><p>Three humps and a ring on the water.</p><a class="go" href="story.html#spot">Spot the platypus</a></li>
+    </ul>
+  </section>
+  <section id="curious">
+    <h2>More for curious people</h2>
+    <ul>
+      <li><a href="sources.html">Sources</a><p>Where every fact comes from.</p></li>
+      <li><a href="https://ficcc.github.io/humpbacks-australia/">Meet a whale who swam 6,200 km</a><p>Another true story, out at sea.</p></li>
+    </ul>
+  </section>
+</main>
 </body>
 </html>

@@ -1,10 +1,10 @@
-import { type BufferGeometry, DoubleSide, FrontSide, Group, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three';
+import { type BufferGeometry, DoubleSide, FrontSide, Group, Mesh, SphereGeometry, Vector3 } from 'three';
 import type { Part } from '../../../content/schema.ts';
 import { BACK_FOOT, BACK_LEG, between, bill, billDome, clawAt, EAR, EYE, flap, footAt, FRONT_FOOT, FRONT_LEG, FUR_FROM, furAt, legAt, NOSTRIL, onSide, skin, SPUR_SHOWN, X, type Foot, type Spot, type Vec3 } from './body.ts';
 import { blotches, clamp, mix, rise } from './curve.ts';
 import { shellsShown, type Pace } from './pace.ts';
 import { ball, blend, horn, rgb, sheet, tint } from './sheets.ts';
-import { LIT, type Water } from './water.ts';
+import { LIT, matter, type Matter, type Water } from './water.ts';
 
 /** How the platypus is held: 0 to 1 for how shut its eyes, ears and nostrils are; how fast its front feet paddle; how far its tail swings. */
 export interface Hold { shut: number; stroke: number; swish: number }
@@ -145,19 +145,19 @@ const LEG_HAIRS = [20 / 210, 56 / 250] as const;
 function sleeve(long: number, thick: number): BufferGeometry {
   const g = sheet(18, 28, (t, v) => {
     const p = legAt(long, thick, t, v * Math.PI * 2);
-    return { p, c: blend(blend(BACK, DARK, 0.1 + (blotches(p[0] * 4, p[1] * 4, p[2] * 4) - 0.5) * 0.6), DARK, rise(0.55, 1, t) * 0.7), long: 0.055 * (1 - 0.7 * rise(0.55, 0.95, t)) };
+    return { p, c: blend(blend(BACK, BELLY, clamp(0.3 + (blotches(p[0] * 4, p[1] * 4, p[2] * 4) - 0.5) * 0.7)), DARK, rise(0.5, 1, t) * 0.75), long: 0.055 * (1 - 0.7 * rise(0.55, 0.95, t)) };
   }, true);
   const uv = g.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * LEG_HAIRS[0], uv.getY(i) * LEG_HAIRS[1]);
   return g;
 }
 
-export function makeModel(detail: 1 | 0.6, water: Water, smooth = false): Model {
+export function makeModel(detail: 1 | 0.6, water: Water, smooth: boolean, weak: boolean): Model {
   const shared = { ...water, uBeat: { value: 0 }, uSwish: { value: 0.2 }, uSpot: { value: new Vector3() }, uSize: { value: 2 }, uDim: { value: 0 } };
   /** `high` is how far out a layer of fur is, 0 to 1. A leg is moved as a whole, so it does not swing with the tail. */
-  function material(roughness: number, { high, leg = false, pores = false }: { high?: number; leg?: boolean; pores?: boolean } = {}): MeshStandardMaterial {
+  function material(roughness: number, { high, leg = false, pores = false }: { high?: number; leg?: boolean; pores?: boolean } = {}): Matter {
     const fur = high !== undefined;
-    const m = new MeshStandardMaterial({ vertexColors: true, roughness, metalness: 0, side: fur ? FrontSide : DoubleSide, dithering: true, alphaToCoverage: fur && smooth && high > 0 });
+    const m = matter(weak, { vertexColors: true, roughness, side: fur ? FrontSide : DoubleSide, dithering: true, alphaToCoverage: fur && smooth && high > 0 });
     const kind = `${fur ? '#define FUR\n' : ''}${fur && smooth ? '#define SMOOTH\n' : ''}${pores ? '#define PORES\n' : ''}`;
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, shared, { uHigh: { value: high ?? 0 }, uRoot: { value: leg ? 0.8 : 0.4 } }, leg && { uSwish: { value: 0 } });
@@ -168,7 +168,7 @@ export function makeModel(detail: 1 | 0.6, water: Water, smooth = false): Model 
     return m;
   }
   const group = new Group();
-  const put = (to: Group, g: BufferGeometry, m: MeshStandardMaterial): Mesh => {
+  const put = (to: Group, g: BufferGeometry, m: Matter): Mesh => {
     const mesh = new Mesh(g, m);
     // Its points move after three has measured it.
     mesh.frustumCulled = false;
@@ -244,7 +244,7 @@ export function makeModel(detail: 1 | 0.6, water: Water, smooth = false): Model 
     group.add(hip);
     return { side, hip, fan, own, x, y };
   }
-  const hands = ([1, -1] as const).map((side) => leg(FRONT_LEG, side, FRONT_FOOT, 0.72, 0.27));
+  const hands = ([1, -1] as const).map((side) => leg(FRONT_LEG, side, FRONT_FOOT, 0.74, 0.235));
   const feet = ([1, -1] as const).map((side) => leg(BACK_LEG, side, BACK_FOOT, 0.74, 0.22));
   // The spur grows out of the inside of the ankle.
   const ANKLE: Vec3 = [-0.1, 0.06, 0.6];
@@ -288,7 +288,7 @@ export function makeModel(detail: 1 | 0.6, water: Water, smooth = false): Model 
       if (part === 'eyes') return here(group, onSide(EYE, side));
       if (part === 'feet') return here(hands[i]!.fan, [0, 0, 0.62 * FRONT_FOOT.size]);
       if (part === 'spur') return here(feet[i]!.own, SPUR_TIP);
-      return onSkin(part === 'fur' ? [0.47, 1.35] : [0.87, 1.4], 1);
+      return onSkin(part === 'fur' ? [0.47, 1.35] : [0.94, 1.4], 1);
     },
     light(spot, size, dim) {
       shared.uSpot.value.copy(spot);

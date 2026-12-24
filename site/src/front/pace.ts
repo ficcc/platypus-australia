@@ -1,13 +1,13 @@
 /** How much the device is asked to draw: layers of fur, and dots for each point of the screen. */
-export interface Pace { layers: 16 | 8 | 4; sharp: 1.6 | 1 | 0.75 }
+export interface Pace { layers: 16 | 8 | 4; sharp: 1.6 | 1 | 0.75 | 0.55 }
 
 /** Screens up to this wide are phones, or as small as one. */
 export const SMALL_PX = 760;
 
-const STEPS: Pace[] = [{ layers: 16, sharp: 1.6 }, { layers: 8, sharp: 1.6 }, { layers: 4, sharp: 1.6 }, { layers: 4, sharp: 1 }, { layers: 4, sharp: 0.75 }];
+const STEPS: Pace[] = [{ layers: 16, sharp: 1.6 }, { layers: 8, sharp: 1.6 }, { layers: 4, sharp: 1.6 }, { layers: 4, sharp: 1 }, { layers: 4, sharp: 0.75 }, { layers: 4, sharp: 0.55 }];
 
 export function startPace(width: number, weak: boolean): Pace {
-  return STEPS[weak ? STEPS.length - 1 : width > SMALL_PX ? 0 : 1]!;
+  return STEPS[weak ? STEPS.length - 2 : width > SMALL_PX ? 0 : 1]!;
 }
 
 /** The next easier pace, or null when there is none. Fur goes first: half of it is hardly missed. */

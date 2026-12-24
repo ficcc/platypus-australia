@@ -1,7 +1,7 @@
-import { Group, Mesh, MeshStandardMaterial, type Vector3 } from 'three';
+import { Group, Mesh, type Vector3 } from 'three';
 import type { Vec3 } from './body.ts';
 import { ball, blend, horn, rgb, sheet } from './sheets.ts';
-import { underWater, type Water } from './water.ts';
+import { matter, underWater, type Water } from './water.ts';
 
 const SHELL = rgb('#d98a5c');
 const PALE = rgb('#f0cda0');
@@ -11,9 +11,9 @@ const EYE = rgb('#0b0708');
 const middle = (t: number): Vec3 => { const bend = Math.max(0, t - 0.4) * 2.6; return [0.34 - 0.62 * t - 0.05 * bend, 0.02 - 0.17 * bend ** 1.7 * 0.5, 0]; };
 
 /** A small shrimp, for the bill to find. */
-export function makeShrimp(water: Water): { group: Group; pose(at: Vector3, time: number, size: number): void } {
+export function makeShrimp(water: Water, weak: boolean): { group: Group; pose(at: Vector3, time: number, size: number): void } {
   const group = new Group();
-  const shell = underWater(new MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), water, { glow: 0.4 });
+  const shell = underWater(matter(weak, { vertexColors: true, roughness: 0.4 }), water, { glow: 0.4 });
   const put = (g: ReturnType<typeof sheet>) => group.add(new Mesh(g, shell));
   // The body in rings, thick at the front and thin at the tail.
   put(sheet(40, 14, (t, v) => {

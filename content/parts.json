@@ -1,1 +1,134 @@
-{}
+{
+  "bill": {
+    "facts": [
+      {
+        "id": "bill-main-sense",
+        "text": "The bill is a platypus’s main sense organ. It feels pressure and picks up electricity. Exactly how it finds food that way is still being worked out.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Feeding and diet",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "bill-electricity",
+        "text": "When a small water animal moves, its muscles make a tiny bit of electricity. The bill has tens of thousands of sensors that can pick it up.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "The platypus bill, push rods and electroreception",
+        "url": "https://platypus.asn.au/the-platypus-bill-push-rods-and-electroreception/",
+        "where": "The page’s main text",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The shrimp and the sparks are our drawing. You could not see this electricity in real life."
+  },
+  "eyes": {
+    "facts": [
+      {
+        "id": "eyes-shut",
+        "text": "A platypus closes its eyes, ears and nostrils when it looks for food under water.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Feeding and diet",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      }
+    ]
+  },
+  "feet": {
+    "facts": [
+      {
+        "id": "feet-swim",
+        "text": "It moves through the water with its short, webbed front legs. Its back feet work as rudders.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Identification",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "feet-paddle",
+        "text": "The skin of the front foot opens out in the water and makes a big paddle.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "Platypus general features and fur colour",
+        "url": "https://platypus.asn.au/platypus-fur-colour-and-general-features/",
+        "where": "The page’s main text",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      }
+    ]
+  },
+  "fur": {
+    "facts": [
+      {
+        "id": "fur-warm",
+        "text": "Its thick, waterproof fur keeps it very warm.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Identification",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The 3D platypus is our own drawing, made with a computer. We chose its fur, its colours and the pond. Its length and the size of its spur follow the Australian Museum’s measurements."
+  },
+  "spur": {
+    "facts": [
+      {
+        "id": "spur-size",
+        "text": "A male has a sharp spur, about 12 millimetres long, on each back ankle. Its venom gives people very bad pain, but it does not kill them.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Danger to humans",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "spur-males",
+        "text": "Females do not have big spurs, young or old. For a male’s sting, even strong painkillers do not help much, and the pain can last for weeks.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "Platypus venom and spurs",
+        "url": "https://platypus.asn.au/platypus-venom-and-spurs/",
+        "where": "The page’s main text",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      }
+    ]
+  },
+  "tail": {
+    "facts": [
+      {
+        "id": "tail-fat",
+        "text": "A platypus stores fat in its tail.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Identification",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "tail-share",
+        "text": "About a third to more than half of all its fat is in the tail.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "Platypus general features and fur colour",
+        "url": "https://platypus.asn.au/platypus-fur-colour-and-general-features/",
+        "where": "The page’s main text",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-export const LABELS = ['Peer-reviewed study', 'Government or official data', 'Museum', 'News report'] as const;
+export const LABELS = ['Peer-reviewed study', 'Government or official data', 'Museum', 'Conservation group', 'Zoo or university', 'News report'] as const;
 
 export interface Fact {
   id: string;

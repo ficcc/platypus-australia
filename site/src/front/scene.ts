@@ -81,7 +81,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   const small = innerWidth <= SMALL_PX || weak;
   const water = makeWater(small ? 128 : 256);
   const pond = makePond(scene, water, weak);
-  const model = makeModel(small ? 0.6 : 1, water, context.getContextAttributes()?.antialias === true);
+  const model = makeModel(small ? 0.6 : 1, water, context.getContextAttributes()?.antialias === true, weak);
   scene.add(model.group);
   let pace = startPace(innerWidth, weak);
   model.setLayers(pace.layers);
@@ -101,7 +101,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   const sparks = cloud(110, 0.17, '#a9dcff', dot, 0.95);
   sparks.points.material.blending = AdditiveBlending;
   const pulse = Array.from({ length: sparks.count }, () => ({ t: any(0, 1), x: any(-0.12, 0.12), y: any(-1, 1), z: any(-1, 1), v: any(0.4, 0.75) }));
-  const prey = makeShrimp(water);
+  const prey = makeShrimp(water, weak);
   scene.add(prey.group);
   const bubbles = cloud(60, 0.14, '#ffffff', bubblePicture(), 0.8);
   const rising = Array.from({ length: bubbles.count }, () => ({ life: 0, x: 0, y: 0, z: 0, v: 0 }));
@@ -153,8 +153,8 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     }
     const edge = EDGE_PX / width;
     /** Far enough away for the whole animal to fit beside the words, or across an upright screen. */
-    const far = Math.max(16.6, ((stacked ? 9.6 : 10.2 / (free - edge)) * height) / (SEEN * width));
-    return { turn: 0.5 + spun.turn + Math.sin(idle * 0.35) * 0.14, tilt: clamp(0.2 + spun.tilt, -0.35, 1.3), far, x: 0, y: -0.15, z: 0, right: stacked ? 0 : (edge - words.right) / 2, down: stacked ? 0.5 - (words.bottom + FLOOR) / 2 : 0 };
+    const far = Math.max(16.6, ((stacked ? 10.1 : 10.2 / (free - edge)) * height) / (SEEN * width));
+    return { turn: 0.5 + spun.turn + Math.sin(idle * 0.35) * 0.14, tilt: clamp(0.2 + spun.tilt, -0.35, 1.3), far, x: 0.25, y: -0.15, z: 0, right: stacked ? 0 : (edge - words.right) / 2, down: stacked ? 0.5 - (words.bottom + FLOOR) / 2 : 0 };
   }
 
   function bubble(dt: number): void {
