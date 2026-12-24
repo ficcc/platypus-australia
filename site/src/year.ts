@@ -32,24 +32,24 @@ function paintNight(g: Ctx, { w, h }: Size, x: number, y: number): void {
   for (let r = step; r < Math.hypot(w, h); r += step * mix(0.85, 1.2, random())) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
 }
 
-interface Laid { key: string; spots: Spot[]; names: Name[] | undefined; empty: Spot; middle: { x: number; y: number }; glow: number; font: string }
-/** Works out where everything goes, once for each size. */
-function layer(places: Place[]): (g: Ctx, size: Size, alone: boolean) => Laid {
+export interface Laid { key: string; spots: Spot[]; names: Name[] | undefined; empty: Spot; middle: { x: number; y: number }; glow: number; font: string }
+/** Works out where everything goes, once for each size. A small picture can give names to only some of the places. */
+export function layer(places: Place[], head = 0): (g: Ctx, size: Size, alone: boolean, only?: number[]) => Laid {
   const [named, ring] = [places.some((p) => p.name), !places.every((p) => p.at)];
   let laid: Laid | null = null;
-  return (g, { w, h }, alone) => {
-    const key = `${w} ${h} ${alone}`;
+  return (g, { w, h }, alone, only) => {
+    const key = `${w} ${h} ${alone} ${only}`;
     if (laid?.key === key) return laid;
-    const f = mapFrame(w, h, { named, ring, alone });
+    const f = mapFrame(w, h, { named, ring, alone, head });
     const spots = layoutPlaces(places, f);
     const font = `600 ${w < 500 ? 14 : 16}px "Source Sans 3", sans-serif`;
     g.font = font;
-    const names = named ? nameSpots(spots, places.map((p) => p.name), (t) => g.measureText(t).width, mapRoom(w, h, alone)) : undefined;
+    const names = named ? nameSpots(spots, places.map((p, i) => (only && !only.includes(i) ? '' : p.name)), (t) => g.measureText(t).width, mapRoom(w, h, { alone, head })) : undefined;
     laid = { key, spots, names, empty: emptySpot(spots, f), middle: { x: f.x + f.w / 2, y: f.y + f.h / 2 }, glow: clamp(Math.min(w, h) * 0.055, 18, 44), font };
     return laid;
   };
 }
-const ground = (g: Ctx, size: Size, { middle: { x, y } }: Laid): void => { g.drawImage(keep(g, size, 'night', Math.round(x * 7 + y), (k) => paintNight(k, size, x, y)), 0, 0, size.w, size.h); };
+export const ground = (g: Ctx, size: Size, { middle: { x, y } }: Laid): void => { g.drawImage(keep(g, size, 'night', Math.round(x * 7 + y), (k) => paintNight(k, size, x, y)), 0, 0, size.w, size.h); };
 
 /** Our platypus in the middle of the ring. His pings go out to all eleven at once, because nobody may say here which heard him when. */
 function drawHim(g: Ctx, { spots, middle }: Laid, { there, light, time, calm }: { there: number; light: number; time: number; calm: boolean }): void {
@@ -72,7 +72,7 @@ function drawHim(g: Ctx, { spots, middle }: Laid, { there, light, time, calm }: 
 }
 
 /** Lights come and go gently, however fast the page is scrolled. */
-function easing(many: number): (want: number[], time: number, calm: boolean) => number[] {
+export function easing(many: number): (want: number[], time: number, calm: boolean) => number[] {
   const now = new Array<number>(many).fill(0);
   let last = 0;
   return (want, time, calm) => {

@@ -1,17 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { firstWeeks, heardAt, topPlace, total, type HeardFile } from '../../shared/heard.ts';
+import { HEAD, roundsFrom } from '../../site/src/games/guess.ts';
 import { stacked } from '../../site/src/draw/pond.ts';
 import { layoutPlaces, mapFrame, mapRoom, nameSpots } from '../../site/src/draw/map.ts';
-import { faint, openStory, shining, shutOut, toPart } from './helpers.ts';
+import { faint, gameLayout, LIT, openStory, problemsOn, shining, shutOut, spotsIn, toGame, toPart } from './helpers.ts';
 
 /* The site as it will be when the study’s authors say yes. The places, weeks and words here are made up. */
-const { places, weeks, stills, neighbour } = JSON.parse(readFileSync('tests/fixtures/heard-full.json', 'utf8')) as Required<HeardFile>;
+const { places, weeks, guess, stills, neighbour } = JSON.parse(readFileSync('tests/fixtures/heard-full.json', 'utf8')) as Required<HeardFile>;
 /** The middle of a week’s time on the page. */
 const during = (i: number) => 0.12 + ((i + 0.5) / weeks.length) * 0.83;
 const day = (from: string) => new Date(`${from}T00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const words = (i: number) => ({ when: `Week of ${day(weeks[i]!.from)}`, heard: `Heard ${total(weeks[i]!).toLocaleString('en-AU')} times, at ${heardAt(weeks[i]!)} places` });
 const wander = (page: Page) => page.locator('[data-part="wander"]');
+const map = (page: Page) => wander(page).locator('.scene');
 
 test('scrolling goes through the weeks, and says how often he was heard in each', async ({ page }) => {
   await openStory(page);
@@ -34,18 +36,16 @@ test('exactly the places that heard him shine, and the one that heard him most s
   for (const i of [0, 4, 9, 13, 19]) {
     await toPart(page, 'wander', during(i));
     const { counts } = weeks[i]!;
-    await expect.poll(async () => (await shining(page, 'wander', places)).map((v) => v > -15), { message: `week ${i + 1}` }).toEqual(counts.map((n) => n > 0));
-    const lights = await shining(page, 'wander', places);
+    await expect.poll(async () => (await shining(map(page), places)).map((v) => v > LIT), { message: `week ${i + 1}` }).toEqual(counts.map((n) => n > 0));
+    const lights = await shining(map(page), places);
     expect(lights.indexOf(Math.max(...lights)), `week ${i + 1}`).toBe(topPlace(weeks[i]!));
   }
 });
 
 /** Whether there is a ring of this colour round a place. */
 const ringed = async (page: Page, place: number, is: 'white' | 'pink') => {
-  const picture = wander(page).locator('.scene');
-  const { w, h } = await picture.evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
-  const { x, y, r } = layoutPlaces(places, mapFrame(w, h, { named: true, ring: false }))[place]!;
-  return picture.evaluate((c: HTMLCanvasElement, [x, y, r, pink]) => {
+  const { x, y, r } = (await spotsIn(map(page), places))[place]!;
+  return map(page).evaluate((c: HTMLCanvasElement, [x, y, r, pink]) => {
     const k = c.width / c.clientWidth;
     const round = Array.from({ length: 24 }, (_, i) => [...c.getContext('2d')!.getImageData((x! + Math.cos(i * 0.2618) * r!) * k, (y! + Math.sin(i * 0.2618) * r!) * k, 1, 1).data]);
     return round.filter(([red, green, blue]) => red! > 235 && (pink ? green! < 215 && green! > 150 && blue! > 120 : green! > 235 && blue! > 235)).length > 12;
@@ -128,9 +128,7 @@ test('with less motion three weeks stand still, each with its own number', async
     await expect(figures.nth(n).locator('figcaption')).toHaveText(`${words(i).when} ${words(i).heard}`);
     const canvas = figures.nth(n).locator('canvas');
     await canvas.scrollIntoViewIfNeeded();
-    const { w, h } = await canvas.evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
-    const spots = layoutPlaces(places, mapFrame(w, h, { named: true, ring: false, alone: true }));
-    const lights = await canvas.evaluate((c: HTMLCanvasElement, spots) => spots.map(({ x, y }) => { const [red, , blue] = c.getContext('2d')!.getImageData((x * c.width) / c.clientWidth, (y * c.height) / c.clientHeight, 1, 1).data; return red! - blue! > -15; }), spots);
+    const lights = (await shining(canvas, places, {})).map((v) => v > LIT);
     expect(lights, from).toEqual(weeks[i]!.counts.map((c) => c > 0));
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -152,3 +150,144 @@ test('the front page has a button for the game', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('#chapter-cards').getByRole('link', { name: 'Guess the pond' })).toHaveAttribute('href', 'story.html#guess');
 });
+
+/* ---- Guess the pond ---- */
+
+const rounds = roundsFrom({ mode: 'full', places, weeks, guess });
+const nameOf = (i: number) => places[i]!.name;
+const says = (page: Page) => page.locator('#guess-say');
+const pad = (page: Page) => page.locator('#guess-pad');
+const pick = (page: Page, place: number) => page.locator('#guess-picks').getByRole('button', { name: nameOf(place), exact: true });
+const lit = async (page: Page) => (await shining(pad(page), places, { head: HEAD })).map((v) => v > LIT);
+const heardIn = (i: number, when: 'before' | 'week') => rounds[i]![when].counts.map((n) => n > 0);
+type Way = 'finger' | 'mouse' | 'keys' | 'map';
+async function choose(page: Page, way: Way, place: number): Promise<void> {
+  const button = pick(page, place);
+  await expect(button).toBeEnabled();
+  if (way === 'keys') { await button.focus(); await page.keyboard.press('Enter'); return; }
+  if (way === 'finger') { await button.tap(); return; }
+  if (way === 'mouse') { await button.click(); return; }
+  const { x, y } = (await spotsIn(pad(page), places, { head: HEAD }))[place]!;
+  await pad(page).click({ position: { x, y } });
+}
+const next = (page: Page, name = 'Next one') => page.getByRole('button', { name, exact: true });
+/** Goes on to the next round. The button cannot be pressed at once. */
+const goOn = async (page: Page) => { await expect(next(page)).toBeEnabled(); await next(page).click(); };
+
+for (const way of ['finger', 'mouse', 'keys', 'map'] as const) {
+  test(`the ponds can be guessed with ${{ finger: 'a finger', mouse: 'the mouse', keys: 'the keyboard', map: 'a click on the map' }[way]}`, async ({ page, isMobile }) => {
+    test.skip(isMobile !== (way === 'finger'), 'the other size does this');
+    const problems = problemsOn(page);
+    await openStory(page);
+    await toGame(page, 'guess');
+    const top = await page.evaluate(() => scrollY);
+    // The second and the fourth are guessed wrong.
+    for (const [i, { answer, choices, before, week }] of rounds.entries()) {
+      await expect(says(page)).toHaveText(`${i + 1} of 5. Pick one of the places with a ring.`);
+      await expect(page.locator('#guess-week')).toHaveText(`Week of ${day(before.from)}`);
+      await expect(page.locator('#guess-picks button')).toHaveText(choices.map(nameOf));
+      await expect.poll(() => lit(page), { message: `before round ${i + 1}` }).toEqual(heardIn(i, 'before'));
+      const right = i !== 1 && i !== 3;
+      await choose(page, way, right ? answer : choices.find((c) => c !== answer)!);
+      const said = right ? `Yes! ${nameOf(answer)} heard him most that week.` : `Not this time. ${nameOf(answer)} heard him most.`;
+      await expect(says(page)).toHaveText(i < 4 ? said : `${said} You got 3 of 5.`);
+      await expect(page.locator('#guess-week')).toHaveText(`Week of ${day(week.from)}`);
+      await expect.poll(() => lit(page), { message: `round ${i + 1}` }).toEqual(heardIn(i, 'week'));
+      const lights = await shining(pad(page), places, { head: HEAD });
+      expect(lights.indexOf(Math.max(...lights))).toBe(answer);
+      const go = next(page, i < 4 ? 'Next one' : 'Play again');
+      // Nobody who uses a keyboard is left without a button.
+      await expect(go).toBeFocused();
+      await expect(go).toBeEnabled();
+      if (way === 'keys') { await page.keyboard.press('Enter'); await expect(page.locator('#guess-picks button').first()).toBeFocused(); } else await go.click();
+    }
+    await expect(says(page)).toHaveText('1 of 5. Pick one of the places with a ring.');
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('a double tap does not skip the answer, or pick the next place', async ({ page }) => {
+  await openStory(page);
+  await toGame(page, 'guess');
+  await expect(pick(page, rounds[0]!.choices[1]!)).toBeEnabled();
+  const { x, y, width, height } = (await pick(page, rounds[0]!.choices[1]!).boundingBox())!;
+  const twice = async () => { for (let i = 0; i < 2; i++) await page.mouse.click(x + width / 2, y + height / 2); };
+  await twice();
+  await page.waitForTimeout(700);
+  await expect(says(page)).toHaveText(/heard him most/);
+  const go = (await next(page).boundingBox())!;
+  for (let i = 0; i < 2; i++) await page.mouse.click(go.x + go.width / 2, go.y + go.height / 2);
+  await page.waitForTimeout(700);
+  await expect(says(page)).toHaveText('2 of 5. Pick one of the places with a ring.');
+});
+
+test('a click beside the places picks nothing, and a game left half way is as it was', async ({ page }) => {
+  await openStory(page);
+  await toGame(page, 'guess');
+  await expect(pick(page, rounds[0]!.answer)).toBeEnabled();
+  await pad(page).click({ position: { x: 6, y: 90 } });
+  await expect(says(page)).toHaveText('1 of 5. Pick one of the places with a ring.');
+  // A place without a ring is no choice.
+  const other = places.findIndex((_, i) => !rounds[0]!.choices.includes(i) && !places[i]!.name.endsWith('E'));
+  const { x, y } = (await spotsIn(pad(page), places, { head: HEAD }))[other]!;
+  await pad(page).click({ position: { x, y } });
+  await expect(says(page)).toHaveText('1 of 5. Pick one of the places with a ring.');
+  await choose(page, 'mouse', rounds[0]!.answer);
+  await goOn(page);
+  await choose(page, 'mouse', rounds[1]!.answer);
+  const said = `Yes! ${nameOf(rounds[1]!.answer)} heard him most that week.`;
+  await expect(says(page)).toHaveText(said);
+  await toPart(page, 'dry', 0.2);
+  await page.waitForTimeout(600);
+  await toGame(page, 'guess');
+  await expect(says(page)).toHaveText(said);
+  expect(await lit(page)).toEqual(heardIn(1, 'week'));
+  await goOn(page);
+  await expect(says(page)).toHaveText('3 of 5. Pick one of the places with a ring.');
+});
+
+test('the picture of the game says in words which places heard him', async ({ page }) => {
+  await openStory(page);
+  await toGame(page, 'guess');
+  const { before, week, answer } = rounds[0]!;
+  const inWords = (w: typeof week) => {
+    const order = w.counts.map((n, i) => ({ n, i })).filter((p) => p.n > 0).sort((a, b) => b.n - a.n).map((p) => nameOf(p.i));
+    return `Week of ${day(w.from)}. These places heard him, the one that heard him most first: ${order.join(', ')}.`;
+  };
+  await expect(pad(page)).toHaveAttribute('aria-label', inWords(before));
+  await choose(page, 'mouse', answer);
+  await expect(pad(page)).toHaveAttribute('aria-label', inWords(week));
+  expect(await shutOut(page)).toEqual([]);
+});
+
+test('with less motion the game stands still between picks, and can be played', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openStory(page);
+  await toGame(page, 'guess');
+  const picture = () => pad(page).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  await page.waitForTimeout(300);
+  const still = await picture();
+  await page.waitForTimeout(400);
+  expect(await picture()).toBe(still);
+  await choose(page, 'mouse', rounds[0]!.answer);
+  await expect.poll(() => lit(page)).toEqual(heardIn(0, 'week'));
+});
+
+for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375]] as const) {
+  test(`at ${width} by ${height} the guessing game fits, before and after a pick`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.setViewportSize({ width, height });
+    await openStory(page);
+    await toGame(page, 'guess');
+    expect(await gameLayout(page, 'guess')).toEqual([]);
+    // On the smallest screens the page scrolls to the button, but the parts of the game keep their places.
+    const place = () => pad(page).evaluate((c) => { const [a, b] = [c.getBoundingClientRect(), c.closest('.hold')!.getBoundingClientRect()]; return [a.width, a.height, a.top - b.top].map(Math.round); });
+    const was = await place();
+    await choose(page, 'mouse', rounds[0]!.choices.find((c) => c !== rounds[0]!.answer)!);
+    // The longest thing it ever says.
+    await says(page).evaluate((p) => { p.textContent = 'Not this time. Reading Lamp heard him most. You got 3 of 5.'; });
+    expect(await gameLayout(page, 'guess')).toEqual([]);
+    expect(await place(), 'the picture stays where it was').toEqual(was);
+  });
+}

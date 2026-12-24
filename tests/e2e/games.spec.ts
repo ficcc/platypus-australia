@@ -1,12 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openStory, problemsOn, shutOut, toPart } from './helpers.ts';
-
-/** Goes to a game, with its words and its picture on the screen. */
-async function toGame(page: Page, id: string): Promise<void> {
-  await toPart(page, id, 0.3);
-  if (await page.locator('#tale.deep').count() === 0) await page.locator(`#${id}-pad`).scrollIntoViewIfNeeded();
-  await page.waitForTimeout(100);
-}
+import { gameLayout, openStory, problemsOn, shutOut, toGame, toPart } from './helpers.ts';
 
 /* ---- Hunt with your eyes shut ---- */
 
@@ -330,3 +323,15 @@ test('the games can be used by everyone', async ({ page }) => {
   await expect(page.locator('#hunt-pad')).toBeFocused();
   expect(await shutOut(page)).toEqual([]);
 });
+
+for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375]] as const) {
+  test(`at ${width} by ${height} every game fits on the screen`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.setViewportSize({ width, height });
+    await openStory(page);
+    for (const id of await page.locator('.game').evaluateAll((all) => all.map((g) => (g as HTMLElement).dataset.part!))) {
+      await toGame(page, id);
+      expect(await gameLayout(page, id), id).toEqual([]);
+    }
+  });
+}

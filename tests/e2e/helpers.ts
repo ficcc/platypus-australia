@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { Place } from '../../shared/heard.ts';
-import { layoutPlaces, mapFrame } from '../../site/src/draw/map.ts';
+import { layoutPlaces, mapFrame, type Spot } from '../../site/src/draw/map.ts';
 
 /** Opens the front page and waits for the 3D platypus. */
 export async function openPlatypus(page: Page): Promise<void> {
@@ -136,18 +136,59 @@ export async function toPart(page: Page, id: string, p: number): Promise<void> {
   await page.waitForTimeout(350);
 }
 
-/** How brightly each of the eleven places shines in the picture of a chapter: about -40 when nobody heard him there, and up to 165. */
-export async function shining(page: Page, id: string, places: Place[]): Promise<number[]> {
-  const picture = page.locator(`[data-part="${id}"] .scene`);
+/** Where the places are in a picture of them. */
+export async function spotsIn(picture: Locator, places: Place[], alone: { head?: number } | null = null): Promise<Spot[]> {
   const { w, h } = await picture.evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
-  const [named, ring] = [places.some((p) => p.name), !places.every((p) => p.at)];
-  const spots = layoutPlaces(places, mapFrame(w, h, { named, ring }));
-  // In the ring something stands in the middle of each circle.
-  return picture.evaluate((c: HTMLCanvasElement, spots) => spots.map(([x, y]) => {
-    const [red, , blue] = c.getContext('2d')!.getImageData((x! * c.width) / c.clientWidth, (y! * c.height) / c.clientHeight, 1, 1).data;
-    return red! - blue!;
-  }), spots.map(({ x, y, r }) => [x + (named ? 0 : r * 0.72), y]));
+  return layoutPlaces(places, mapFrame(w, h, { named: places.some((p) => p.name), ring: !places.every((p) => p.at), alone: alone !== null, ...alone }));
 }
+/** How brightly each place shines in a picture: about -40 when nobody heard him there, and up to 165. */
+export async function shining(picture: Locator, places: Place[], alone: { head?: number } | null = null): Promise<number[]> {
+  // In the ring without names something stands in the middle of each circle.
+  const beside = places.some((p) => p.name) ? 0 : 0.72;
+  const spots = (await spotsIn(picture, places, alone)).map(({ x, y, r }) => [x + r * beside, y]);
+  return picture.evaluate((c, spots) => {
+    const canvas = c as HTMLCanvasElement;
+    return spots.map(([x, y]) => {
+      const [red, , blue] = canvas.getContext('2d')!.getImageData((x! * canvas.width) / c.clientWidth, (y! * canvas.height) / c.clientHeight, 1, 1).data;
+      return red! - blue!;
+    });
+  }, spots);
+}
+/** Brighter than this is lit. */
+export const LIT = -15;
+
+/** Goes to a game, with its words and its picture on the screen. */
+export async function toGame(page: Page, id: string): Promise<void> {
+  await toPart(page, id, 0.3);
+  if (await page.locator('#tale.deep').count() === 0) await page.locator(`#${id}-pad`).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
+}
+
+/** What is wrong with how a game lies on the screen. */
+export const gameLayout = (page: Page, id: string) => page.evaluate((id) => {
+  const found: string[] = [];
+  const part = document.querySelector<HTMLElement>(`[data-part="${id}"]`)!;
+  const deep = document.getElementById('tale')!.classList.contains('deep');
+  const shown = (e: Element) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const blocks = [document.getElementById('bar')!, ...part.querySelectorAll('.say, .hold > .pad, .stage, .do, .foot')].filter(shown);
+  const name = (e: Element) => e.id || e.className;
+  for (const [i, a] of blocks.entries()) {
+    const A = a.getBoundingClientRect();
+    if (A.left < -1 || A.right > document.documentElement.clientWidth + 1) found.push(`${name(a)} sticks out sideways`);
+    if (deep && (A.top < -1 || A.bottom > innerHeight + 1)) found.push(`${name(a)} is not all on the screen`);
+    for (const b of blocks.slice(i + 1)) {
+      const B = b.getBoundingClientRect();
+      if ((deep || i > 0) && Math.min(A.right, B.right) - Math.max(A.left, B.left) > 1 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 1) found.push(`${name(a)} overlaps ${name(b)}`);
+    }
+  }
+  const pad = part.querySelector('.pad')!.getBoundingClientRect();
+  if (pad.height < 170 || pad.width < 240) found.push(`the picture is only ${Math.round(pad.width)} by ${Math.round(pad.height)}`);
+  // Words run out of their block or button.
+  for (const e of [...part.querySelectorAll<HTMLElement>('.say, .do, button')].filter(shown)) if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) found.push(`${name(e)} is too small for its words`);
+  for (const b of [...part.querySelectorAll('button, summary')].filter(shown)) if (b.getBoundingClientRect().height < 44) found.push(`${name(b) || b.textContent} is too low for a finger`);
+  if (document.documentElement.scrollWidth > document.documentElement.clientWidth) found.push('the page scrolls sideways');
+  return found;
+}, id);
 
 /** Counts everything drawn on flat pictures from now on. */
 export const countDrawing = (page: Page) => page.addInitScript(() => {

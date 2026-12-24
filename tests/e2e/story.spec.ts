@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { emptySpot, layoutPlaces, mapFrame } from '../../site/src/draw/map.ts';
-import { countDrawing, drawn, faint, openStory, shining, shutOut, toPart } from './helpers.ts';
+import { countDrawing, drawn, faint, LIT, openStory, shining, shutOut, toPart } from './helpers.ts';
 
 /* The parts, chapters and sentences come from the page itself, so every new chapter is tested as soon as it is written. */
 const html = readFileSync('site/story.html', 'utf8');
@@ -69,8 +69,8 @@ test('chapter 5 says only what everybody may know: eleven places, all of which h
   await expect(page.locator('[data-part="wander"] .beat')).toHaveCount(3);
   await expect(page.locator('[data-part="wander"] .note')).toHaveText('Eleven circles for eleven places. This is not a map.');
   await expect(page.locator('#week, .weeks, [data-part="guess"]')).toHaveCount(0);
-  const lights = () => shining(page, 'wander', ELEVEN);
-  expect((await lights()).filter((v) => v > -15)).toEqual([]);
+  const lights = () => shining(page.locator('[data-part="wander"] .scene'), ELEVEN);
+  expect((await lights()).filter((v) => v > LIT)).toEqual([]);
   // All at once, because which place heard him when is not ours to tell.
   await toPart(page, 'wander', 0.55);
   await expect.poll(async () => (await lights()).filter((v) => v > 120).length).toBe(11);
@@ -85,9 +85,9 @@ test('chapter 5 says only what everybody may know: eleven places, all of which h
 test('in chapter 6 the lights go out, he is gone, and an empty circle stays', async ({ page }) => {
   await openStory(page);
   await toPart(page, 'silence', 0.05);
-  await expect.poll(async () => (await shining(page, 'silence', ELEVEN)).filter((v) => v > 120).length).toBe(11);
+  await expect.poll(async () => (await shining(page.locator('[data-part="silence"] .scene'), ELEVEN)).filter((v) => v > 120).length).toBe(11);
   await toPart(page, 'silence', 0.95);
-  await expect.poll(async () => (await shining(page, 'silence', ELEVEN)).filter((v) => v > -5).length).toBe(0);
+  await expect.poll(async () => (await shining(page.locator('[data-part="silence"] .scene'), ELEVEN)).filter((v) => v > -5).length).toBe(0);
   const { w, h } = await page.locator('[data-part="silence"] .scene').evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
   const f = mapFrame(w, h, { named: false, ring: true });
   const { x, y, r } = emptySpot(layoutPlaces(ELEVEN, f), f);

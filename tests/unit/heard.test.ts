@@ -52,6 +52,7 @@ test.each([
   ['an unknown week to guess', bad((f) => { f.guess = ['2002-01-06']; }), /no week/],
   ['the first week to guess', bad((f) => { f.guess = [f.weeks![0]!.from]; }), /week before/],
   ['a guess with the same answer as the week before', bad((f) => { f.guess = [f.weeks![1]!.from]; }), /same place/],
+  ['a week to guess with two favourites', bad((f) => { const w = f.weeks!.find((v) => v.from === f.guess![0])!; w.counts[0] = Math.max(...w.counts); }), /two places/],
   ['an unknown still week', bad((f) => { f.stills = ['2002-01-06']; }), /no week/],
   ['an unknown neighbour', bad((f) => { f.neighbour = 'Place Z'; }), /neighbour/],
   ['positions that the file says it does not have', { ...full, mode: 'counts' } as HeardFile, /position/],

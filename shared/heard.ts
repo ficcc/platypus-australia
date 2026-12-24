@@ -64,6 +64,8 @@ export function checkHeard({ mode, places, weeks, guess, stills, neighbour }: He
   for (const day of guess ?? []) {
     const i = weeks.findIndex((w) => w.from === day);
     if (i === 0) wrong(`${day} has no week before it`);
+    const { counts } = weeks[i]!;
+    if (counts.filter((n) => n === Math.max(...counts)).length > 1) wrong(`two places heard him most in ${day}`);
     if (topPlace(weeks[i]!) === topPlace(weeks[i - 1]!)) wrong(`the same place heard him most in ${day} and in the week before`);
   }
   if (neighbour !== undefined && !places.some((p) => p.name === neighbour)) wrong(`the neighbour lives in ${neighbour}, which is no place`);

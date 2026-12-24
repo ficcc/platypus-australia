@@ -14,11 +14,11 @@ const DOT = 5;
 const BAR = 52;
 
 /** With names or without, in a ring or where they really are, and alone in their picture or beside the words. */
-export interface Kind { named: boolean; ring: boolean; alone?: boolean }
+export interface Kind { named: boolean; ring: boolean; alone?: boolean; /** Kept free above them in a picture of their own. */ head?: number }
 
 /** The part of the screen that is free for the places and their names. */
-export function mapRoom(w: number, h: number, alone = false): Frame {
-  if (alone) return { x: 4, y: 4, w: w - 8, h: h - 8 };
+export function mapRoom(w: number, h: number, { alone = false, head = 0 }: Pick<Kind, 'alone' | 'head'> = {}): Frame {
+  if (alone) return { x: 4, y: 4 + head, w: w - 8, h: h - 8 - head };
   // Under the week, and above the words.
   if (stacked(w, h)) return { x: 4, y: BAR + 62, w: w - 8, h: h - 236 - BAR - 62 };
   // On a phone on its side the words and the week are beside it.
@@ -27,11 +27,11 @@ export function mapRoom(w: number, h: number, alone = false): Frame {
 }
 
 /** Where the places go on a screen of this size. */
-export function mapFrame(w: number, h: number, { named, ring, alone = false }: Kind): Frame {
+export function mapFrame(w: number, h: number, { named, ring, alone = false, head = 0 }: Kind): Frame {
   const [up, low] = [stacked(w, h), h < 600];
   if (named) {
     // Names stand beside their places. In a ring there are some above and below as well.
-    const room = mapRoom(w, h, alone);
+    const room = mapRoom(w, h, { alone, head });
     const [left, right] = alone || up ? [w * 0.2, w * 0.2] : low ? [w * (ring ? 0.595 : 0.54), w * (ring ? 0.155 : 0.14)] : [w * 0.48, w * 0.14];
     const edge = ring ? 28 : 8;
     return { x: left, y: room.y + edge, w: w - left - right, h: room.h - edge * 2 };
