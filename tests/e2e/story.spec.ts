@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { countDrawing, drawn, faint, openStory, shutOut, toPart } from './helpers.ts';
+import { emptySpot, layoutPlaces, mapFrame } from '../../site/src/draw/map.ts';
+import { countDrawing, drawn, faint, openStory, shining, shutOut, toPart } from './helpers.ts';
 
 /* The parts, chapters and sentences come from the page itself, so every new chapter is tested as soon as it is written. */
 const html = readFileSync('site/story.html', 'utf8');
@@ -19,6 +20,19 @@ const seen = (page: Page) => page.evaluate(() => [...document.querySelectorAll<H
 const beatsOf = (page: Page, id: string) => page.locator(`[data-part="${id}"] .beat`).evaluateAll((all) => all.map((b) => ({ at: Number((b as HTMLElement).dataset.at), title: b.querySelector('h3')!.textContent })));
 /** One spot of a chapter's picture, as red, green and blue. */
 const pixel = (page: Page, id: string, x: number, y: number) => page.locator(`[data-part="${id}"] .scene`).evaluate((c: HTMLCanvasElement, [x, y]) => [...c.getContext('2d')!.getImageData(x! * c.width, y! * c.height, 1, 1).data], [x, y]);
+
+test('the story starts with the first sentences, and no others fade away on top of them', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver((_, me) => {
+      if (!document.getElementById('tale')?.dataset.ready) return;
+      me.disconnect();
+      const beats = [...document.querySelectorAll('.beat')];
+      (window as unknown as { extra: number }).extra = beats.filter((b) => !b.classList.contains('on') && getComputedStyle(b).opacity !== '0').length;
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-ready'] });
+  });
+  await openStory(page);
+  expect(await page.evaluate(() => (window as unknown as { extra: number }).extra)).toBe(0);
+});
 
 test('scrolling tells each chapter’s sentences in order, one at a time', async ({ page }) => {
   test.slow();
@@ -46,6 +60,49 @@ test('the pond shrinks as the page scrolls, and where the water was there is dry
   await expect.poll(async () => { const [r, g] = await pixel(page, 'dry', ...spot); return r! > g! + 8; }).toBe(true);
 });
 
+const ELEVEN = Array.from({ length: 11 }, () => ({ name: '' }));
+test('chapter 5 says only what everybody may know: eleven places, all of which heard him, and one female who stays', async ({ page }) => {
+  // The game needs the study’s data. A link to it opens its chapter.
+  await openStory(page, '#guess');
+  expect(await seen(page)).toEqual(['This is where he lives.']);
+  await expect(page.locator('#now-at')).toHaveText('Chapter 5: The wanderer');
+  await expect(page.locator('[data-part="wander"] .beat')).toHaveCount(3);
+  await expect(page.locator('[data-part="wander"] .note')).toHaveText('Eleven circles for eleven places. This is not a map.');
+  await expect(page.locator('#week, .weeks, [data-part="guess"]')).toHaveCount(0);
+  const lights = () => shining(page, 'wander', ELEVEN);
+  expect((await lights()).filter((v) => v > -15)).toEqual([]);
+  // All at once, because which place heard him when is not ours to tell.
+  await toPart(page, 'wander', 0.55);
+  await expect.poll(async () => (await lights()).filter((v) => v > 120).length).toBe(11);
+  const all = await lights();
+  expect(Math.max(...all) - Math.min(...all)).toBeLessThan(12);
+  await toPart(page, 'wander', 0.95);
+  await expect.poll(async () => (await lights()).filter((v) => v > 60).length).toBe(0);
+  await page.goto('/index.html');
+  await expect(page.locator('#chapter-cards').getByRole('link', { name: 'Guess the pond' })).toHaveCount(0);
+});
+
+test('in chapter 6 the lights go out, he is gone, and an empty circle stays', async ({ page }) => {
+  await openStory(page);
+  await toPart(page, 'silence', 0.05);
+  await expect.poll(async () => (await shining(page, 'silence', ELEVEN)).filter((v) => v > 120).length).toBe(11);
+  await toPart(page, 'silence', 0.95);
+  await expect.poll(async () => (await shining(page, 'silence', ELEVEN)).filter((v) => v > -5).length).toBe(0);
+  const { w, h } = await page.locator('[data-part="silence"] .scene').evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
+  const f = mapFrame(w, h, { named: false, ring: true });
+  const { x, y, r } = emptySpot(layoutPlaces(ELEVEN, f), f);
+  // Round the middle, one step a degree, at this distance: how many of them are bright?
+  const bright = (far: number) => page.locator('[data-part="silence"] .scene').evaluate((c: HTMLCanvasElement, [x, y, far]) => {
+    const g = c.getContext('2d')!;
+    const k = c.width / c.clientWidth;
+    return Array.from({ length: 360 }, (_, i) => g.getImageData((x! + Math.cos((i * Math.PI) / 180) * far!) * k, (y! + Math.sin((i * Math.PI) / 180) * far!) * k, 1, 1).data[0]!).filter((red) => red > 120).length;
+  }, [x, y, far]);
+  // Dashes, with gaps between them.
+  expect(await bright(r)).toBeGreaterThan(120);
+  expect(await bright(r)).toBeLessThan(260);
+  for (const far of [0, r * 0.3, r * 0.7, r + 5]) expect(await bright(far), `${far} from the middle`).toBe(0);
+});
+
 test('every sentence can be read over its picture', async ({ page, context }) => {
   test.slow();
   await openStory(page);
@@ -55,7 +112,7 @@ test('every sentence can be read over its picture', async ({ page, context }) =>
   for (const id of LEGS) for (const { at } of await beatsOf(page, id)) {
     await toPart(page, id, Math.min(1, at + 0.02));
     await page.waitForTimeout(100);
-    found.push(...await faint(page, blank, `#bar a, #now-at, [data-part="${id}"] .beat.on :is(h3, p), [data-part="${id}"] summary`));
+    found.push(...await faint(page, blank, `#bar a, #now-at, [data-part="${id}"] .beat.on :is(h3, p), [data-part="${id}"] :is(summary, .note)`));
   }
   expect(found).toEqual([]);
 });
@@ -226,8 +283,10 @@ test('by keyboard, every control that gets focus is on show, forwards and backwa
     const visited: string[] = [];
     for (let i = 0; i < 90; i++) {
       await page.keyboard.press(key);
-      await page.waitForTimeout(60);
-      const at = await now();
+      await page.waitForTimeout(40);
+      let at = await now();
+      // While other tests are drawing, a picture can take longer.
+      for (let wait = 0; wait < 20 && !at.shown; wait++) { await page.waitForTimeout(50); at = await now(); }
       expect(at.shown, `${key} ${at.part}: ${at.name}`).toBe(true);
       if (at.part && visited.at(-1) !== at.part) visited.push(at.part);
       if (at[over] && visited.length > 0) break;

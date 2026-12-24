@@ -136,8 +136,11 @@ export function mountStory(calm: boolean): Story {
       node.classList.toggle('off', holds(id) && !view.shown.has(id) && !document.hidden);
       const mine = beats.get(id)!;
       if (now.part !== id || mine.length === 0) continue;
-      const on = mine.findLast((b) => now.p >= Number(b.dataset.at) - 0.001);
+      const last = mine.findLast((b) => now.p >= Number(b.dataset.at) - 0.001);
+      // Some words go before the picture is done.
+      const on = now.p < Number(last?.dataset.until ?? 2) ? last : undefined;
       for (const b of mine) b.classList.toggle('on', b === on);
+      node.classList.toggle('hushed', !on);
     }
     for (const fn of changed) fn(view);
   }
@@ -209,7 +212,8 @@ export function mountStory(calm: boolean): Story {
   tale.addEventListener('focusin', (e) => {
     if (returning && e.target === left) return;
     const node = nodes.find((n) => n.contains(e.target as Node));
-    if (!node || !holds(idOf(node)) || view.now.live === idOf(node)) return;
+    // Its words may have gone already, to leave the picture alone.
+    if (!node || !holds(idOf(node)) || (view.now.live === idOf(node) && !node.classList.contains('hushed'))) return;
     requestAnimationFrame(() => goTo(idOf(node)));
   });
 

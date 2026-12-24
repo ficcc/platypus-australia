@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import type { Place } from '../../shared/heard.ts';
+import { layoutPlaces, mapFrame } from '../../site/src/draw/map.ts';
 
 /** Opens the front page and waits for the 3D platypus. */
 export async function openPlatypus(page: Page): Promise<void> {
@@ -132,6 +134,19 @@ export async function toPart(page: Page, id: string, p: number): Promise<void> {
   }, [id, p] as const);
   // The words fade in and out.
   await page.waitForTimeout(350);
+}
+
+/** How brightly each of the eleven places shines in the picture of a chapter: about -40 when nobody heard him there, and up to 165. */
+export async function shining(page: Page, id: string, places: Place[]): Promise<number[]> {
+  const picture = page.locator(`[data-part="${id}"] .scene`);
+  const { w, h } = await picture.evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
+  const [named, ring] = [places.some((p) => p.name), !places.every((p) => p.at)];
+  const spots = layoutPlaces(places, mapFrame(w, h, { named, ring }));
+  // In the ring something stands in the middle of each circle.
+  return picture.evaluate((c: HTMLCanvasElement, spots) => spots.map(([x, y]) => {
+    const [red, , blue] = c.getContext('2d')!.getImageData((x! * c.width) / c.clientWidth, (y! * c.height) / c.clientHeight, 1, 1).data;
+    return red! - blue!;
+  }), spots.map(({ x, y, r }) => [x + (named ? 0 : r * 0.72), y]));
 }
 
 /** Counts everything drawn on flat pictures from now on. */

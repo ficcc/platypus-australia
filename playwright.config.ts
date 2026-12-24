@@ -1,8 +1,18 @@
 import { defineConfig } from '@playwright/test';
 
 const SPEED = '**/speed.spec.ts';
+const HEARD = '**/heard.spec.ts';
 /** On GitHub there is no graphics card, so 3D is worked out by the processor. SOFT=1 does the same here. */
 const soft = Boolean(process.env.CI || process.env.SOFT);
+
+const computer = { viewport: { width: 1280, height: 800 } };
+const phone = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true };
+
+/** Builds the site into a folder of its own, and serves it. Each has its own mode, so that Vite lets them run side by side. */
+const serve = (mode: string, port: number, env: Record<string, string> = {}) => ({
+  command: `npm run build -- --mode ${mode} --outDir ../dist-${mode} && npx vite preview --config site/vite.config.ts --mode ${mode} --outDir ../dist-${mode} --port ${port} --strictPort`,
+  url: `http://localhost:${port}`, env, reuseExistingServer: false, timeout: 60_000,
+});
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -17,14 +27,14 @@ export default defineConfig({
     baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU',
     launchOptions: { args: soft ? ['--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist', '--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] },
   },
-  webServer: {
-    command: 'npm run build -- --outDir ../dist-e2e && npx vite preview --config site/vite.config.ts --outDir ../dist-e2e --port 4173 --strictPort',
-    url: 'http://localhost:4173', reuseExistingServer: false, timeout: 60_000,
-  },
+  // The site as it is, and the site with made-up data, as it will be if the study’s authors say yes.
+  webServer: [serve('e2e', 4173), serve('e2e-heard', 4174, { HEARD: 'tests/fixtures/heard-full.json' })],
   projects: [
-    { name: 'computer', testIgnore: SPEED, use: { viewport: { width: 1280, height: 800 } } },
-    { name: 'phone', testIgnore: SPEED, use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
+    { name: 'computer', testIgnore: [SPEED, HEARD], use: computer },
+    { name: 'phone', testIgnore: [SPEED, HEARD], use: phone },
+    { name: 'heard', testMatch: HEARD, use: { ...computer, baseURL: 'http://localhost:4174' } },
+    { name: 'heard-phone', testMatch: HEARD, use: { ...phone, baseURL: 'http://localhost:4174' } },
     // Timed alone, once everything else has finished.
-    { name: 'speed', testMatch: SPEED, dependencies: ['computer', 'phone'], workers: 1, use: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } },
+    { name: 'speed', testMatch: SPEED, dependencies: ['computer', 'phone', 'heard', 'heard-phone'], workers: 1, use: { ...phone, deviceScaleFactor: 2 } },
   ],
 });

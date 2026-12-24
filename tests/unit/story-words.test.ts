@@ -4,8 +4,9 @@ import { CHAPTERS, isGame, PART_IDS, type PartId } from '../../site/src/tale.ts'
 
 /* Reads the pages themselves, so that a changed sentence is held against the numbers in the study. */
 const study = JSON.parse(readFileSync('content/study.json', 'utf8')) as typeof import('../../content/study.json');
-const story = readFileSync('site/story.html', 'utf8');
-const front = readFileSync('site/index.html', 'utf8');
+/** A page as it is without the study’s data. */
+const page = (name: string) => readFileSync(`site/${name}.html`, 'utf8').replace(/<!--\/?heard:[a-z-]+-->/g, '');
+const [story, front] = [page('story'), page('index')];
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const parts = [...story.matchAll(/data-part="([a-z]+)" style="--tall: (\d+)"/g)].map((m) => ({ id: m[1] as PartId, tall: Number(m[2]), from: m.index }));
 const partOf = (id: PartId) => { const i = parts.findIndex((p) => p.id === id); return story.slice(parts[i]!.from, parts[i + 1]?.from).split('<div class="foot"')[0]!; };
@@ -56,6 +57,14 @@ test('chapters 2 and 4 agree on how many came home, and when', () => {
   expect(says('home')).toContain(`${capital(inWords(back))} of them go back to the ponds they came from. Our platypus is one of the ${inWords(back)}.`);
 });
 
+test('chapters 5 and 6 have the study’s places, its last day and those who were still heard', () => {
+  expect(says('wander')).toContain(`${capital(inWords(study.places.count))} places have something listening for his tag.`);
+  expect(plain(partOf('wander'))).toContain(`${capital(inWords(study.places.count))} circles for ${inWords(study.places.count)} places. This is not a map.`);
+  expect(beatsOf('silence')[0]!.title).toBe(`${longDay(study.silence.last)}.`);
+  expect(says('silence')).toContain(`${capital(inWords(study.silence.stillHeard))} females were still heard in ${longDay(study.silence.others).split(' ')[1]}.`);
+  expect(study.silence.others > study.silence.last).toBe(true);
+});
+
 test('the tag is one that people cannot hear', () => { expect(study.tag.kHz).toBeGreaterThan(study.hearing.kHz * 2); });
 
 test('the front page has the study’s numbers', () => {
@@ -63,12 +72,22 @@ test('the front page has the study’s numbers', () => {
   expect(plain(front)).toContain(`${capital(inWords(study.places.count))} places, and he visits them all.`);
 });
 
+const known = Object.values(study).flatMap((s) => Object.entries(s).filter(([key]) => key !== 'checked').flatMap(([, v]) => v)).flatMap((v) => (typeof v === 'number' ? [String(v)] : /^\d{4}-\d\d-\d\d$/.test(String(v)) ? longDay(String(v)).split(' ') : []));
+const numbersIn = (text: string) => text.replace(/\b(\d),(\d{3})\b/g, '$1$2').match(/\d+/g) ?? [];
 test('every number in the pages is one we can point to', () => {
-  const known = [...Object.values(study).flatMap((s) => Object.values(s).flat()).flatMap((v) => (typeof v === 'number' ? [String(v)] : /^\d{4}-\d\d-\d\d$/.test(String(v)) ? longDay(String(v)).split(' ') : []))];
   // The numbers of the seven chapters.
   const chapters = CHAPTERS.map((_, i) => String(i + 1));
   for (const page of [front, story]) {
-    const found = plain(page.slice(page.indexOf('<main'))).replace(/\b(\d),(\d{3})\b/g, '$1$2').match(/\d+/g) ?? [];
-    expect(found.filter((n) => !known.includes(n) && !chapters.includes(n))).toEqual([]);
+    expect(numbersIn(plain(page.slice(page.indexOf('<main')))).filter((n) => !known.includes(n) && !chapters.includes(n))).toEqual([]);
+  }
+});
+
+test('every number in the sources’ panels is one we can point to', () => {
+  for (const file of ['parts', 'story']) {
+    const panels = JSON.parse(readFileSync(`content/${file}.json`, 'utf8')) as Record<string, { facts: { id: string; text: string }[]; ours?: string }>;
+    for (const [name, { facts, ours = '' }] of Object.entries(panels)) for (const { id, text } of [...facts, { id: `${name}, what is ours`, text: ours }]) {
+      // Scientists call him M5. That is a name, not a number.
+      expect(numbersIn(text.replaceAll('M5', '')).filter((n) => !known.includes(n)), `${id}: ${text}`).toEqual([]);
+    }
   }
 });

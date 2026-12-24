@@ -1,0 +1,173 @@
+{
+  "mode": "counts",
+  "slots": {
+    "wander-tall": "750",
+    "wander": "<div class=\"beat\" data-at=\"0\" data-chapter=\"5. The wanderer\"><h3>Made-up places.</h3><p>These eleven places are not real.</p></div><div class=\"beat\" data-at=\"0.12\"><h3>Made-up weeks.</h3><p>When a place hears him, it lights up.</p></div><div class=\"beat\" data-at=\"0.305\"><h3>Made-up news.</h3><p>New places get a white ring.</p></div><div class=\"beat\" data-at=\"0.5\" data-until=\"0.72\"><h3>A made-up neighbour.</h3><p>She has a pink ring.</p></div>",
+    "map-note": "Eleven circles for eleven made-up places. This is not a map.",
+    "last-week": "This is a made-up last week."
+  },
+  "why": {
+    "wander": {
+      "facts": [
+        {
+          "id": "made-up-wander",
+          "text": "This was made up for a test.",
+          "authors": "Nobody",
+          "year": 2001,
+          "title": "Made-up data",
+          "url": "https://example.org/made-up",
+          "where": "Nowhere",
+          "label": "Museum",
+          "checked": "2026-12-25"
+        }
+      ],
+      "ours": "All of it is made up."
+    },
+    "guess": {
+      "facts": [
+        {
+          "id": "made-up-guess",
+          "text": "This was made up for a test.",
+          "authors": "Nobody",
+          "year": 2001,
+          "title": "Made-up data",
+          "url": "https://example.org/made-up",
+          "where": "Nowhere",
+          "label": "Museum",
+          "checked": "2026-12-25"
+        }
+      ],
+      "ours": "All of it is made up."
+    }
+  },
+  "places": [
+    {
+      "name": "Place A"
+    },
+    {
+      "name": "Place B"
+    },
+    {
+      "name": "Place C"
+    },
+    {
+      "name": "Place D"
+    },
+    {
+      "name": "Place E"
+    },
+    {
+      "name": "Place F"
+    },
+    {
+      "name": "Place G"
+    },
+    {
+      "name": "Place H"
+    },
+    {
+      "name": "Place I"
+    },
+    {
+      "name": "Place J"
+    },
+    {
+      "name": "Place K"
+    }
+  ],
+  "weeks": [
+    {
+      "from": "2001-01-07",
+      "counts": [90, 32, 0, 10, 0, 28, 0, 0, 0, 0, 0]
+    },
+    {
+      "from": "2001-01-14",
+      "counts": [107, 0, 0, 23, 12, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "from": "2001-01-21",
+      "counts": [124, 18, 0, 36, 25, 14, 0, 0, 0, 0, 15]
+    },
+    {
+      "from": "2001-01-28",
+      "counts": [141, 31, 0, 0, 38, 27, 0, 12, 0, 0, 12]
+    },
+    {
+      "from": "2001-02-04",
+      "counts": [0, 4, 0, 98, 0, 40, 0, 18, 0, 0, 25]
+    },
+    {
+      "from": "2001-02-11",
+      "counts": [115, 0, 0, 35, 24, 0, 0, 31, 0, 0, 38]
+    },
+    {
+      "from": "2001-02-18",
+      "counts": [41, 30, 7, 8, 37, 132, 0, 4, 33, 0, 0]
+    },
+    {
+      "from": "2001-02-25",
+      "counts": [14, 3, 149, 0, 10, 39, 28, 0, 6, 35, 24]
+    },
+    {
+      "from": "2001-03-04",
+      "counts": [0, 16, 5, 34, 0, 12, 41, 106, 0, 8, 37]
+    },
+    {
+      "from": "2001-03-11",
+      "counts": [40, 0, 18, 7, 36, 0, 14, 123, 32, 0, 10]
+    },
+    {
+      "from": "2001-03-18",
+      "counts": [13, 42, 0, 20, 9, 38, 0, 16, 140, 34, 0]
+    },
+    {
+      "from": "2001-03-25",
+      "counts": [97, 15, 4, 0, 22, 11, 40, 0, 18, 7, 36]
+    },
+    {
+      "from": "2001-04-01",
+      "counts": [0, 28, 17, 6, 114, 24, 13, 42, 0, 20, 9]
+    },
+    {
+      "from": "2001-04-08",
+      "counts": [12, 0, 30, 19, 8, 0, 26, 15, 4, 131, 22]
+    },
+    {
+      "from": "2001-04-15",
+      "counts": [25, 14, 0, 32, 21, 10, 0, 28, 17, 148, 0]
+    },
+    {
+      "from": "2001-04-22",
+      "counts": [38, 105, 16, 0, 34, 23, 12, 0, 30, 19, 8]
+    },
+    {
+      "from": "2001-04-29",
+      "counts": [0, 40, 29, 122, 0, 36, 25, 14, 0, 32, 21]
+    },
+    {
+      "from": "2001-05-06",
+      "counts": [24, 0, 42, 31, 20, 0, 38, 27, 16, 0, 139]
+    },
+    {
+      "from": "2001-05-13",
+      "counts": [37, 26, 0, 4, 33, 22, 96, 40, 29, 18, 0]
+    },
+    {
+      "from": "2001-05-20",
+      "counts": [10, 39, 113, 0, 6, 35, 24, 0, 42, 31, 20]
+    }
+  ],
+  "guess": [
+    "2001-02-04",
+    "2001-02-25",
+    "2001-03-18",
+    "2001-04-22",
+    "2001-05-13"
+  ],
+  "stills": [
+    "2001-01-07",
+    "2001-02-25",
+    "2001-05-20"
+  ],
+  "neighbour": "Place J"
+}

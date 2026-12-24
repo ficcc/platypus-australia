@@ -7,9 +7,16 @@
 .hold { display: grid; gap: 20px 40px; padding: 20px var(--edge) 40px; align-items: start; }
 .beat + .beat { margin-top: 22px; }
 .beat h3 { font-size: clamp(26px, 3vw, 36px); }
-.beat p { margin-top: 6px; max-width: 40ch; }
+.beat p { margin-top: 6px; max-width: 40ch; text-wrap: pretty; }
 .scene { display: block; width: 100%; height: min(60vh, 420px); border-radius: 14px; }
 #broken { padding: 8px var(--edge); }
+/* Beside a picture: what it is not, or which week it shows. */
+.note { color: var(--quiet); font-size: 17px; }
+.weeks { display: grid; gap: 20px 16px; }
+.weeks figure { margin: 0; }
+.weeks canvas { display: block; width: 100%; height: 340px; border-radius: 14px; }
+.weeks figcaption { margin-top: 8px; font-size: 17px; color: var(--quiet); }
+.weeks b { display: block; font-weight: 600; color: var(--text); }
 .lost { font-weight: 600; }
 /* Going backwards by keyboard must not stop behind the bar. */
 #tale :is(a, button, summary) { scroll-margin-top: calc(var(--menu) + 12px); }
@@ -18,6 +25,10 @@
   .hold { grid-template-columns: minmax(300px, 2fr) 3fr; }
   .hold > * { grid-column: 1; }
   .hold > .scene { grid-column: 2; grid-row: 1 / span 3; }
+  .hold > .scene ~ .note { grid-column: 2; grid-row: 4; }
+  /* Three weeks need the whole width. */
+  .hold > .weeks { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(3, 1fr); }
+  .hold > .weeks ~ .note { grid-column: 1 / -1; grid-row: 3; }
 }
 /* Read out, not seen. */
 .heard, .tall > h1, .tall > #broken, .tall .chapter > h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -71,6 +82,19 @@ body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 3
 .tall .words:not(:has(.beat:first-child.on)) ~ .foot #keep { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) { #keep::after { animation: down 1.8s ease-in-out infinite; } @keyframes down { 50% { translate: 0 5px; } } }
 
+/* Nothing fades while the page is still being put together. */
+.tall:not([data-ready]) :is(.beat, .card, .note, #keep) { transition: none; }
+/* When the words have gone, the picture goes on alone. */
+.tall .hushed .card { opacity: 0; pointer-events: none; }
+.tall .beat.big { align-self: center; }
+.tall .beat.big h3 { font-size: clamp(38px, 4.4vw, 64px); }
+.tall .note { position: absolute; z-index: 1; left: 66.5%; bottom: calc(var(--under) + 14px); translate: -50% 0; width: max-content; max-width: 58%; padding: 5px 16px; border-radius: 18px; background: rgb(12 33 31 / .86); font-size: 16px; text-align: center; transition: opacity .3s; }
+.tall .off .note { opacity: 0; }
+.tall #week { left: auto; right: var(--edge); top: calc(var(--menu) + 14px); bottom: auto; translate: none; padding: 8px 18px; text-align: right; opacity: 0; font-variant-numeric: tabular-nums; }
+.tall :not(.off) > .reach #week.on { opacity: 1; }
+#week b { display: block; font: 400 clamp(20px, 1.9vw, 27px) / 1.2 var(--serif); color: var(--text); }
+#week span { display: block; }
+
 /* The edge of a scene as it opens: a ring on the water. */
 #ring { position: fixed; z-index: 4; border-radius: 50%; pointer-events: none; border: 2.5px solid rgb(255 246 214 / .9); box-shadow: inset 0 0 0 14px rgb(255 246 214 / .1), inset 0 0 0 16px rgb(255 246 214 / .35), 0 0 0 10px rgb(255 246 214 / .08), 0 0 0 11.5px rgb(255 246 214 / .3); }
 
@@ -89,6 +113,9 @@ body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 3
   .tall .beat h3 { font-size: clamp(27px, 4.6vw, 42px); }
   .tall .beat p { margin-top: 8px; font-size: clamp(17px, 2.4vw, 20px); }
   .tall .beat[data-chapter]::before { margin-bottom: 6px; font-size: 16px; }
+  /* Under the bar, one after the other. */
+  .tall .note, .tall #week { left: 12px; right: 12px; top: calc(var(--menu) + 8px); bottom: auto; translate: none; margin: 0 auto; max-width: none; width: fit-content; padding: 4px 14px; text-align: center; font-size: 15px; }
+  .tall .note.started { opacity: 0; }
 }
 /* A phone on its side. */
 @media (max-height: 599px) and (orientation: landscape) {
@@ -100,5 +127,8 @@ body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 3
   .tall .beat h3 { font-size: 26px; }
   .tall .beat p { margin-top: 6px; font-size: 16px; line-height: 1.35; }
   .tall .beat[data-chapter]::before { margin-bottom: 4px; font-size: 15px; }
+  .tall .beat.big h3 { font-size: 34px; }
+  .tall .note, .tall #week { left: var(--edge); right: auto; top: calc(var(--menu) + 10px); bottom: auto; translate: none; max-width: 44vw; padding: 5px 14px; font-size: 15px; text-align: left; }
+  .tall .note.started { opacity: 0; }
   .tall .foot { margin-top: 4px; }
 }

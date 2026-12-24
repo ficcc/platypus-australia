@@ -1,3 +1,4 @@
+import heard from 'virtual:heard';
 import { byId } from './dom.ts';
 import { clamp, fitCanvas, mix, rise, type Paper } from './draw/canvas.ts';
 import { drawHome } from './draw/home.ts';
@@ -7,6 +8,7 @@ import { drawDrops, rainAt } from './draw/rain.ts';
 import type { Frames } from './frames.ts';
 import type { Story } from './story.ts';
 import type { PartId } from './tale.ts';
+import { mountWeeks, yearPainters } from './year.ts';
 
 /** Draws one moment of a chapter: p is how far through it we are. */
 export type Painter = (ctx: CanvasRenderingContext2D, at: { w: number; h: number; p: number; time: number; calm: boolean }) => void;
@@ -34,17 +36,20 @@ const rain: Painter = (ctx, { w, h, p, time, calm }) => {
 const home: Painter = (ctx, { w, h, p, time, calm }) =>
   drawHome(ctx, { w, h }, { near: 1 - rise(0.34, 0.58, p), home: 1 + 4 * clamp((p - 0.6) / 0.32), time, alone: calm });
 
-export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo, rain, home };
+export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo, rain, home, ...yearPainters(heard) };
 /** The moment shown when nothing may move. */
-export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, rain: 1, home: 1 };
+export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, rain: 1, home: 1, wander: 0.55, silence: 1 };
 /** Late enough that every ring on the water has spread. */
 const STILL_TIME = 20;
 
 /** Draws the chapters that can be seen, and only those. */
 export function mountChapters(story: Story, frames: Frames, calm: boolean): void {
-  const scenes = (Object.keys(PAINTERS) as PartId[]).map((id) => ({
-    id, paint: PAINTERS[id]!, canvas: byId('tale').querySelector<HTMLCanvasElement>(`[data-part="${id}"] .scene`)!, paper: null as Paper | null, step: 0,
-  }));
+  // The map may bring pictures of its own.
+  mountWeeks(story, heard, calm);
+  const scenes = (Object.keys(PAINTERS) as PartId[]).flatMap((id) => {
+    const canvas = byId('tale').querySelector<HTMLCanvasElement>(`[data-part="${id}"] .scene`);
+    return canvas ? [{ id, paint: PAINTERS[id]!, canvas, paper: null as Paper | null, step: 0 }] : [];
+  });
 
   frames.add((time) => {
     const { seen, tall } = story.view();

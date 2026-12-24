@@ -7,9 +7,11 @@
     "checked": "2026-12-25"
   },
   "drought": {
+    "from": 2017,
+    "to": 2019,
     "died": 8,
     "url": "https://doi.org/10.1071/MF26034",
-    "where": "Introduction: eight platypus deaths from starvation by winter 2019",
+    "where": "Introduction: the severe 2017–19 drought, and eight platypus deaths from starvation by winter 2019",
     "checked": "2026-12-25"
   },
   "rescue": {
@@ -46,6 +48,14 @@
     "posts": 15,
     "url": "https://doi.org/10.1071/MF26034",
     "where": "Materials and methods, Acoustic tracking and analyses",
+    "checked": "2026-12-25"
+  },
+  "silence": {
+    "last": "2021-05-13",
+    "others": "2021-10-27",
+    "stillHeard": 3,
+    "url": "https://doi.org/10.1071/MF26034",
+    "where": "Table 1, Last detection",
     "checked": "2026-12-25"
   },
   "whale": {

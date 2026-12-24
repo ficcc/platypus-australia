@@ -230,5 +230,70 @@
       }
     ],
     "ours": "This is a made-up scene. We don’t know which place heard him first, or how far each post could hear."
+  },
+  "wander": {
+    "facts": [
+      {
+        "id": "wander-all",
+        "text": "Our platypus was heard in all 11 places that had a listening post.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Results, site use; Table 1, Unique sites visited",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "wander-most",
+        "text": "He went from one place to another more often than the other four did.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Results, movement networks; Table 1",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "wander-stay",
+        "text": "One female stayed at the same pond almost all the time.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Results, site use",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The circles stand in a ring because this is not a map. The posts, the platypuses and their rings are our drawings."
+  },
+  "silence": {
+    "facts": [
+      {
+        "id": "silence-last",
+        "text": "Our platypus was last heard on 13 May 2021. Three of the females were heard until 27 October 2021.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Table 1, Last detection",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "silence-why",
+        "text": "One female went quiet too. The scientists say that her tag may have stopped, or she may have moved away, or died. They do not say why he went quiet.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Results, Survival, body condition and repatriation outcomes; Discussion, Post-release survival and repatriation success",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The empty circle is our drawing. It does not show a real place."
   }
 }
