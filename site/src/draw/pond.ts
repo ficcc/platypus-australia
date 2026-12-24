@@ -204,11 +204,11 @@ function drawWater(ctx: Ctx, box: Box, k: number, time: number): void {
 }
 
 /** Rings that spread from a spot on the water, and fade. */
-export function drawRings(ctx: Ctx, x: number, y: number, size: number, time: number, light: number, colour = '255 250 226'): void {
+export function drawRings(ctx: Ctx, x: number, y: number, size: number, time: number, light: number, colour = '255 250 226', squash = SQUASH): void {
   for (let i = 0; i < 3; i++) {
     const t = (time * 0.3 + i / 3) % 1;
     ctx.beginPath();
-    ctx.ellipse(x, y, size * (0.25 + t * 0.75), size * (0.25 + t * 0.75) * SQUASH, 0, 0, TAU);
+    ctx.ellipse(x, y, size * (0.25 + t * 0.75), size * (0.25 + t * 0.75) * squash, 0, 0, TAU);
     ctx.strokeStyle = `rgb(${colour} / ${(1 - t) * rise(0, 0.15, t) * light})`;
     ctx.lineWidth = Math.max(1.2, size * 0.035);
     ctx.stroke();

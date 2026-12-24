@@ -302,6 +302,130 @@ test('with less motion nothing moves in the ping game until the last post is in,
   await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
 });
 
+/* ---- Spot the platypus ---- */
+
+const spotSays = (page: Page) => page.locator('#spot-say');
+const HUMPS = 'Three small humps, low in the water';
+const OTHERS: Record<string, string> = {
+  'A round body and a neck held up': 'That’s a duck. Look for three small humps.',
+  'A thin shape with a white tip on its tail': 'That’s a water-rat. Look for three small humps.',
+  'Something knobbly that does not swim': 'That’s a branch. Look for three small humps.',
+};
+const afloat = (page: Page) => page.locator('#spot-picks button');
+const looksAfloat = (page: Page) => afloat(page).evaluateAll((all) => all.filter((b) => b.getClientRects().length > 0).map((b) => b.getAttribute('aria-label')!));
+/** Waits until the next ones are there and can be chosen. */
+const canPick = async (page: Page, many: number) => {
+  await expect.poll(() => looksAfloat(page).then((l) => l.length)).toBe(many);
+  await expect(afloat(page).first()).not.toHaveAttribute('aria-disabled', 'true');
+};
+/** Chooses the one that looks like this. They swim, so it is where it is at that moment. */
+async function pickOne(page: Page, way: Way, look: string): Promise<void> {
+  const one = page.getByRole('button', { name: look });
+  if (way === 'keys') { await one.focus(); await page.keyboard.press('Enter'); return; }
+  const box = (await one.boundingBox())!;
+  const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  if (way === 'finger') await page.touchscreen.tap(...at); else await page.mouse.click(...at);
+}
+for (const way of ['finger', 'mouse', 'keys'] as const) {
+  test(`the platypus can be spotted with ${way === 'finger' ? 'a finger' : way === 'mouse' ? 'the mouse' : 'the keyboard'}, and dives at the end`, async ({ page, isMobile }) => {
+    test.skip(isMobile !== (way === 'finger'), 'the other size does this');
+    const problems = problemsOn(page);
+    await openStory(page);
+    await toGame(page, 'spot');
+    const top = await page.evaluate(() => scrollY);
+    await expect(spotSays(page)).toHaveText('Which one is the platypus?');
+    await expect(page.locator('#spot-go')).toBeHidden();
+    for (const [i, many] of [2, 3, 4, 4].entries()) {
+      await canPick(page, many);
+      const looks = await looksAfloat(page);
+      expect(looks).toContain(HUMPS);
+      // Everything else says what it is, and can be tried as often as you like.
+      for (const look of looks.filter((l) => l !== HUMPS)) {
+        await pickOne(page, way, look);
+        await expect(spotSays(page)).toHaveText(OTHERS[look]!);
+      }
+      await expect(page.locator('#spot-pad')).toHaveAttribute('data-dive', '0');
+      await pickOne(page, way, HUMPS);
+      await expect(spotSays(page)).toHaveText(i < 3 ? `Yes! That’s ${i + 1} of 4.` : 'All four! It dives, and leaves a ring on the water.');
+    }
+    await expect(page.locator('#spot-pad')).toHaveAttribute('data-dive', '1');
+    expect(await looksAfloat(page)).toEqual([]);
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+    const again = page.getByRole('button', { name: 'Look again' });
+    if (way === 'keys') { await expect(again).toBeFocused(); await page.keyboard.press('Enter'); } else await again.click();
+    await expect(spotSays(page)).toHaveText('Which one is the platypus?');
+    await canPick(page, 2);
+    await expect(page.locator('#spot-pad')).toHaveAttribute('data-dive', '0');
+    // The keyboard is not left on a button that has gone.
+    if (way === 'keys') await expect(afloat(page).first()).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+}
+
+test('two quick taps on the platypus are one pick', async ({ page, isMobile }) => {
+  await openStory(page);
+  await toGame(page, 'spot');
+  await canPick(page, 2);
+  const box = (await page.getByRole('button', { name: HUMPS }).boundingBox())!;
+  const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  for (let i = 0; i < 3; i++) { if (isMobile) await page.touchscreen.tap(...at); else await page.mouse.click(...at); await page.waitForTimeout(60); }
+  await canPick(page, 3);
+  await expect(spotSays(page)).toHaveText('Yes! That’s 1 of 4.');
+});
+
+test('looking for the platypus can be left half way, and nothing has moved when you come back', async ({ page, isMobile }) => {
+  const way = isMobile ? 'finger' : 'mouse';
+  await openStory(page);
+  await toGame(page, 'spot');
+  await canPick(page, 2);
+  await pickOne(page, way, HUMPS);
+  await canPick(page, 3);
+  const looks = await looksAfloat(page);
+  const places = () => afloat(page).evaluateAll((all) => all.map((b) => (b as HTMLElement).style.translate));
+  await toPart(page, 'zoo', 0.5);
+  const was = await places();
+  await page.waitForTimeout(1200);
+  expect(await places()).toEqual(was);
+  await toGame(page, 'spot');
+  expect(await looksAfloat(page)).toEqual(looks);
+  await expect(spotSays(page)).toHaveText('Yes! That’s 1 of 4.');
+  await pickOne(page, way, HUMPS);
+  await expect(spotSays(page)).toHaveText('Yes! That’s 2 of 4.');
+});
+
+test('the branch is the only one that does not swim', async ({ page }) => {
+  await openStory(page);
+  await toGame(page, 'spot');
+  for (const many of [2, 3]) { await canPick(page, many); await pickOne(page, 'keys', HUMPS); }
+  await canPick(page, 4);
+  const places = () => afloat(page).evaluateAll((all) => Object.fromEntries(all.map((b) => [b.getAttribute('aria-label')!, (b as HTMLElement).style.translate])));
+  const was = await places();
+  await page.waitForTimeout(700);
+  const now = await places();
+  expect(Object.keys(now).filter((look) => now[look] === was[look])).toEqual(['Something knobbly that does not swim']);
+});
+
+test('with less motion the shapes on the water stay still, and the platypus can be found', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openStory(page);
+  await toGame(page, 'spot');
+  const picture = () => page.locator('#spot-pad').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await page.waitForTimeout(300);
+  const still = await picture();
+  await page.waitForTimeout(500);
+  expect(await picture()).toBe(still);
+  for (const many of [2, 3, 4, 4]) { await canPick(page, many); await pickOne(page, isMobile ? 'finger' : 'mouse', HUMPS); }
+  await expect(spotSays(page)).toHaveText('All four! It dives, and leaves a ring on the water.');
+  await expect(page.locator('#spot-pad')).toHaveAttribute('data-dive', '1');
+});
+
+test('a finger can always scroll over the dusky pond, which only needs taps', async ({ page }) => {
+  await openStory(page);
+  await toGame(page, 'spot');
+  await canPick(page, 2);
+  for (const what of ['#spot-pad', '#spot-picks button']) expect(await page.locator(what).first().evaluate((e) => getComputedStyle(e).touchAction), what).toMatch(/^(auto|manipulation|pan-y)$/);
+});
+
 /* ---- Every game ---- */
 
 test('if the games do not load, the words stay and the page says so', async ({ page }) => {
@@ -332,6 +456,21 @@ for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812]
     for (const id of await page.locator('.game').evaluateAll((all) => all.map((g) => (g as HTMLElement).dataset.part!))) {
       await toGame(page, id);
       expect(await gameLayout(page, id), id).toEqual([]);
+    }
+    // With four on the water each still has room for a finger, and none is outside the picture.
+    for (const many of [2, 3, 4]) {
+      await canPick(page, many);
+      const found = await page.evaluate(() => {
+        const pad = document.getElementById('spot-pad')!.getBoundingClientRect();
+        const boxes = [...document.querySelectorAll('#spot-picks button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0);
+        return boxes.flatMap((a, i) => [
+          ...(Math.min(a.width, a.height) < 44 ? ['too small for a finger'] : []),
+          ...(a.left < pad.left - 1 || a.right > pad.right + 1 || a.top < pad.top - 1 || a.bottom > pad.bottom + 1 ? ['outside the picture'] : []),
+          ...boxes.slice(i + 1).filter((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1).map(() => 'on top of another'),
+        ]);
+      });
+      expect(found, `${many} on the water`).toEqual([]);
+      await pickOne(page, 'mouse', HUMPS);
     }
   });
 }

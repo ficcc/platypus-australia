@@ -112,10 +112,13 @@ export function mountStory(calm: boolean): Story {
     let turning: number | null = null;
     for (const [i, node] of nodes.entries()) {
       const hold = holdIn(node);
-      const done = node.classList.contains('opens') ? clamp((scrollY - spans[i]!.top) / screen + 1) : 1;
+// The last pixel of a scroll can be lost.
+      const there = scrollY > spans[i]!.top - 1;
+      const done = there || !node.classList.contains('opens') ? 1 : clamp((scrollY - spans[i]!.top) / screen + 1);
       const wide = Math.hypot(Math.max(x, hold.offsetWidth - x), Math.max(y, hold.offsetHeight - y));
       const shape = done < 1 ? `circle(${(wide * done).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)` : '';
       if (hold.style.clipPath !== shape) hold.style.clipPath = shape;
+      node.classList.toggle('open', there);
       if (done > 0 && done < 1 && ringAt(scrollY, spans, screen)?.part === idOf(node)) turning = wide * done;
     }
     ring.hidden = turning === null;
@@ -213,8 +216,8 @@ export function mountStory(calm: boolean): Story {
   tale.addEventListener('focusin', (e) => {
     if (returning && e.target === left) return;
     const node = nodes.find((n) => n.contains(e.target as Node));
-    // Its words may have gone already, to leave the picture alone.
-    if (!node || !holds(idOf(node)) || (view.now.live === idOf(node) && !node.classList.contains('hushed'))) return;
+    // Its words may have gone already, to leave the picture alone, or half of it may still be under another scene.
+    if (!node || !holds(idOf(node)) || (view.now.live === idOf(node) && ring.hidden && !node.classList.contains('hushed'))) return;
     requestAnimationFrame(() => goTo(idOf(node)));
   });
 

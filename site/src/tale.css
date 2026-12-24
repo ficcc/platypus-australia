@@ -20,7 +20,9 @@
 .lost { font-weight: 600; }
 /* Going backwards by keyboard must not stop behind the bar. */
 #tale :is(a, button, summary) { scroll-margin-top: calc(var(--menu) + 12px); }
-#tale > #menu { background: var(--pond); }
+#end #menu { padding: 8px 0 0; height: auto; border-top: 1px solid var(--rule); }
+.foot.doors { justify-content: start; align-items: center; gap: 6px 26px; margin-top: 18px; }
+.doors a:not(.go) { padding: 12px 0; }
 @media (min-width: 761px) {
   .hold { grid-template-columns: minmax(300px, 2fr) 3fr; }
   .hold > * { grid-column: 1; }
@@ -84,6 +86,13 @@ body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 3
 
 /* Nothing fades while the page is still being put together. */
 .tall:not([data-ready]) :is(.beat, .card, .note, #keep) { transition: none; }
+/* At the end the menu takes the place of the bar, as soon as the last ring is open. Listeners can find it at any time. */
+body:has(.tall .open[data-part="end"]) #bar { visibility: hidden; }
+.tall [data-part="end"]:not(.open) #menu { opacity: 0; }
+.tall #end #menu { position: absolute; z-index: 2; inset: 0 0 auto; height: var(--menu); padding: 0 var(--edge); border: 0; background: rgb(12 33 31 / .94); }
+/* It stands where the bar was, so nothing is above it. */
+.tall #end #menu a { scroll-margin-top: 0; }
+.tall .foot.doors { margin-top: 18px; padding-bottom: 12px; border: 0; }
 /* When the words have gone, the picture goes on alone. */
 .tall .hushed .card { opacity: 0; pointer-events: none; }
 .tall .beat.big { align-self: center; }

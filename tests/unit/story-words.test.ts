@@ -65,6 +65,26 @@ test('chapters 5 and 6 have the study’s places, its last day and those who wer
   expect(study.silence.others > study.silence.last).toBe(true);
 });
 
+test('chapter 7 has the year and the number of platypuses of those who count them', () => {
+  expect(beatsOf('find')[0]!.title).toBe('Platypuses still live there.');
+  expect(says('find')).toContain(`In ${study.now.year}, about ${study.now.about} of them.`);
+  expect(beatsOf('find')[1]).toMatchObject({ title: 'What would you look for?', text: 'Three small humps, a smooth swim, and a ring on the water when it dives.' });
+});
+
+test('the end says what to do, and where to go next', () => {
+  expect(says('end')).toBe('If you ever see one, stay still, stay quiet, and tell the people who count them.');
+  const doors = [...partOf('end').split('<nav')[0]!.matchAll(/<a[^>]* href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
+  expect(doors).toEqual([
+    ['Tell the platy-project', 'https://www.acf.org.au/platy-project'],
+    ['Meet a whale', 'https://ficcc.github.io/humpbacks-australia/'],
+    ['Back to the chapters', 'index.html#chapters'],
+  ]);
+});
+
+test('the whole story is on the page. The guessing game comes with the study’s data', () => {
+  expect(parts.map((p) => p.id)).toEqual(PART_IDS.filter((id) => id !== 'guess'));
+});
+
 test('the tag is one that people cannot hear', () => { expect(study.tag.kHz).toBeGreaterThan(study.hearing.kHz * 2); });
 
 test('the front page has the study’s numbers', () => {

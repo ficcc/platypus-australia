@@ -126,14 +126,15 @@ export async function openStory(page: Page, hash = ''): Promise<void> {
 
 /** Scrolls to a moment of a part: 0 is its start and 1 its end. Past 1, the next part is opening over it. */
 export async function toPart(page: Page, id: string, p: number): Promise<void> {
-  await page.evaluate(([id, p]) => {
+  await page.evaluate(async ([id, p]) => {
     const part = document.querySelector<HTMLElement>(`[data-part="${id}"]`)!;
     const { top, height } = part.getBoundingClientRect();
     const screen = innerHeight;
     scrollTo({ top: scrollY + top + (p <= 1 ? p * Math.max(0, height - screen) : height - screen + (p - 1) * screen), behavior: 'instant' });
+    // The page hears about it before the next picture. Then the words fade in and out.
+    for (let i = 0; i < 2; i++) await new Promise((r) => { requestAnimationFrame(r); });
+    await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined)));
   }, [id, p] as const);
-  // The words fade in and out.
-  await page.waitForTimeout(350);
 }
 
 /** Where the places and their names are in a picture of them, worked out from the size of the picture, of the words on it, and of its letters. */

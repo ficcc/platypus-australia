@@ -21,6 +21,13 @@
 #guess-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; justify-self: stretch; }
 #guess-picks[hidden] { display: none; }
 #guess-picks button { min-height: 52px; padding: 5px 4px; line-height: 1.15; }
+/* Spot the platypus: whatever is on the water is a button, and games/spot.ts moves it along. */
+[data-part="spot"] .stage { overflow: hidden; border-radius: 16px; }
+#spot-picks button { position: absolute; left: 0; top: 0; min-height: 0; padding: 0; border: 0; border-radius: 40px; background: none; }
+#spot-picks button:focus-visible { outline-offset: 0; }
+/* Its name, over it. It never catches a finger that is meant for another. */
+#spot-picks button[data-is]::after { content: attr(data-is); content: attr(data-is) / ""; position: absolute; left: 50%; bottom: calc(100% - 9px); translate: -50% 0; padding: 2px 12px; border-radius: 15px; background: rgb(12 33 31 / .9); color: var(--text); font: 600 16px/1.35 var(--sans); white-space: nowrap; pointer-events: none; }
+@media (hover: hover) { #spot-picks button:hover { outline: 2px solid rgb(255 246 214 / .55); } #spot-picks button:focus-visible { outline: 3px solid var(--wattle); } }
 /* As tall with its button as without it, so that nothing moves when the button goes. */
 .do { display: grid; align-content: start; gap: 12px; justify-items: start; min-height: calc(2.9em + 60px); }
 .do button { touch-action: manipulation; }

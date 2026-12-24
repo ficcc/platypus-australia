@@ -19,23 +19,30 @@ function hills(g: Ctx, w: number, y: number, h: number, waves: number, seed: num
   return top;
 }
 
+/** The colours of one time of day: the air from the top down, three rows of hills, and the trees. */
+export interface Light { air: readonly [at: number, colour: string][]; hills: readonly [far: string, middle: string, near: string]; trunk: string; leaves: readonly [string, string] }
+const DAY: Light = { air: [[0, '#4d8f98'], [0.7, '#a8cbb8'], [1, '#e8dcae']], hills: ['#7ba79b', '#578576', '#3c6250'], trunk: '#2c4639', leaves: ['#355a47', '#457059'] };
+
 /** The sky and the hills behind a pond, h high. */
-export function paintSky(g: Ctx, { w, h }: Size): void {
+export function paintSky(g: Ctx, { w, h }: Size, light: Light = DAY): void {
   const air = g.createLinearGradient(0, 0, 0, h);
-  air.addColorStop(0, '#4d8f98');
-  air.addColorStop(0.7, '#a8cbb8');
-  air.addColorStop(1, '#e8dcae');
+  for (const [at, colour] of light.air) air.addColorStop(at, colour);
   g.fillStyle = air;
   g.fillRect(0, 0, w, h + 2);
-  hills(g, w, h, h * 0.52, 5, 3, '#7ba79b');
-  hills(g, w, h, h * 0.36, 7, 12, '#578576');
-  const top = hills(g, w, h, h * 0.18, 9, 25, '#3c6250');
+  paintHills(g, { w, h }, light);
+}
+
+/** Only the hills and their trees, with their foot at h. */
+export function paintHills(g: Ctx, { w, h }: Size, light: Light = DAY): void {
+  hills(g, w, h, h * 0.52, 5, 3, light.hills[0]);
+  hills(g, w, h, h * 0.36, 7, 12, light.hills[1]);
+  const top = hills(g, w, h, h * 0.18, 9, 25, light.hills[2]);
   // Gum trees along the nearest hill.
   const random = scatter(40);
   for (let x = w * 0.02; x < w; x += w * mix(0.035, 0.1, random())) {
     const tall = h * mix(0.09, 0.2, random());
     const y = top(x) + tall * 0.2;
-    g.strokeStyle = '#2c4639';
+    g.strokeStyle = light.trunk;
     g.lineWidth = Math.max(1, tall * 0.07);
     g.beginPath();
     g.moveTo(x, y);
@@ -44,7 +51,7 @@ export function paintSky(g: Ctx, { w, h }: Size): void {
     for (let i = 0; i < 6; i++) {
       g.beginPath();
       g.ellipse(x + (random() - 0.5) * tall * 0.8, y - tall * mix(0.65, 1.12, random()), tall * mix(0.18, 0.3, random()), tall * mix(0.1, 0.17, random()), 0, 0, TAU);
-      g.fillStyle = random() > 0.4 ? '#355a47' : '#457059';
+      g.fillStyle = random() > 0.4 ? light.leaves[0] : light.leaves[1];
       g.fill();
     }
   }

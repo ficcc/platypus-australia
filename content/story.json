@@ -295,5 +295,99 @@
       }
     ],
     "ours": "The empty circle is our drawing. It does not show a real place."
+  },
+  "find": {
+    "facts": [
+      {
+        "id": "find-now",
+        "text": "In August 2026 one of the scientists said that there were about 20 platypuses in the reserve.",
+        "authors": "Claire Sams, Region",
+        "year": 2026,
+        "title": "How a getaway in Sydney saved Tidbinbilla platypuses from drought",
+        "url": "https://region.com.au/how-a-getaway-in-sydney-saved-tidbinbilla-platypuses-from-drought/990177/",
+        "where": "Gilad Bino, sixteenth paragraph",
+        "label": "News report",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "find-humps",
+        "text": "A swimming platypus shows three small humps: its head, its back and its tail. When it dives, a ring spreads on the water.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Other behaviours and adaptations",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "find-dusk",
+        "text": "Platypuses are mostly out and about at dusk, at dawn and in the night.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Seasonality",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "find-tell",
+        "text": "The platy-project asks people to sit quietly by the water, and to put what they see on a map.",
+        "authors": "Australian Conservation Foundation",
+        "title": "The platy-project",
+        "url": "https://www.acf.org.au/platy-project",
+        "where": "How to take part",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The pond and the evening are our drawing. No real platypus was watched for it."
+  },
+  "spot": {
+    "facts": [
+      {
+        "id": "spot-mixed",
+        "text": "People sometimes take a duck or a water-rat for a platypus.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "Spotting hints",
+        "url": "https://platypus.asn.au/spotting-hints/",
+        "where": "Other animals can sometimes be mistakenly identified as a platypus; Size and appearance",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "spot-tail",
+        "text": "A water-rat has a thin tail with a white tip. The tail of a platypus is flat and wide, and dark all over.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "Spotting hints",
+        "url": "https://platypus.asn.au/spotting-hints/",
+        "where": "Size and appearance",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "spot-ears",
+        "text": "A water-rat has small ears. On a platypus you cannot see any.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Water-rat",
+        "url": "https://australian.museum/learn/animals/mammals/water-rat/",
+        "where": "Fast Facts; Identification",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "spot-ring",
+        "text": "Where a platypus dives, the ripples look like the rings of a target.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "Spotting hints",
+        "url": "https://platypus.asn.au/spotting-hints/",
+        "where": "Diving patterns",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "All of them are our drawings, and so is the pond. The branch is our own idea."
   }
 }

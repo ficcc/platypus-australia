@@ -36,8 +36,8 @@ test('exactly the places that heard him shine, and the one that heard him most s
     await toPart(page, 'wander', during(i));
     const { counts } = weeks[i]!;
     await expect.poll(async () => (await shining(map(page), places)).map((v) => v > LIT), { message: `week ${i + 1}` }).toEqual(counts.map((n) => n > 0));
-    const lights = await shining(map(page), places);
-    expect(lights.indexOf(Math.max(...lights)), `week ${i + 1}`).toBe(topPlace(weeks[i]!));
+    // The lights change slowly from one week to the next.
+    await expect.poll(async () => { const lights = await shining(map(page), places); return lights.indexOf(Math.max(...lights)); }, { message: `week ${i + 1}` }).toBe(topPlace(weeks[i]!));
   }
 });
 

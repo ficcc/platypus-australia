@@ -1,10 +1,13 @@
 import heard from 'virtual:heard';
 import { byId } from './dom.ts';
+import { drawShape, FLAT } from './draw/afloat.ts';
 import { clamp, fitCanvas, mix, rise, type Paper } from './draw/canvas.ts';
+import { drawDusk, duskBox } from './draw/dusk.ts';
 import { drawHome } from './draw/home.ts';
-import { drawPond } from './draw/pond.ts';
+import { drawPond, drawRings, stacked } from './draw/pond.ts';
 import { drawPool } from './draw/pool.ts';
 import { drawDrops, rainAt } from './draw/rain.ts';
+import { drawSpread } from './draw/spread.ts';
 import type { Frames } from './frames.ts';
 import type { Story } from './story.ts';
 import type { PartId } from './tale.ts';
@@ -36,9 +39,22 @@ const rain: Painter = (ctx, { w, h, p, time, calm }) => {
 const home: Painter = (ctx, { w, h, p, time, calm }) =>
   drawHome(ctx, { w, h }, { near: 1 - rise(0.34, 0.58, p), home: 1 + 4 * clamp((p - 0.6) / 0.32), time, alone: calm });
 
-export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo, rain, home, ...yearPainters(heard) };
+/** The sun goes down. A platypus swims to the middle of the pond, dives, and leaves a ring there. */
+const find: Painter = (ctx, { w, h, p, time, calm }) => {
+  const { x, y, r, shore, long } = duskBox(w, h, calm);
+  drawDusk(ctx, { w, h }, { p: rise(0, 0.62, p), time, x, shore, reeds: stacked(w, h) ? 0.46 : 0.42 });
+  const rest = 1 - clamp((p - 0.02) / 0.72);
+  // A still picture has the platypus and its ring at once.
+  drawRings(ctx, x, y, r * (calm ? 1 : mix(0.4, 1, rise(0.82, 1, p))), time, calm ? 1 : rise(0.82, 0.88, p), '255 250 226', FLAT);
+  drawShape(ctx, 'platypus', { x: x + r * 0.86 * rest ** 1.3, y, scale: long / 100, time, face: -1, dive: clamp((p - 0.76) / 0.12), swims: !calm });
+};
+
+/** The ring spreads until it fills the screen. */
+const end: Painter = (ctx, { w, h, p, time, calm }) => drawSpread(ctx, { w, h }, { p, time, alone: calm });
+
+export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo, rain, home, ...yearPainters(heard), find, end };
 /** The moment shown when nothing may move. */
-export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, rain: 1, home: 1, wander: 0.55, silence: 1 };
+export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, rain: 1, home: 1, wander: 0.55, silence: 1, find: 0.74, end: 1 };
 /** Late enough that every ring on the water has spread. */
 const STILL_TIME = 20;
 

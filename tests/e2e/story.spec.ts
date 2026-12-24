@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { emptySpot } from '../../site/src/draw/map.ts';
 import { countDrawing, drawn, faint, LIT, mapIn, openStory, shining, shutOut, toPart, withAddressBar } from './helpers.ts';
+import { duskBox } from '../../site/src/draw/dusk.ts';
 import { pondBox } from '../../site/src/draw/pond.ts';
 
 /* The parts, chapters and sentences come from the page itself, so every new chapter is tested as soon as it is written. */
@@ -71,7 +72,7 @@ test('chapter 5 says only what everybody may know: eleven places, all of which h
   await expect(page.locator('[data-part="wander"] .note')).toHaveText('Eleven circles for eleven places. This is not a map.');
   await expect(page.locator('#week, .weeks, [data-part="guess"]')).toHaveCount(0);
   const lights = () => shining(page.locator('[data-part="wander"] .scene'), ELEVEN);
-  expect((await lights()).filter((v) => v > LIT)).toEqual([]);
+  await expect.poll(async () => (await lights()).filter((v) => v > LIT)).toEqual([]);
   // All at once, because which place heard him when is not ours to tell.
   await toPart(page, 'wander', 0.55);
   await expect.poll(async () => (await lights()).filter((v) => v > 120).length).toBe(11);
@@ -102,6 +103,75 @@ test('in chapter 6 the lights go out, he is gone, and an empty circle stays', as
   expect(await bright(r)).toBeLessThan(260);
   for (const far of [0, r * 0.3, r * 0.7, r + 5]) expect(await bright(far), `${far} from the middle`).toBe(0);
 });
+
+test('in chapter 7 a platypus swims to the middle of the pond, dives, and leaves a ring where the next scene opens', async ({ page }) => {
+  await openStory(page);
+  const scene = page.locator('[data-part="find"] .scene');
+  const { x, y, long } = await scene.evaluate((c) => [c.clientWidth, c.clientHeight] as const).then(([w, h]) => duskBox(w, h));
+  /** How dark the darkest dot of the water is between two heights above the middle, as a share of the platypus. */
+  const darkest = (from: number, to: number) => scene.evaluate((c: HTMLCanvasElement, [x, top, bottom, wide]) => {
+    const k = c.width / c.clientWidth;
+    const { data } = c.getContext('2d')!.getImageData((x! - wide! / 2) * k, top! * k, wide! * k, Math.max(1, (bottom! - top!) * k));
+    let low = 255;
+    for (let i = 0; i < data.length; i += 4) low = Math.min(low, data[i]!);
+    return low;
+  }, [x, y - long * to, y - long * from, long * 0.2]);
+  await toPart(page, 'find', 0.74);
+  await expect.poll(() => darkest(0.03, 0.1)).toBeLessThan(70);
+  await toPart(page, 'find', 1);
+  await expect.poll(() => darkest(0.03, 0.1)).toBeGreaterThan(80);
+  // Where it went under, the next scene opens.
+  await toPart(page, 'find', 1.4);
+  const ring = await page.locator('#ring').evaluate((r) => { const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+  expect(Math.hypot(ring.x - x, ring.y - y)).toBeLessThan(2);
+});
+
+test('at the end the ring spreads until it fills the screen, and the menu takes the place of the bar', async ({ page }) => {
+  await openStory(page);
+  const last = page.locator('[data-part="end"]');
+  const scene = last.locator('.scene');
+  /** The lightest dot along the edge of the screen on the far side of the words, away from the top. */
+  const lightest = () => scene.evaluate((c: HTMLCanvasElement) => {
+    const k = c.width / c.clientWidth;
+    const { data } = c.getContext('2d')!.getImageData(c.width - 6 * k, c.height * 0.12, 4 * k, c.height * 0.4);
+    let high = 0;
+    for (let i = 0; i < data.length; i += 4) high = Math.max(high, data[i]!);
+    return high;
+  });
+  await toPart(page, 'end', 0);
+  await expect.poll(lightest).toBeLessThan(70);
+  await expect(page.locator('#bar')).toBeHidden();
+  const menu = page.locator('#menu');
+  for (const link of await menu.getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 0.99 });
+  await toPart(page, 'end', 1);
+  await expect.poll(lightest).toBeGreaterThan(90);
+  for (const name of ['Tell the platy-project', 'Meet a whale', 'Back to the chapters']) await expect(last.getByRole('link', { name })).toBeInViewport({ ratio: 0.99 });
+  await last.getByRole('link', { name: 'Back to the chapters' }).click();
+  await expect(page.locator('#chapters')).toBeInViewport();
+  await page.goBack();
+  await toPart(page, 'spot', 0.5);
+  await expect(page.locator('#bar')).toBeVisible();
+});
+
+for (const [width, height] of [[1280, 800], [375, 812], [320, 568], [812, 375]] as const) {
+  test(`at ${width} by ${height} either the bar or the menu is there, and never both`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.setViewportSize({ width, height });
+    await openStory(page);
+    const [bar, menu] = [page.locator('#bar'), page.locator('#menu')];
+    for (const [id, p] of [['dry', 0], ['find', 0.5], ['spot', 0.3], ['spot', 1.3], ['spot', 1.9]] as const) {
+      await toPart(page, id, p);
+      await expect(bar, `${id} at ${p}`).toBeVisible();
+      await expect(menu, `${id} at ${p}`).toHaveCSS('opacity', '0');
+    }
+    for (const p of [0, 0.5, 1]) {
+      await toPart(page, 'end', p);
+      await expect(bar, `the end at ${p}`).toBeHidden();
+      await expect(menu, `the end at ${p}`).toHaveCSS('opacity', '1');
+      await expect(menu.getByRole('link').first(), `the end at ${p}`).toBeInViewport({ ratio: 0.99 });
+    }
+  });
+}
 
 test('every sentence can be read over its picture', async ({ page, context }) => {
   test.slow();
@@ -292,6 +362,17 @@ test('by keyboard, every control that gets focus is on show, forwards and backwa
       if (at[over] && visited.length > 0) break;
     }
     expect(visited).toEqual(key === 'Tab' ? PARTS : PARTS.toReversed());
+  }
+});
+
+test('focus on something in a scene that is only half open opens it, forwards and backwards', async ({ page }) => {
+  await openStory(page);
+  for (const [from, p, to] of [['zoo', 1.7, 'hunt'], ['zoo', 1.3, 'zoo'], ['spot', 1.8, 'end'], ['spot', 1.2, 'spot']] as const) {
+    await toPart(page, from, p);
+    await expect(page.locator('#ring'), `${from} at ${p}`).toBeVisible();
+    await page.locator(`[data-part="${to}"] :is(summary, .doors a)`).first().focus();
+    await expect(page.locator('#ring'), `${to} after ${from} at ${p}`).toBeHidden();
+    await expect(page.locator(`[data-part="${to}"]`)).not.toHaveClass(/off/);
   }
 });
 

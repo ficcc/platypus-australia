@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openStory, toPart } from './helpers.ts';
 
 const PAGES = ['index.html', 'story.html', 'sources.html'];
 
@@ -28,6 +29,8 @@ test('no page has an error, or asks another site for anything', async ({ page, b
 test('Games, on any page, opens the front page at the chapters', async ({ page, baseURL }) => {
   for (const path of ['story.html', 'sources.html']) {
     await page.goto(`/${path}`);
+    // In the story the menu waits at the end.
+    if (path === 'story.html') { await openStory(page); await toPart(page, 'end', 0.5); }
     await page.locator('#menu').getByRole('link', { name: 'Games' }).click();
     await expect(page).toHaveURL(`${baseURL}/index.html#chapters`);
   }
