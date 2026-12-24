@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { emptySpot, layoutPlaces, mapFrame } from '../../site/src/draw/map.ts';
-import { countDrawing, drawn, faint, LIT, openStory, shining, shutOut, toPart } from './helpers.ts';
+import { emptySpot } from '../../site/src/draw/map.ts';
+import { countDrawing, drawn, faint, LIT, mapIn, openStory, shining, shutOut, toPart, withAddressBar } from './helpers.ts';
+import { pondBox } from '../../site/src/draw/pond.ts';
 
 /* The parts, chapters and sentences come from the page itself, so every new chapter is tested as soon as it is written. */
 const html = readFileSync('site/story.html', 'utf8');
@@ -88,9 +89,8 @@ test('in chapter 6 the lights go out, he is gone, and an empty circle stays', as
   await expect.poll(async () => (await shining(page.locator('[data-part="silence"] .scene'), ELEVEN)).filter((v) => v > 120).length).toBe(11);
   await toPart(page, 'silence', 0.95);
   await expect.poll(async () => (await shining(page.locator('[data-part="silence"] .scene'), ELEVEN)).filter((v) => v > -5).length).toBe(0);
-  const { w, h } = await page.locator('[data-part="silence"] .scene').evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
-  const f = mapFrame(w, h, { named: false, ring: true });
-  const { x, y, r } = emptySpot(layoutPlaces(ELEVEN, f), f);
+  const { frame, spots, names } = await mapIn(page.locator('[data-part="silence"] .scene'), ELEVEN);
+  const { x, y, r } = emptySpot(spots, frame, names);
   // Round the middle, one step a degree, at this distance: how many of them are bright?
   const bright = (far: number) => page.locator('[data-part="silence"] .scene').evaluate((c: HTMLCanvasElement, [x, y, far]) => {
     const g = c.getContext('2d')!;
@@ -341,4 +341,15 @@ test.describe('without JavaScript', () => {
     await why.locator('summary').click();
     await expect(why.getByRole('link').first()).toBeVisible();
   });
+});
+
+test('with the address bar showing, the next scene still opens from the middle of the pond', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'computers have none');
+  await withAddressBar(page);
+  await openStory(page);
+  await toPart(page, 'dry', 1.5);
+  const [w, h] = await page.locator('[data-part="dry"] .scene').evaluate((c) => [c.clientWidth, c.clientHeight]);
+  const { x, y } = pondBox(w!, h!);
+  const ring = await page.locator('#ring').evaluate((r) => { const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+  expect(Math.hypot(ring.x - x, ring.y - y)).toBeLessThan(2);
 });

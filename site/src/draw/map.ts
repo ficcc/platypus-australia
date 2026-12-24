@@ -13,38 +13,57 @@ const DOT = 5;
 /** The bar at the top of the story. */
 const BAR = 52;
 
-/** With names or without, in a ring or where they really are, and alone in their picture or beside the words. */
-export interface Kind { named: boolean; ring: boolean; alone?: boolean; /** Kept free above them in a picture of their own. */ head?: number }
+/** What else is on the picture. */
+export interface Around {
+  /** The places have the picture to themselves, */
+  alone?: boolean;
+  /** but for this much at the top. */
+  head?: number;
+  /** How much of the picture is below the edge of the screen, while a phone shows its address bar. */
+  under?: number;
+  /** How tall the words are. */
+  words?: number;
+}
+/** With names or without, in a ring or where they really are. */
+export interface Kind extends Around { named: boolean; ring: boolean; /** The widest word in their names. */ longest?: number }
+/** From the words to the edge of an upright screen, as in tale.css. */
+const EDGE = 12;
 
 /** The part of the screen that is free for the places and their names. */
-export function mapRoom(w: number, h: number, { alone = false, head = 0 }: Pick<Kind, 'alone' | 'head'> = {}): Frame {
+export function mapRoom(w: number, h: number, { alone = false, head = 0, under = 0, words = 224 }: Around = {}): Frame {
   if (alone) return { x: 4, y: 4 + head, w: w - 8, h: h - 8 - head };
+  const top = BAR + 62;
   // Under the week, and above the words.
-  if (stacked(w, h)) return { x: 4, y: BAR + 62, w: w - 8, h: h - 236 - BAR - 62 };
+  if (stacked(w, h)) return { x: 4, y: top, w: w - 8, h: h - under - EDGE - words - top };
+  const screen = h - under;
   // On a phone on its side the words and the week are beside it.
-  if (h < 600) return { x: w * 0.49, y: BAR + 4, w: w * 0.51 - 4, h: h - BAR - 8 };
-  return { x: w * 0.39, y: BAR + 88, w: w * 0.61 - 8, h: h - BAR - 88 - 58 };
+  if (screen < 600) return { x: w * 0.49, y: BAR + 4, w: w * 0.51 - 4, h: screen - BAR - 8 };
+  return { x: w * 0.39, y: BAR + 88, w: w * 0.61 - 8, h: screen - BAR - 88 - 58 };
 }
 
 /** Where the places go on a screen of this size. */
-export function mapFrame(w: number, h: number, { named, ring, alone = false, head = 0 }: Kind): Frame {
-  const [up, low] = [stacked(w, h), h < 600];
+export function mapFrame(w: number, h: number, { named, ring, longest = 0, ...around }: Kind): Frame {
+  const { alone = false, under = 0 } = around;
+  const [up, screen] = [stacked(w, h), h - under];
+  const low = screen < 600;
   if (named) {
     // Names stand beside their places. In a ring there are some above and below as well.
-    const room = mapRoom(w, h, { alone, head });
-    const [left, right] = alone || up ? [w * 0.2, w * 0.2] : low ? [w * (ring ? 0.595 : 0.54), w * (ring ? 0.155 : 0.14)] : [w * 0.48, w * 0.14];
+    const room = mapRoom(w, h, around);
+    // On a narrow screen a ring leaves room for whole words beside it.
+    const side = ring ? Math.max(w * 0.2, longest + GAP + 5) : w * 0.2;
+    const [left, right] = alone || up ? [side, side] : low ? [w * (ring ? 0.595 : 0.54), w * (ring ? 0.155 : 0.14)] : [w * 0.48, w * 0.14];
     const edge = ring ? 28 : 8;
     return { x: left, y: room.y + edge, w: w - left - right, h: room.h - edge * 2 };
   }
   if (alone) return { x: w * 0.04, y: h * 0.06, w: w * 0.92, h: h * 0.88 };
   if (up) {
     // What stands above it needs two lines on the smallest phones.
-    const top = BAR + (w < 360 ? 66 : 48);
-    return { x: w * 0.05, y: top, w: w * 0.9, h: h - 240 - top };
+    const [top, room] = [BAR + (w < 360 ? 66 : 48), mapRoom(w, h, around)];
+    return { x: w * 0.05, y: top, w: w * 0.9, h: room.y + room.h - 4 - top };
   }
-  const size = Math.min(w * 0.56, h - BAR - (low ? 16 : 120));
+  const size = Math.min(w * 0.56, screen - BAR - (low ? 16 : 120));
   // The ring has the same middle as the ponds of the other chapters. On a phone on its side it keeps clear of the words.
-  return { x: w * (low ? 0.7 : 0.665) - size / 2, y: (low ? (h + BAR) / 2 : h * 0.525) - size / 2, w: size, h: size };
+  return { x: w * (low ? 0.7 : 0.665) - size / 2, y: (low ? (screen + BAR) / 2 : screen * 0.525) - size / 2, w: size, h: size };
 }
 
 /** Where each place is in the picture: where it really is and as big as its water, or, when that may not be shown, one of equal circles in a ring. */
@@ -120,12 +139,25 @@ export function nameSpots(spots: Spot[], names: string[], wide: (text: string) =
   return best.map((c, i) => { const { x, y, align, lines, box } = choices[i]![c]!; return { x, y, align, lines, box }; });
 }
 
-/** Room for one more circle that is on none of the places, as near to the middle as can be. */
-export function emptySpot(spots: Spot[], f: Frame): Spot {
+/** Everything about the places that depends only on the size of the picture. A small one can give names to only some of them. */
+export function layMap(places: Place[], w: number, h: number, around: Around, wide: (text: string) => number, only?: number[]): { frame: Frame; room: Frame; spots: Spot[]; names: Name[] | undefined } {
+  const [named, ring] = [places.some((p) => p.name), !places.every((p) => p.at)];
+  const longest = named ? Math.max(...places.flatMap((p) => p.name.split(' ')).map(wide)) : 0;
+  const [frame, room] = [mapFrame(w, h, { named, ring, longest, ...around }), mapRoom(w, h, around)];
+  const spots = layoutPlaces(places, frame);
+  return { frame, room, spots, names: named ? nameSpots(spots, places.map((p, i) => (only && !only.includes(i) ? '' : p.name)), wide, room) : undefined };
+}
+/** The lettering of the names in a picture this wide. */
+export const mapFont = (w: number): string => `600 ${w < 500 ? 14 : 16}px "Source Sans 3", sans-serif`;
+
+/** Room for one more circle that is on none of the places or their names, as near to the middle as can be. */
+export function emptySpot(spots: Spot[], f: Frame, names: Name[] = []): Spot {
   const [cx, cy, r] = [f.x + f.w / 2, f.y + f.h / 2, clamp(Math.min(f.w, f.h) * 0.075, 15, 34)];
   for (let far = 0; far < Math.max(f.w, f.h); far += 3) for (let i = 0; i < 24; i++) {
     const [x, y] = [cx + Math.cos((i / 24) * TAU) * far, cy + Math.sin((i / 24) * TAU) * far];
-    if (spots.every((s) => Math.hypot(s.x - x, s.y - y) > s.r + r + 8)) return { x, y, r };
+    if (Math.abs(x - cx) > Math.max(0, f.w / 2 - r) || Math.abs(y - cy) > Math.max(0, f.h / 2 - r)) continue;
+    if (spots.every((s) => Math.hypot(s.x - x, s.y - y) > s.r + r + 8)
+      && names.every(({ box: b }) => Math.hypot(clamp(x, b.x, b.x + b.w) - x, clamp(y, b.y, b.y + b.h) - y) > r + 6)) return { x, y, r };
   }
   return { x: cx, y: cy, r };
 }

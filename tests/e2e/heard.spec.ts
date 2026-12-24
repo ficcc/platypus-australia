@@ -3,11 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { firstWeeks, heardAt, topPlace, total, type HeardFile } from '../../shared/heard.ts';
 import { HEAD, roundsFrom } from '../../site/src/games/guess.ts';
 import { stacked } from '../../site/src/draw/pond.ts';
-import { layoutPlaces, mapFrame, mapRoom, nameSpots } from '../../site/src/draw/map.ts';
-import { faint, gameLayout, LIT, openStory, problemsOn, shining, shutOut, spotsIn, toGame, toPart } from './helpers.ts';
+import { faint, gameLayout, LIT, mapIn, openStory, problemsOn, shining, shutOut, spotsIn, toGame, toPart, withAddressBar } from './helpers.ts';
 
 /* The site as it will be when the study’s authors say yes. The places, weeks and words here are made up. */
-const { places, weeks, guess, stills, neighbour } = JSON.parse(readFileSync('tests/fixtures/heard-full.json', 'utf8')) as Required<HeardFile>;
+const { places, weeks, guess, stills, neighbour } = JSON.parse(readFileSync(process.env.HEARD || 'tests/fixtures/heard-full.json', 'utf8')) as Required<HeardFile>;
 /** The middle of a week’s time on the page. */
 const during = (i: number) => 0.12 + ((i + 0.5) / weeks.length) * 0.83;
 const day = (from: string) => new Date(`${from}T00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -89,8 +88,7 @@ for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812]
     test.skip(isMobile, 'sizes are set here');
     await page.setViewportSize({ width, height });
     await openStory(page);
-    const { w, h } = await wander(page).locator('.scene').evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
-    const room = mapRoom(w, h);
+    const { w, h, room, names } = await mapIn(map(page), places);
     // The words, the note and the week with the longest name are outside the room of the map.
     for (const p of [0.02, 0.2, 0.31, 0.6]) {
       await toPart(page, 'wander', p);
@@ -102,18 +100,26 @@ for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812]
       }), room);
       expect(inTheWay, `at ${p}`).toEqual([]);
     }
-    // With the letters as wide as they really are.
-    const wide = await page.evaluate(([names, size]) => {
-      const g = document.createElement('canvas').getContext('2d')!;
-      g.font = `600 ${size}px "Source Sans 3", sans-serif`;
-      return Object.fromEntries((names as string[]).map((n) => [n, g.measureText(n).width]));
-    }, [places.flatMap((p) => [p.name, ...p.name.split(' ')]), w < 500 ? 14 : 16] as const);
-    const names = nameSpots(layoutPlaces(places, mapFrame(w, h, { named: true, ring: false })), places.map((p) => p.name), (t) => wide[t]!, room);
-    for (const [i, { box: a, lines }] of names.entries()) {
+    for (const [i, { box: a, lines }] of names!.entries()) {
       expect([a.x >= room.x, a.x + a.w <= room.x + room.w, a.y >= room.y - 1, a.y + a.h <= room.y + room.h + 1], lines.join(' ')).toEqual([true, true, true, true]);
-      for (const { box: b, lines: other } of names.slice(i + 1)) expect(Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0, `${lines.join(' ')} and ${other.join(' ')}`).toBe(false);
+      for (const { box: b, lines: other } of names!.slice(i + 1)) expect(Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0, `${lines.join(' ')} and ${other.join(' ')}`).toBe(false);
     }
     expect(stacked(w, h) || room.x > w * 0.3).toBe(true);
+  });
+}
+
+for (const [width, height] of [[375, 700], [320, 568], [740, 320]] as const) {
+  test(`at ${width} by ${height} with the address bar showing, every place is on the screen and above the words`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.setViewportSize({ width, height });
+    await withAddressBar(page);
+    await openStory(page);
+    await toPart(page, 'wander', 0.2);
+    // The picture shows them where these sums say, and nothing lies on top of them there.
+    await expect.poll(async () => (await shining(map(page), places)).map((v) => v > LIT)).toEqual(weeks[Math.floor(((0.2 - 0.12) / 0.83) * weeks.length)]!.counts.map((n) => n > 0));
+    const spots = await spotsIn(map(page), places);
+    const hidden = await page.evaluate((spots) => spots.flatMap(({ x, y, r }, i) => [[x, y - r], [x, y + r], [x - r, y], [x + r, y]].some(([a, b]) => { const top = document.elementFromPoint(a!, b!); return !top?.matches('.scene'); }) ? [i] : []), spots);
+    expect(hidden.map((i) => places[i]!.name)).toEqual([]);
   });
 }
 
@@ -193,8 +199,8 @@ for (const way of ['finger', 'mouse', 'keys', 'map'] as const) {
       await expect(says(page)).toHaveText(i < 4 ? said : `${said} You got 3 of 5.`);
       await expect(page.locator('#guess-week')).toHaveText(`Week of ${day(week.from)}`);
       await expect.poll(() => lit(page), { message: `round ${i + 1}` }).toEqual(heardIn(i, 'week'));
-      const lights = await shining(pad(page), places, { head: HEAD });
-      expect(lights.indexOf(Math.max(...lights))).toBe(answer);
+      // Two places can be nearly as bright, and the lights change gently.
+      await expect.poll(async () => { const lights = await shining(pad(page), places, { head: HEAD }); return lights.indexOf(Math.max(...lights)); }, { message: `the brightest in round ${i + 1}` }).toBe(answer);
       const go = next(page, i < 4 ? 'Next one' : 'Play again');
       // Nobody who uses a keyboard is left without a button.
       await expect(go).toBeFocused();
@@ -229,8 +235,9 @@ test('a click beside the places picks nothing, and a game left half way is as it
   await pad(page).click({ position: { x: 6, y: 90 } });
   await expect(says(page)).toHaveText('1 of 5. Pick one of the places with a ring.');
   // A place without a ring is no choice.
-  const other = places.findIndex((_, i) => !rounds[0]!.choices.includes(i) && !places[i]!.name.endsWith('E'));
-  const { x, y } = (await spotsIn(pad(page), places, { head: HEAD }))[other]!;
+  const spots = await spotsIn(pad(page), places, { head: HEAD });
+  const free = (i: number) => rounds[0]!.choices.every((c) => Math.hypot(spots[c]!.x - spots[i]!.x, spots[c]!.y - spots[i]!.y) > spots[c]!.r + spots[i]!.r + 20);
+  const { x, y } = spots[places.findIndex((_, i) => !rounds[0]!.choices.includes(i) && free(i))]!;
   await pad(page).click({ position: { x, y } });
   await expect(says(page)).toHaveText('1 of 5. Pick one of the places with a ring.');
   await choose(page, 'mouse', rounds[0]!.answer);

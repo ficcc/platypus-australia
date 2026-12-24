@@ -5,7 +5,7 @@ import { clamp, fitCanvas, mix, rise, scatter } from './draw/canvas.ts';
 import { drawFromAbove } from './draw/creatures.ts';
 import { drawTag } from './draw/home.ts';
 import { keep } from './draw/keep.ts';
-import { drawEmpty, drawPlaces, emptySpot, layoutPlaces, mapFrame, mapRoom, nameSpots, PINK, type Name, type Spot } from './draw/map.ts';
+import { drawEmpty, drawPlaces, emptySpot, layMap, mapFont, PINK, type Around, type Name, type Spot } from './draw/map.ts';
 import type { Story } from './story.ts';
 
 type Ctx = CanvasRenderingContext2D;
@@ -34,18 +34,15 @@ function paintNight(g: Ctx, { w, h }: Size, x: number, y: number): void {
 
 export interface Laid { key: string; spots: Spot[]; names: Name[] | undefined; empty: Spot; middle: { x: number; y: number }; glow: number; font: string }
 /** Works out where everything goes, once for each size. A small picture can give names to only some of the places. */
-export function layer(places: Place[], head = 0): (g: Ctx, size: Size, alone: boolean, only?: number[]) => Laid {
-  const [named, ring] = [places.some((p) => p.name), !places.every((p) => p.at)];
+export function layer(places: Place[]): (g: Ctx, size: Size, around: Around, only?: number[]) => Laid {
   let laid: Laid | null = null;
-  return (g, { w, h }, alone, only) => {
-    const key = `${w} ${h} ${alone} ${only}`;
+  return (g, { w, h }, around, only) => {
+    const key = `${w} ${h} ${around.alone} ${around.under} ${around.words} ${only}`;
     if (laid?.key === key) return laid;
-    const f = mapFrame(w, h, { named, ring, alone, head });
-    const spots = layoutPlaces(places, f);
-    const font = `600 ${w < 500 ? 14 : 16}px "Source Sans 3", sans-serif`;
+    const font = mapFont(w);
     g.font = font;
-    const names = named ? nameSpots(spots, places.map((p, i) => (only && !only.includes(i) ? '' : p.name)), (t) => g.measureText(t).width, mapRoom(w, h, { alone, head })) : undefined;
-    laid = { key, spots, names, empty: emptySpot(spots, f), middle: { x: f.x + f.w / 2, y: f.y + f.h / 2 }, glow: clamp(Math.min(w, h) * 0.055, 18, 44), font };
+    const { frame: f, spots, names } = layMap(places, w, h, around, (t) => g.measureText(t).width, only);
+    laid = { key, spots, names, empty: emptySpot(spots, f, names), middle: { x: f.x + f.w / 2, y: f.y + f.h / 2 }, glow: clamp(Math.min(w, h) * 0.055, 18, 44), font };
     return laid;
   };
 }
@@ -83,6 +80,9 @@ export function easing(many: number): (want: number[], time: number, calm: boole
   };
 }
 
+/** What is on the pictures of chapters 5 and 6. Both have the same room, so that the lights go out where they were lit. */
+let around: Around = {};
+
 /** The pictures of chapters 5 and 6, with the study's weeks or without them. */
 export function yearPainters({ places = NAMELESS, weeks, neighbour }: HeardFile): { wander: Painter; silence: Painter } {
   const [lay, ease, easeLast] = [layer(places), easing(places.length), easing(places.length)];
@@ -90,7 +90,7 @@ export function yearPainters({ places = NAMELESS, weeks, neighbour }: HeardFile)
   const hers = places.findIndex((p) => p.name === neighbour);
 
   const wander: Painter = (g, { w, h, p, time, calm }) => {
-    const laid = lay(g, { w, h }, calm);
+    const laid = lay(g, { w, h }, calm ? { alone: true } : around);
     ground(g, { w, h }, laid);
     g.font = laid.font;
     if (weeks) {
@@ -106,7 +106,7 @@ export function yearPainters({ places = NAMELESS, weeks, neighbour }: HeardFile)
   };
 
   const silence: Painter = (g, { w, h, p, time, calm }) => {
-    const laid = lay(g, { w, h }, calm);
+    const laid = lay(g, { w, h }, calm ? { alone: true } : around);
     ground(g, { w, h }, laid);
     g.font = laid.font;
     const [gone, dark] = [rise(0.14, 0.25, p), rise(0.16, 0.3, p)];
@@ -135,10 +135,12 @@ function drawHer(g: Ctx, { x, y, r }: Spot, there: number, time: number): void {
   g.stroke();
 }
 
-/** Says which week is on show. With less motion it shows three weeks side by side instead. */
+/** Keeps the places clear of the words, and says which week is on show. With less motion it shows three weeks side by side instead. */
 export function mountWeeks(story: Story, { places = [], weeks, stills }: HeardFile, calm: boolean): void {
-  if (!weeks) return;
   const part = byId('tale').querySelector<HTMLElement>('[data-part="wander"]')!;
+  const cards = [...byId('tale').querySelectorAll<HTMLElement>('[data-part="wander"] .card, [data-part="silence"] .card')];
+  story.onLayout((screen) => { around = { under: Math.max(0, part.querySelector<HTMLElement>('.hold')!.offsetHeight - screen), words: Math.ceil(Math.max(...cards.map((c) => c.getBoundingClientRect().height))) }; });
+  if (!weeks) return;
   if (calm) { threeWeeks(story, part, places, weeks, stills); return; }
   const label = byId('week');
   const [when, heard] = [el('b', {}), el('span', {})];
@@ -173,7 +175,7 @@ function threeWeeks(story: Story, part: HTMLElement, places: Place[], weeks: Wee
   story.onLayout(() => {
     for (const { week, canvas } of figures) {
       const { ctx, w, h } = fitCanvas(canvas);
-      const laid = lay(ctx, { w, h }, true);
+      const laid = lay(ctx, { w, h }, { alone: true });
       ground(ctx, { w, h }, laid);
       ctx.font = laid.font;
       drawPlaces(ctx, { spots: laid.spots, names: laid.names, glow: laid.glow, lit: lightsOf(week), dark: 0, time: 0, calm: true });

@@ -41,7 +41,7 @@ export function mountGuess({ calm, step }: Table, file: HeardFile): Game {
   const places = file.places!;
   const nameOf = (p: number) => places[p]!.name;
   const rounds = roundsFrom(file);
-  const [paper, lay, ease] = [paperOf(pad, step), layer(places, HEAD), easing(places.length)];
+  const [paper, lay, ease] = [paperOf(pad, step), layer(places), easing(places.length)];
   let [at, score, picked] = [0, 0, false];
   let laid: Laid | null = null;
 
@@ -111,7 +111,7 @@ export function mountGuess({ calm, step }: Table, file: HeardFile): Game {
     draw(time) {
       const { ctx, w, h } = paper();
       const { before, week, choices, answer } = rounds[at]!;
-      laid = lay(ctx, { w, h }, true, h < SMALL ? choices : undefined);
+      laid = lay(ctx, { w, h }, { alone: true, head: HEAD }, h < SMALL ? choices : undefined);
       ground(ctx, { w, h }, laid);
       ctx.font = laid.font;
       drawPlaces(ctx, { spots: laid.spots, names: laid.names, glow: laid.glow, lit: ease(lightsOf(picked ? week : before), time, calm), fresh: new Set(picked ? [answer] : choices), dark: 0, time, calm });

@@ -2,7 +2,7 @@
   "mode": "full",
   "slots": {
     "wander-tall": "750",
-    "wander": "<div class=\"beat\" data-at=\"0\" data-chapter=\"5. The wanderer\"><h3>Made-up places.</h3><p>These eleven places are not real.</p></div><div class=\"beat\" data-at=\"0.12\"><h3>Made-up weeks.</h3><p>When a place hears him, it lights up.</p></div><div class=\"beat\" data-at=\"0.305\"><h3>Made-up news.</h3><p>New places get a white ring.</p></div><div class=\"beat\" data-at=\"0.5\" data-until=\"0.72\"><h3>A made-up neighbour.</h3><p>She has a pink ring.</p></div>",
+    "wander": "<div class=\"beat\" data-at=\"0\" data-chapter=\"5. The wanderer\"><h3>Made-up places.</h3><p>These eleven places are not real.</p></div><div class=\"beat\" data-at=\"0.12\"><h3>Made-up weeks.</h3><p>When a place hears him, it lights up. This sentence is made up. It is here so that the words are as long as the real ones would be.</p></div><div class=\"beat\" data-at=\"0.305\"><h3>Made-up news from everywhere.</h3><p>New places get a white ring. In a made-up year there can be as many new places as we like.</p></div><div class=\"beat\" data-at=\"0.5\" data-until=\"0.72\"><h3>A made-up neighbour.</h3><p>She has a pink ring.</p></div>",
     "map-note": "These circles are made up.",
     "last-week": "This is a made-up last week."
   },

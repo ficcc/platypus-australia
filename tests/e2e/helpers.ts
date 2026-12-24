@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { Place } from '../../shared/heard.ts';
-import { layoutPlaces, mapFrame, type Spot } from '../../site/src/draw/map.ts';
+import { layMap, mapFont, type Around, type Spot } from '../../site/src/draw/map.ts';
 
 /** Opens the front page and waits for the 3D platypus. */
 export async function openPlatypus(page: Page): Promise<void> {
@@ -136,13 +136,30 @@ export async function toPart(page: Page, id: string, p: number): Promise<void> {
   await page.waitForTimeout(350);
 }
 
-/** Where the places are in a picture of them. */
-export async function spotsIn(picture: Locator, places: Place[], alone: { head?: number } | null = null): Promise<Spot[]> {
-  const { w, h } = await picture.evaluate((c) => ({ w: c.clientWidth, h: c.clientHeight }));
-  return layoutPlaces(places, mapFrame(w, h, { named: places.some((p) => p.name), ring: !places.every((p) => p.at), alone: alone !== null, ...alone }));
+/** Where the places and their names are in a picture of them, worked out from the size of the picture, of the words on it, and of its letters. */
+export async function mapIn(picture: Locator, places: Place[], alone?: Around): Promise<ReturnType<typeof layMap> & { w: number; h: number }> {
+  const { w, h, ...below } = await picture.evaluate((c) => ({
+    w: c.clientWidth, h: c.clientHeight, under: Math.max(0, c.clientHeight - innerHeight),
+    words: Math.ceil(Math.max(...[...document.querySelectorAll('[data-part="wander"] .card, [data-part="silence"] .card')].map((card) => card.getBoundingClientRect().height))),
+  }));
+  const wide = await picture.evaluate((_, [names, font]) => {
+    const g = document.createElement('canvas').getContext('2d')!;
+    g.font = font as string;
+    return Object.fromEntries((names as string[]).flatMap((n) => { const words = n.split(' '); return [n, ...words, ...words.map((_, i) => words.slice(0, i + 1).join(' ')), ...words.map((_, i) => words.slice(i).join(' '))]; }).map((t) => [t, g.measureText(t).width]));
+  }, [places.map((p) => p.name), mapFont(w)] as const);
+  return { w, h, ...layMap(places, w, h, alone ? { alone: true, ...alone } : below, (t) => wide[t]!) };
 }
+/** Makes the page believe that a phone’s address bar is showing: 80 pixels of the largest screen are below the edge. */
+export const withAddressBar = (page: Page) => page.addInitScript(() => {
+  addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), {
+    textContent: '.tall .leg .hold, .deep .game .hold { --under: 80px !important; height: calc(100vh + 80px) !important; } :is(.tall .leg, .deep .game).followed .reach { bottom: calc(-100vh - 80px) !important; }',
+  })));
+});
+
+/** Where the places are in a picture of them. */
+export const spotsIn = async (picture: Locator, places: Place[], alone?: Around): Promise<Spot[]> => (await mapIn(picture, places, alone)).spots;
 /** How brightly each place shines in a picture: about -40 when nobody heard him there, and up to 165. */
-export async function shining(picture: Locator, places: Place[], alone: { head?: number } | null = null): Promise<number[]> {
+export async function shining(picture: Locator, places: Place[], alone?: Around): Promise<number[]> {
   // In the ring without names something stands in the middle of each circle.
   const beside = places.some((p) => p.name) ? 0 : 0.72;
   const spots = (await spotsIn(picture, places, alone)).map(({ x, y, r }) => [x + r * beside, y]);

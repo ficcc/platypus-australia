@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import type { HeardFile, Place } from '../../shared/heard.ts';
-import { emptySpot, layoutPlaces, mapFrame, mapRoom, nameSpots, type Frame, type Name, type Spot } from '../../site/src/draw/map.ts';
+import { emptySpot, layMap, layoutPlaces, mapFrame, mapRoom, type Frame, type Name, type Spot } from '../../site/src/draw/map.ts';
 import { scatter } from '../../site/src/draw/canvas.ts';
 
 const full = JSON.parse(readFileSync('tests/fixtures/heard-full.json', 'utf8')) as HeardFile;
@@ -36,9 +36,8 @@ const wide = (text: string) => text.length * 7.6;
 const overlap = (a: Frame, b: Frame) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 const SIZES = [[320, 568], [375, 812], [768, 1024], [1280, 800], [812, 375]] as const;
 const named = (places: Place[], [w, h]: readonly [number, number]): { spots: Spot[]; names: Name[]; room: Frame } => {
-  const spots = layoutPlaces(places, mapFrame(w, h, { named: true, ring: !places[0]!.at }));
-  const room = mapRoom(w, h);
-  return { spots, names: nameSpots(spots, places.map((p) => p.name), wide, room), room };
+  const { spots, names, room } = layMap(places, w, h, {}, wide);
+  return { spots, names: names!, room };
 };
 const without = (places: Place[]): Place[] => places.map(({ name }) => ({ name }));
 
@@ -80,17 +79,47 @@ test('in a ring every name is on the outside', () => {
   }
 });
 
+test('in a ring on an upright phone the names at the sides stand level with their circles', () => {
+  const long = ['Long Reeds', 'Old Bridge', 'Top', 'The Bend', 'Sandstone', 'Low Bank', 'Two Trees', 'Rushes', 'Waterhole', 'Billabong', 'Far Side'].map((name): Place => ({ name }));
+  for (const size of [[360, 740], [375, 812], [390, 844], [412, 915]] as const) {
+    const { spots, names } = named(long, size);
+    for (const [i, { box, align, lines }] of names.entries()) {
+      if (align === 'center') continue;
+      const s = spots[i]!;
+      // Those at the very top and bottom may stand beside their corner.
+      if (Math.abs(s.x - size[0] / 2) < s.r * 3.4) continue;
+      expect(Math.abs(box.y + box.h / 2 - s.y), `${size.join(' by ')}: ${lines.join(' ')}`).toBeLessThan(s.r * 0.8);
+    }
+  }
+});
+
+test('the places keep clear of the words, however tall those are, and of the part of the picture below the screen', () => {
+  for (const [w, h] of SIZES) for (const under of [0, 60, 100]) for (const words of [200, 260]) for (const kind of [{ named: true, ring: false }, { named: true, ring: true }, { named: false, ring: true }]) {
+    const [room, frame] = [mapRoom(w, h + under, { under, words }), mapFrame(w, h + under, { ...kind, under, words })];
+    const lowest = h > w ? h - words - 12 : h;
+    const at = `${w} by ${h}, ${under} below the screen, words ${words} tall`;
+    expect(room.y + room.h, at).toBeLessThanOrEqual(lowest);
+    expect(frame.y + frame.h, at).toBeLessThanOrEqual(lowest);
+    expect(room.h, at).toBeGreaterThan(120);
+  }
+});
+
 test('every name is on the page once, on one line or two', () => {
   expect(named(full.places!, [1280, 800]).names.map((n) => n.lines.join(' '))).toEqual(full.places!.map((p) => p.name));
 });
 
-test('the empty circle of chapter 6 lies near the middle, and touches none of the places', () => {
-  for (const places of [unnamed, full.places!]) for (const [w, h] of SIZES) {
-    const f = mapFrame(w, h, { named: places !== unnamed, ring: places === unnamed });
-    const spots = layoutPlaces(places, f);
-    const empty = emptySpot(spots, f);
+test('the empty circle of chapter 6 lies near the middle, and touches none of the places and none of their names', () => {
+  // Ten places in one regular row, and one far to the side: names reach into the middle of a small screen.
+  const row = ['Far Side', 'Long Reeds', 'Old Bridge', 'Top', 'Fallen Tree', 'Low Bank', 'Two Trees', 'Rushes', 'Waterhole', 'Billabong', 'Mill'].map((name, i): Place => ({ name, at: i === 0 ? { x: 500, y: 0, r: 30 } : { x: (i % 2) * 40, y: i * 80, r: 30 } }));
+  for (const places of [unnamed, full.places!, row]) for (const [w, h] of SIZES) {
+    const { spots, names, frame: f, room } = layMap(places, w, h, {}, wide);
+    const empty = emptySpot(spots, f, names);
     for (const s of spots) expect(apart(s, empty), `${w} by ${h}`).toBeGreaterThan(3);
-    expect(inside(empty, { x: 0, y: 0, w, h })).toBe(true);
+    for (const { box, lines } of names ?? []) {
+      const [x, y] = [Math.max(box.x, Math.min(empty.x, box.x + box.w)), Math.max(box.y, Math.min(empty.y, box.y + box.h))];
+      expect(Math.hypot(x - empty.x, y - empty.y) - empty.r, `${w} by ${h}: ${lines.join(' ')}`).toBeGreaterThan(3);
+    }
+    expect(inside(empty, names ? room : { x: 0, y: 0, w, h }), `${w} by ${h}`).toBe(true);
     if (places !== unnamed) continue;
     expect(empty.x).toBeCloseTo(f.x + f.w / 2, 0);
     expect(empty.y).toBeCloseTo(f.y + f.h / 2, 0);

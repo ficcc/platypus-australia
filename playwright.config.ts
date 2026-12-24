@@ -27,8 +27,8 @@ export default defineConfig({
     baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU',
     launchOptions: { args: soft ? ['--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist', '--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] },
   },
-  // The site as it is, and the site with made-up data, as it will be if the study’s authors say yes.
-  webServer: [serve('e2e', 4173), serve('e2e-heard', 4174, { HEARD: 'tests/fixtures/heard-full.json' })],
+  // The site as it is, and the site with made-up data, as it will be if the study’s authors say yes. HEARD names another data file.
+  webServer: [serve('e2e', 4173, { HEARD: '' }), serve('e2e-heard', 4174, { HEARD: process.env.HEARD || 'tests/fixtures/heard-full.json' })],
   projects: [
     { name: 'computer', testIgnore: [SPEED, HEARD], use: computer },
     { name: 'phone', testIgnore: [SPEED, HEARD], use: phone },

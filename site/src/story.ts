@@ -25,8 +25,8 @@ export interface Story {
   far(part: PartId): number;
   /** After every scroll, and every change of size or layout. */
   onChange(fn: (view: View) => void): void;
-  /** After the layout has changed, before `onChange`. */
-  onLayout(fn: () => void): void;
+  /** After the layout has changed, before `onChange`. Tells how tall the screen is while a phone shows its address bar. */
+  onLayout(fn: (screen: number) => void): void;
   goTo(part: PartId, p?: number): void;
   /** The games cannot be played, so their words become ordinary blocks. */
   broken(): void;
@@ -52,7 +52,7 @@ export function mountStory(calm: boolean): Story {
   let screen = 1;
   let size = '';
   const changed: ((view: View) => void)[] = [];
-  const laidOut: (() => void)[] = [];
+  const laidOut: ((screen: number) => void)[] = [];
   const sizeNow = () => `${document.documentElement.clientWidth} ${probe.offsetHeight}`;
   const holds = (id: PartId) => (isGame(id) ? deep : tall);
 
@@ -107,7 +107,8 @@ export function mountStory(calm: boolean): Story {
 
   /** The next scene opens like a ring on the water, from the middle of the pond. */
   function open(): void {
-    const { x, y } = pondBox(document.documentElement.clientWidth, screen);
+    // The pictures go on under a phone's address bar, and the pond is in the middle of the whole picture.
+    const { x, y } = pondBox(document.documentElement.clientWidth, holdIn(nodes[0]!).offsetHeight);
     let turning: number | null = null;
     for (const [i, node] of nodes.entries()) {
       const hold = holdIn(node);
@@ -148,7 +149,7 @@ export function mountStory(calm: boolean): Story {
   function layout(): void {
     const was = { ...settled, deep };
     measure();
-    for (const fn of laidOut) fn();
+    for (const fn of laidOut) fn(screen);
     let { p } = was;
     // A game that starts or stops holding still is shown from where it is easiest to use.
     if (was.deep !== deep && isGame(was.part)) p = deep ? restIn(was.part) : 0;
@@ -198,7 +199,7 @@ export function mountStory(calm: boolean): Story {
   // Lettering changes the height of ordinary blocks.
   void document.fonts.ready.then(() => {
     measure();
-    for (const fn of laidOut) fn();
+    for (const fn of laidOut) fn(screen);
     if (!moved) goToLinked();
     follow();
   });
@@ -221,7 +222,7 @@ export function mountStory(calm: boolean): Story {
     view: () => view,
     far: (part) => { const span = spans.find((s) => s.id === part); return span ? through(scrollY, span, screen) : 0; },
     onChange(fn) { changed.push(fn); fn(view); },
-    onLayout(fn) { laidOut.push(fn); fn(); },
+    onLayout(fn) { laidOut.push(fn); fn(screen); },
     goTo,
     broken() {
       failed = true;
