@@ -47,5 +47,80 @@
       }
     ],
     "ours": "The pond is our drawing. It is not the shape of a real pond, and nobody measured how fast it shrank."
+  },
+  "zoo": {
+    "facts": [
+      {
+        "id": "zoo-stay",
+        "text": "All seven stayed at Taronga Zoo in Sydney, for about five months.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Introduction; Materials and methods, Rescue, captive holding and condition data",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "zoo-food",
+        "text": "At the zoo they got live food, so they could go on hunting.",
+        "authors": "Caroline Tang, UNSW",
+        "year": 2020,
+        "title": "More rescue missions possible as platypuses rehomed",
+        "url": "https://www.unsw.edu.au/newsroom/news/2020/05/more-rescue-missions-possible-as-platypuses-rehomed",
+        "where": "The paragraph about looking after them at Taronga",
+        "label": "Zoo or university",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "zoo-lost",
+        "text": "One male got out soon after they came, and is thought to have died. Another got stuck in a small gap, and died.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Results, the paragraph about the seven at the zoo",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "zoo-heavier",
+        "text": "The other five all put on weight. Each gained at least a fifth of what it weighed before.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Results, body weight",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The pool is our drawing. We do not know what the real pools looked like, or if they shared one. The yellow rings are round our platypus."
+  },
+  "hunt": {
+    "facts": [
+      {
+        "id": "hunt-shut",
+        "text": "A platypus shuts its eyes, ears and nostrils when it dives.",
+        "authors": "Australian Museum",
+        "year": 2026,
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Feeding and diet",
+        "label": "Museum",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "hunt-sparks",
+        "text": "When a shrimp moves its muscles, it gives off a tiny bit of electricity. A platypus feels that with its bill.",
+        "authors": "Australian Platypus Conservancy",
+        "title": "The platypus bill, push rods and electroreception",
+        "url": "https://platypus.asn.au/the-platypus-bill-push-rods-and-electroreception/",
+        "where": "The paragraphs about electricity",
+        "label": "Conservation group",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The sparks are our drawing. Electricity this weak cannot be seen, and nobody knows what it feels like to a platypus."
   }
 }

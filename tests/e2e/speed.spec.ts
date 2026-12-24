@@ -58,7 +58,7 @@ async function smoothness(page: Page, from: [string, number], to: [string, numbe
     requestAnimationFrame(next);
   }), [start, end] as const);
 }
-for (const [name, from, to] of [['the drying pond', ['dry', 0], ['dry', 1]]] as [string, [string, number], [string, number]][]) {
+for (const [name, from, to] of [['the drying pond', ['dry', 0], ['dry', 1]], ['the ring that opens the zoo', ['dry', 1], ['zoo', 0.2]], ['the pool at the zoo', ['zoo', 0], ['zoo', 1]], ['the hunt', ['hunt', 0.2], ['hunt', 0.6]]] as [string, [string, number], [string, number]][]) {
   test(`${name} moves smoothly on a slow phone`, async ({ page }) => {
     await openStory(page);
     const speed = await smoothness(page, from, to);

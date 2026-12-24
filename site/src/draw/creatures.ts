@@ -15,8 +15,10 @@ const shape = (path: string): Path2D => { let made = shapes.get(path); if (!made
 
 export interface Swimmer { x: number; y: number; /** Which way it faces, in radians. */ angle: number; scale: number; time: number }
 
-/** A platypus from above. It rows with its front feet, and steers with its tail and its back feet. */
-export function drawFromAbove(ctx: Ctx, { x, y, angle, scale, time }: Swimmer, colours = { body: '#6f472a', back: '#8a5e3a', bill: '#8b95a1', feet: '#a8764f' }): void {
+const COLOURS = { body: '#6f472a', back: '#8a5e3a', bill: '#8b95a1', feet: '#a8764f' };
+/** A platypus from above. It rows with its front feet, and steers with its tail and its back feet. Close up, it has eyes too. */
+export function drawFromAbove(ctx: Ctx, { x, y, angle, scale, time }: Swimmer, { eyes }: { eyes?: 'open' | 'shut' } = {}): void {
+  const colours = COLOURS;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
@@ -38,5 +40,74 @@ export function drawFromAbove(ctx: Ctx, { x, y, angle, scale, time }: Swimmer, c
   part(BODY, colours.body, 0, 0, 0);
   part(BACK, colours.back, 0, 0, 0);
   part(BILL, colours.bill, 0, 0, 0);
+  if (eyes) drawFace(ctx, eyes);
+  ctx.restore();
+}
+
+/** What there is to see from near by: webs, fur, nostrils and eyes. */
+function drawFace(ctx: Ctx, eyes: 'open' | 'shut'): void {
+  ctx.lineCap = 'round';
+  // Fur along the back, and the marks on its tail.
+  ctx.strokeStyle = 'rgb(255 224 180 / .16)';
+  ctx.lineWidth = 0.5;
+  ctx.beginPath();
+  for (let i = 0; i < 34; i++) {
+    const [u, v] = [(i * 0.618) % 1, (i * 0.755) % 1];
+    const x = -11 + u * 24;
+    const y = (v - 0.5) * 13 * Math.sqrt(Math.max(0, 1 - ((x - 2) / 15) ** 2));
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 2.4, y + Math.sign(y) * 0.35);
+  }
+  for (let i = 0; i < 9; i++) { const x = -17 - i * 1.6; ctx.moveTo(x, -3); ctx.lineTo(x - 1.2, 0); ctx.lineTo(x, 3); }
+  ctx.stroke();
+  // The rim of its bill, and two nostrils near the tip.
+  ctx.strokeStyle = 'rgb(255 255 255 / .28)';
+  ctx.lineWidth = 0.5;
+  ctx.beginPath();
+  ctx.moveTo(20.5, -3.4);
+  ctx.quadraticCurveTo(26, -4.9, 29.8, -2.3);
+  ctx.quadraticCurveTo(31.2, 0, 29.8, 2.3);
+  ctx.quadraticCurveTo(26, 4.9, 20.5, 3.4);
+  ctx.stroke();
+  ctx.fillStyle = '#4b545e';
+  for (const side of [1, -1]) { ctx.beginPath(); ctx.ellipse(28.4, side * 0.95, 0.42, 0.3, 0, 0, 7); ctx.fill(); }
+  for (const side of [1, -1]) {
+    if (eyes === 'shut') {
+      ctx.strokeStyle = '#ecd2a6';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.arc(15.6, side * 3, 1.15, side > 0 ? 0.25 : 3.4, side > 0 ? 2.9 : 6.03);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#17120d';
+      ctx.beginPath();
+      ctx.arc(15.6, side * 3.6, 0.95, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(15.9, side * 3.6 - 0.3, 0.3, 0, 7);
+      ctx.fill();
+    }
+  }
+}
+
+const SHRIMP = 'M-14 3C-10-7 2-12 13-8 23-4 24 6 17 12 19 5 15 0 8-1 0-2-7 0-14 3Z';
+const FEELERS = 'M-13 1C-20-4-24-10-26-17M-12 0C-17-7-18-13-18-20M-6 0l-3 9M0-2l-2 10M7-1l0 9';
+/** A freshwater shrimp from the side, about 3r long. */
+export function drawShrimp(ctx: Ctx, x: number, y: number, r: number, alpha: number, flip = 1): void {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((r / 13) * flip, r / 13);
+  ctx.globalAlpha *= alpha;
+  ctx.fillStyle = ctx.strokeStyle = '#f0a877';
+  ctx.lineWidth = 1.7;
+  ctx.lineCap = 'round';
+  ctx.fill(shape(SHRIMP));
+  ctx.stroke(shape(FEELERS));
+  ctx.fillStyle = '#0a1816';
+  ctx.beginPath();
+  ctx.arc(-8.5, -2.5, 1.8, 0, 7);
+  ctx.fill();
   ctx.restore();
 }

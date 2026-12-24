@@ -21,8 +21,9 @@ export function keepPace(slowest = 27, many = 24): (gap: number) => boolean {
   };
 }
 
+export interface Paper { ctx: CanvasRenderingContext2D; w: number; h: number }
 /** Matches a canvas to its box on the page. Returns the size to draw at. */
-export function fitCanvas(canvas: HTMLCanvasElement, step = 0): { ctx: CanvasRenderingContext2D; w: number; h: number } {
+export function fitCanvas(canvas: HTMLCanvasElement, step = 0): Paper {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   const ratio = sharpFor(Math.max(1, w), Math.max(1, h), devicePixelRatio || 1, step);
   canvas.width = Math.round(w * ratio);
@@ -30,6 +31,17 @@ export function fitCanvas(canvas: HTMLCanvasElement, step = 0): { ctx: CanvasRen
   const ctx = canvas.getContext('2d')!;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   return { ctx, w, h };
+}
+
+/** Hands out the paper of a canvas, and matches it again when its box on the page has changed. */
+export function paperOf(canvas: HTMLCanvasElement, step: () => number): () => Paper {
+  let [paper, was] = [null as Paper | null, ''];
+  return () => {
+    const now = `${canvas.clientWidth} ${canvas.clientHeight} ${step()}`;
+    if (!paper || now !== was) paper = fitCanvas(canvas, step());
+    was = now;
+    return paper;
+  };
 }
 
 export const clamp = (x: number, low = 0, high = 1): number => Math.min(high, Math.max(low, x));

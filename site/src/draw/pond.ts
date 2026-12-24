@@ -1,10 +1,11 @@
 import { clamp, mix, rise, scatter } from './canvas.ts';
 import { drawFromAbove } from './creatures.ts';
+import { keep } from './keep.ts';
 import { platesWithin, type Plate, type Spot } from './mud.ts';
 
 type Ctx = CanvasRenderingContext2D;
 type Size = { w: number; h: number };
-type Box = { x: number; y: number; r: number };
+export type Box = { x: number; y: number; r: number };
 
 export interface PondLook {
   /** From 0, empty and cracked, to 1, full. */
@@ -116,16 +117,8 @@ function drawGrass(ctx: Ctx, { x, y, r }: Box, blades: Blade[], colour: string, 
   ctx.stroke();
 }
 
-/** The land and the dry bed do not change, so they are drawn once for each size and kept. */
-let kept: { key: string; canvas: HTMLCanvasElement } | null = null;
-function land(ctx: Ctx, { w, h }: Size, box: Box): HTMLCanvasElement {
-  const ratio = ctx.canvas.width / w;
-  const key = `${w} ${h} ${ratio} ${box.x}`;
-  if (kept?.key === key) return kept.canvas;
-  const canvas = document.createElement('canvas');
-  [canvas.width, canvas.height] = [ctx.canvas.width, ctx.canvas.height];
-  const g = canvas.getContext('2d')!;
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+/** The land and the dry bed. */
+function paintLand(g: Ctx, { w, h }: Size, box: Box): void {
   const { x, y, r } = box;
   const ground = g.createRadialGradient(x, y, r * 0.8, x, y, Math.hypot(Math.max(x, w - x), Math.max(y, h - y)));
   ground.addColorStop(0, '#a5834f');
@@ -154,8 +147,6 @@ function land(ctx: Ctx, { w, h }: Size, box: Box): HTMLCanvasElement {
   for (const p of bed()) drawPlate(g, box, p);
   g.restore();
   for (let i = 0; i < EDGES; i++) drawOldEdge(g, box, i, 1);
-  kept = { key, canvas };
-  return canvas;
 }
 
 /** The mud between the water and the dry plates is still wet, and is only starting to crack. */
@@ -235,7 +226,7 @@ export function drawPond(ctx: Ctx, { w, h }: Size, { level, platypuses, time, al
   const box = pondBox(w, h, alone);
   const { x, y, r } = box;
   const k = reachOf(clamp(level));
-  ctx.drawImage(land(ctx, { w, h }, box), 0, 0, w, h);
+  ctx.drawImage(keep(ctx, { w, h }, 'land', x, (g) => paintLand(g, { w, h }, box)), 0, 0, w, h);
   if (k > 0) drawDamp(ctx, box, k);
   if (!bank.length) bank = tufts(4, 64, 1.05, 1.12);
   drawGrass(ctx, box, bank, tint(STRAW, GREEN, rise(0.25, 0.95, level)), time);

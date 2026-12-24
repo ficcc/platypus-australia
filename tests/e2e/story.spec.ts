@@ -255,6 +255,7 @@ test('with less motion each chapter is its words beside a still picture', async 
     expect(await picture.evaluate((c: HTMLCanvasElement) => new Set(new Uint32Array(c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.buffer)).size), id).toBeGreaterThan(20);
   }
   await expect(page.locator('#ring')).toBeHidden();
+  await page.waitForTimeout(200);
   const still = await drawn(page);
   await page.waitForTimeout(300);
   expect(await drawn(page)).toBe(still);
