@@ -213,6 +213,102 @@ test('a finger on the sky makes rain and does not scroll, until the pond is full
   await expect(page.locator('#fill-sky')).toBeHidden();
 });
 
+/* ---- Hear his first ping ---- */
+
+const pingSays = (page: Page) => page.locator('#ping-say');
+/** Where the posts are, in the shares of the pad that they were dropped at. */
+const posts = async (page: Page) => (await page.locator('#ping-pad').getAttribute('data-posts'))!.split(' ').filter(Boolean).map((p) => p.split(',').map(Number) as [number, number]);
+/** A tap or a click at a share of the pad. */
+async function pokePond(page: Page, way: Way, [x, y]: [number, number]): Promise<void> {
+  const box = (await page.locator('#ping-pad').boundingBox())!;
+  const at = [box.x + box.width * x, box.y + box.height * y] as const;
+  if (way === 'finger') await page.touchscreen.tap(...at); else await page.mouse.click(...at);
+}
+const THREE: [number, number][] = [[0.5, 0.5], [0.3, 0.5], [0.7, 0.48]];
+async function dropThree(page: Page, way: Way): Promise<void> {
+  if (way !== 'keys') { for (const at of THREE) await pokePond(page, way, at); return; }
+  await page.locator('#ping-pad').focus();
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Space');
+  for (let i = 0; i < 14; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+}
+for (const way of ['finger', 'mouse', 'keys'] as const) {
+  test(`the first ping can be heard with ${way === 'finger' ? 'a finger' : way === 'mouse' ? 'the mouse' : 'the keyboard'}`, async ({ page, isMobile }) => {
+    test.skip(isMobile !== (way === 'finger'), 'the other size does this');
+    const problems = problemsOn(page);
+    await openStory(page);
+    await toGame(page, 'ping');
+    const top = await page.evaluate(() => scrollY);
+    await expect(page.getByRole('button', { name: 'Play again' })).toBeHidden();
+    await dropThree(page, way);
+    await expect(pingSays(page)).toHaveText(/^(Listening…|1 of 3 has heard it\.)$/);
+    await expect.poll(() => posts(page)).toHaveLength(3);
+    await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
+    await expect(page.locator('#ping-pad')).toHaveAttribute('data-heard', '3');
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+    await page.getByRole('button', { name: 'Play again' }).click();
+    await expect(pingSays(page)).toHaveText('Choose a place in the water for the first one.');
+    await expect(page.locator('#ping-pad')).toHaveAttribute('data-heard', '0');
+    expect(problems).toEqual([]);
+  });
+}
+
+test('a post lands under the finger or the mouse, and never on land or on another post', async ({ page, isMobile }) => {
+  const way = isMobile ? 'finger' : 'mouse';
+  await openStory(page);
+  await toGame(page, 'ping');
+  await pokePond(page, way, [0.03, 0.04]);
+  await expect(pingSays(page)).toHaveText('That is not in the water. Try again.');
+  expect(await posts(page)).toEqual([]);
+  await pokePond(page, way, THREE[1]!);
+  await expect(pingSays(page)).toHaveText('Now the second.');
+  await expect.poll(() => posts(page)).toHaveLength(1);
+  const [[x, y]] = await posts(page) as [[number, number]];
+  expect(Math.hypot(x - THREE[1]![0], y - THREE[1]![1])).toBeLessThan(0.01);
+  await pokePond(page, way, [THREE[1]![0] + 0.02, THREE[1]![1]]);
+  await expect(pingSays(page)).toHaveText('A little further from the other one.');
+  expect(await posts(page)).toHaveLength(1);
+});
+
+test('a ping game left half way is as it was', async ({ page, isMobile }) => {
+  await openStory(page);
+  await toGame(page, 'ping');
+  await dropThree(page, isMobile ? 'finger' : 'mouse');
+  await expect(pingSays(page)).toHaveText('1 of 3 has heard it.', { timeout: 15_000 });
+  await toPart(page, 'dry', 0.2);
+  await page.waitForTimeout(1500);
+  await expect(pingSays(page)).toHaveText('1 of 3 has heard it.');
+  await toGame(page, 'ping');
+  expect(await posts(page)).toHaveLength(3);
+  await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
+});
+
+test('the page always scrolls by finger over the ping game, which only needs taps', async ({ page, isMobile }) => {
+  await openStory(page);
+  await toGame(page, 'ping');
+  const touch = () => page.locator('#ping-pad').evaluate((pad) => getComputedStyle(pad).touchAction);
+  expect(await touch()).toBe('pan-y');
+  await dropThree(page, isMobile ? 'finger' : 'mouse');
+  expect(await touch()).toBe('pan-y');
+});
+
+test('with less motion nothing moves in the ping game until the last post is in, and it can be won', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openStory(page);
+  await toGame(page, 'ping');
+  const way = isMobile ? 'finger' : 'mouse';
+  await pokePond(page, way, THREE[0]!);
+  const picture = () => page.locator('#ping-pad').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await page.waitForTimeout(300);
+  const still = await picture();
+  await page.waitForTimeout(500);
+  expect(await picture()).toBe(still);
+  for (const at of THREE.slice(1)) await pokePond(page, way, at);
+  await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
+});
+
 /* ---- Every game ---- */
 
 test('if the games do not load, the words stay and the page says so', async ({ page }) => {

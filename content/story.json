@@ -68,7 +68,7 @@
         "year": 2020,
         "title": "More rescue missions possible as platypuses rehomed",
         "url": "https://www.unsw.edu.au/newsroom/news/2020/05/more-rescue-missions-possible-as-platypuses-rehomed",
-        "where": "The paragraph about looking after them at Taronga",
+        "where": "Under “Platypuses thrived while away”",
         "label": "Zoo or university",
         "checked": "2026-12-25"
       },
@@ -79,7 +79,7 @@
         "year": 2026,
         "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
         "url": "https://doi.org/10.1071/MF26034",
-        "where": "Results, the paragraph about the seven at the zoo",
+        "where": "Materials and methods, Rescue, captive holding and condition data",
         "label": "Peer-reviewed study",
         "checked": "2026-12-25"
       },
@@ -90,7 +90,7 @@
         "year": 2026,
         "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
         "url": "https://doi.org/10.1071/MF26034",
-        "where": "Results, body weight",
+        "where": "Abstract, Key results; Materials and methods, Rescue, captive holding and condition data",
         "label": "Peer-reviewed study",
         "checked": "2026-12-25"
       }
@@ -116,7 +116,7 @@
         "authors": "Australian Platypus Conservancy",
         "title": "The platypus bill, push rods and electroreception",
         "url": "https://platypus.asn.au/the-platypus-bill-push-rods-and-electroreception/",
-        "where": "The paragraphs about electricity",
+        "where": "The text under the title",
         "label": "Conservation group",
         "checked": "2026-12-25"
       }
@@ -132,7 +132,7 @@
         "year": 2020,
         "title": "More rescue missions possible as platypuses rehomed",
         "url": "https://www.unsw.edu.au/newsroom/news/2020/05/more-rescue-missions-possible-as-platypuses-rehomed",
-        "where": "The paragraph about rain",
+        "where": "Fourth paragraph",
         "label": "Zoo or university",
         "checked": "2026-12-25"
       },
@@ -143,7 +143,7 @@
         "year": 2020,
         "title": "Platypus visitors return home to Tidbinbilla after summer rescue mission",
         "url": "https://region.com.au/platypi-return-home-to-tidbinbilla-after-rescue-mission/373812/",
-        "where": "The paragraph about recent rainfall",
+        "where": "Twelfth paragraph",
         "label": "News report",
         "checked": "2026-12-25"
       }
@@ -159,11 +159,76 @@
         "year": 2020,
         "title": "More rescue missions possible as platypuses rehomed",
         "url": "https://www.unsw.edu.au/newsroom/news/2020/05/more-rescue-missions-possible-as-platypuses-rehomed",
-        "where": "The paragraph about rain",
+        "where": "Fourth paragraph",
         "label": "Zoo or university",
         "checked": "2026-12-25"
       }
     ],
     "ours": "This pond is our drawing, not a real one. Here it fills in ten seconds. A real pond takes much longer."
+  },
+  "home": {
+    "facts": [
+      {
+        "id": "home-tag",
+        "text": "An animal doctor put a tag inside each of the five before they went home. It was 2 centimetres long. Scientists call our platypus M5.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Materials and methods, Acoustic tracking and analyses; Ethical note; Table 1",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "home-sound",
+        "text": "The tags send out a sound at 69 kilohertz.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Materials and methods, Acoustic tracking and analyses",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "home-hearing",
+        "text": "People can only hear sounds up to about 20 kilohertz.",
+        "authors": "National Institute of Biomedical Imaging and Bioengineering",
+        "year": 2023,
+        "title": "Ultrasound",
+        "url": "https://www.nibib.nih.gov/science-education/science-topics/ultrasound",
+        "where": "What is medical ultrasound?",
+        "label": "Government or official data",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "home-back",
+        "text": "In May 2020 all five were let go again where they had been caught.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Materials and methods, Rescue, captive holding and condition data",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The pond is our drawing, not a real one. All five had a tag, but we only drew his."
+  },
+  "ping": {
+    "facts": [
+      {
+        "id": "ping-posts",
+        "text": "Scientists put 15 listening posts in 11 places, so that they could hear the tags in all the ponds and along the creek.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Materials and methods, Acoustic tracking and analyses",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "This is a made-up scene. We don’t know which place heard him first, or how far each post could hear."
   }
 }

@@ -1,5 +1,6 @@
 import { byId } from './dom.ts';
 import { clamp, fitCanvas, mix, rise, type Paper } from './draw/canvas.ts';
+import { drawHome } from './draw/home.ts';
 import { drawPond } from './draw/pond.ts';
 import { drawPool } from './draw/pool.ts';
 import { drawDrops, rainAt } from './draw/rain.ts';
@@ -29,9 +30,13 @@ const rain: Painter = (ctx, { w, h, p, time, calm }) => {
   drawDrops(ctx, rainAt(time, amount, { w, h }), { size: Math.min(34, w * 0.055), long: 20 });
 };
 
-export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo, rain };
+/** Near him, with the tag inside him. Then further and further away, until the whole pond can be seen, and the others come back too. */
+const home: Painter = (ctx, { w, h, p, time, calm }) =>
+  drawHome(ctx, { w, h }, { near: 1 - rise(0.34, 0.58, p), home: 1 + 4 * clamp((p - 0.6) / 0.32), time, alone: calm });
+
+export const PAINTERS: Partial<Record<PartId, Painter>> = { dry, zoo, rain, home };
 /** The moment shown when nothing may move. */
-export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, rain: 1 };
+export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, rain: 1, home: 1 };
 /** Late enough that every ring on the water has spread. */
 const STILL_TIME = 20;
 

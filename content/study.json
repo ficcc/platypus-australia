@@ -19,8 +19,31 @@
     "where": "Materials and methods, Rescue, captive holding and condition data",
     "checked": "2026-12-25"
   },
+  "tag": {
+    "kHz": 69,
+    "longMm": 20,
+    "longCm": 2,
+    "url": "https://doi.org/10.1071/MF26034",
+    "where": "Materials and methods, Acoustic tracking and analyses",
+    "checked": "2026-12-25"
+  },
+  "hearing": {
+    "kHz": 20,
+    "url": "https://www.nibib.nih.gov/science-education/science-topics/ultrasound",
+    "where": "What is medical ultrasound?",
+    "checked": "2026-12-25"
+  },
+  "home": {
+    "from": "2020-05-25",
+    "to": "2020-05-28",
+    "back": 5,
+    "url": "https://doi.org/10.1071/MF26034",
+    "where": "Materials and methods, Rescue, captive holding and condition data",
+    "checked": "2026-12-25"
+  },
   "places": {
     "count": 11,
+    "posts": 15,
     "url": "https://doi.org/10.1071/MF26034",
     "where": "Materials and methods, Acoustic tracking and analyses",
     "checked": "2026-12-25"

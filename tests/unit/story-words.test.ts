@@ -47,6 +47,17 @@ test('chapter 1 has the study’s day and numbers', () => {
   expect(says('dry')).toContain(`${capital(inWords(study.drought.died))} platypuses have already died.`);
 });
 
+test('chapters 2 and 4 agree on how many came home, and when', () => {
+  const back = study.home.back;
+  expect(says('zoo')).toContain(`${capital(inWords(study.rescue.caught - back))} never made it home.`);
+  expect(says('zoo')).toContain(`The other ${inWords(back)} all got heavier.`);
+  expect(beatsOf('home')[1]!.title).toBe(`${longDay(study.home.from).replace(/^\d+ /, '')}.`);
+  expect(study.home.to.slice(0, 7)).toBe(study.home.from.slice(0, 7));
+  expect(says('home')).toContain(`${capital(inWords(back))} of them go back to the ponds they came from. Our platypus is one of the ${inWords(back)}.`);
+});
+
+test('the tag is one that people cannot hear', () => { expect(study.tag.kHz).toBeGreaterThan(study.hearing.kHz * 2); });
+
 test('the front page has the study’s numbers', () => {
   expect(plain(front)).toContain(`${inWords(study.rescue.caught)} of them had to be rescued`);
   expect(plain(front)).toContain(`${capital(inWords(study.places.count))} places, and he visits them all.`);

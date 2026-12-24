@@ -118,7 +118,7 @@ export function mountStory(calm: boolean): Story {
       if (done > 0 && done < 1 && ringAt(scrollY, spans, screen)?.part === idOf(node)) turning = wide * done;
     }
     ring.hidden = turning === null;
-    if (turning !== null) ring.style.cssText = `left:${x - turning}px;top:${y - turning}px;width:${turning * 2}px;height:${turning * 2}px`;
+    if (turning !== null) ring.style.cssText = `left:${x - turning}px;top:${y - turning}px;width:${turning * 2}px;height:${turning * 2}px;opacity:${clamp(turning / 60)}`;
   }
 
   /** Where the visitor last was, for when the layout changes under them. */
