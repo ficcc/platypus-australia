@@ -6,8 +6,9 @@ export interface Given { heard: HeardFile; sourced: Record<string, Sourced>; sou
 const LETTERS: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const plain = (text: string): string => text.replace(/[&<>"]/g, (c) => LETTERS[c]!);
 
+/** In a panel the first half of a study's long title is enough. The sources page has all of it. */
 const factLine = (f: Fact): string =>
-  `<p>${plain(f.text)} <a href="${plain(f.url)}">${plain(`${f.authors}${f.year ? `, ${f.year}` : ''}: ${f.title}`)}</a></p>`;
+  `<p>${plain(f.text)} <a href="${plain(f.url)}">${plain(`${f.authors}${f.year ? `, ${f.year}` : ''}: ${f.title.split(': ')[0]!}`)}</a></p>`;
 
 /** The "How do we know?" panel. Made when the site is built, so it needs no JavaScript. */
 function whyPanel({ facts, ours }: Sourced): string {

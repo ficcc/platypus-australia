@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   // GitHub's machines are smaller.
-  workers: process.env.CI ? 2 : 6,
+  workers: process.env.CI ? 2 : 8,
   // Without a graphics card, 3D takes longer.
   timeout: soft ? 45_000 : 30_000,
   expect: { timeout: soft ? 10_000 : 5_000 },
@@ -25,6 +25,6 @@ export default defineConfig({
     { name: 'computer', testIgnore: SPEED, use: { viewport: { width: 1280, height: 800 } } },
     { name: 'phone', testIgnore: SPEED, use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
     // Timed alone, once everything else has finished.
-    { name: 'speed', testMatch: SPEED, dependencies: ['computer', 'phone'], workers: 1, use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
+    { name: 'speed', testMatch: SPEED, dependencies: ['computer', 'phone'], workers: 1, use: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } },
   ],
 });

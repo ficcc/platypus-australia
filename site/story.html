@@ -11,7 +11,28 @@
 <script type="module" src="./src/story-page.ts"></script>
 </head>
 <body>
-<nav id="menu" aria-label="Main"><a href="story.html" aria-current="page">The story</a> <a href="index.html#chapters">Games</a> <a href="sources.html">Sources</a></nav>
-<main><h1>The platypus who went home</h1></main>
+<nav id="bar" aria-label="Chapters"><a href="index.html#chapters">All chapters</a><p id="now-at"></p><ol id="numbers"><li><a href="#dry" aria-label="Chapter 1: The ponds dry up"><span>1</span></a></li><li><a href="#zoo" aria-label="Chapter 2: A strange place"><span>2</span></a></li><li><a href="#rain" aria-label="Chapter 3: Rain"><span>3</span></a></li><li><a href="#home" aria-label="Chapter 4: Home"><span>4</span></a></li><li><a href="#wander" aria-label="Chapter 5: The wanderer"><span>5</span></a></li><li><a href="#silence" aria-label="Chapter 6: Silence"><span>6</span></a></li><li><a href="#find" aria-label="Chapter 7: Could you find one?"><span>7</span></a></li></ol></nav>
+<main id="tale">
+  <h1>The platypus who went home</h1>
+  <p id="broken" role="status" hidden>The games did not load. Reload the page to play.</p>
+  <i id="ring" aria-hidden="true" hidden></i>
+  <section class="chapter" id="dry" aria-labelledby="dry-name">
+    <h2 id="dry-name">1. The ponds dry up</h2>
+    <div class="leg" data-part="dry" style="--tall: 480"><div class="reach"><div class="hold">
+      <canvas class="scene" aria-hidden="true"></canvas>
+      <div class="card">
+        <div class="words">
+          <div class="beat" data-at="0" data-chapter="1. The ponds dry up"><h3>Tidbinbilla, near Canberra.</h3><p>Platypuses live in the ponds here. But for a long time, it has hardly rained.</p></div>
+          <div class="beat" data-at="0.25"><h3>Less and less water.</h3><p>When a pond shrinks, so does the food in it. Eight platypuses have already died.</p></div>
+          <div class="beat" data-at="0.51"><h3>27 December 2019.</h3><p>People come in the evening to catch the ones they can. They find seven.</p></div>
+          <div class="beat" data-at="0.77"><h3>Off to the zoo.</h3><p>By the next morning they are on their way to Sydney, to stay until the rain comes back.</p></div>
+        </div>
+        <div class="foot"><div data-why="dry"></div><p id="keep" aria-hidden="true">Keep scrolling</p></div>
+      </div>
+    </div></div></div>
+  </section>
+  <nav id="menu" aria-label="Main"><a href="story.html" aria-current="page">The story</a> <a href="index.html#chapters">Games</a> <a href="sources.html">Sources</a></nav>
+</main>
+<noscript><style>.needs-js, .scene, #keep { display: none !important; }</style></noscript>
 </body>
 </html>

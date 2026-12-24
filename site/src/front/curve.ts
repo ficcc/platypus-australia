@@ -1,7 +1,5 @@
-export const clamp = (x: number, low = 0, high = 1): number => Math.min(high, Math.max(low, x));
-export const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-/** 0 before a, 1 after b, and a gentle rise between. */
-export const rise = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+import { clamp, mix, rise } from '../draw/canvas.ts';
+export { clamp, mix, rise };
 
 /** A smooth line through the points that never goes above or below its neighbours (Fritsch and Carlson's method). */
 export function curve(points: [x: number, y: number][]): (x: number) => number {

@@ -1,1 +1,51 @@
-{}
+{
+  "dry": {
+    "facts": [
+      {
+        "id": "dry-drought",
+        "text": "There was a severe drought from 2017 to 2019. As the water in the ponds went down, eight platypuses are likely to have starved.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Introduction; Materials and methods, Study site and background",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "dry-food",
+        "text": "Less and less water means less and less food. People feared that there was not enough left for the platypuses.",
+        "authors": "Taronga",
+        "year": 2020,
+        "title": "Platypus rescue",
+        "url": "https://taronga.org.au/about/newsroom/media-releases/platypus-rescue/",
+        "where": "Second paragraph, Andrew Elphinstone",
+        "label": "Zoo or university",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "dry-seven",
+        "text": "Seven platypuses were caught in three ponds on 27 December 2019.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Materials and methods, Rescue, captive holding and condition data",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-25"
+      },
+      {
+        "id": "dry-evening",
+        "text": "People met in the evening to catch them. Early the next morning, all seven were taken to Sydney.",
+        "authors": "Taronga",
+        "year": 2020,
+        "title": "Platypus rescue",
+        "url": "https://taronga.org.au/about/newsroom/media-releases/platypus-rescue/",
+        "where": "The paragraph about the evening of 27 December",
+        "label": "Zoo or university",
+        "checked": "2026-12-25"
+      }
+    ],
+    "ours": "The pond is our drawing. It is not the shape of a real pond, and nobody measured how fast it shrank."
+  }
+}

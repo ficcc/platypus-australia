@@ -23,6 +23,11 @@ test('a why becomes a closed panel with its links and what we made up', () => {
   expect(html).toContain('The pond is our drawing.');
 });
 
+test('a panel gives the first half of a long title, and the link gives the rest', () => {
+  const html = fillPage('<div data-why="dry"></div>', { ...none, sourced: { dry: { facts: [{ ...fact, title: 'Rescue and return: movement ecology of platypuses' }] } } });
+  expect(html).toContain('>Someone, 2020: Rescue and return</a>');
+});
+
 test('data can bring its own why, inside its own slot', () => {
   const heard = { mode: 'full' as const, slots: { game: '<div data-why="guess"></div>' }, why: { guess: { facts: [{ ...fact, title: 'From the data' }] } } };
   expect(fillPage('<!--heard:game--><!--/heard:game-->', { ...none, heard })).toContain('From the data');

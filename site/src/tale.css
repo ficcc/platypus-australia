@@ -1,0 +1,99 @@
+/* The story. The plain page comes first: chapters, sentences, pictures and games one under another.
+   .tall holds each chapter still while its picture and its words change. .deep does the same for the games. */
+#tale { font-size: 19px; line-height: 1.45; }
+#tale > h1 { padding: 32px var(--edge) 0; font-size: clamp(34px, 5vw, 62px); }
+/* A link lands on the top of a block, so its first words start below the bar. */
+.chapter > h2 { padding: calc(var(--menu) + 16px) var(--edge) 0; font-size: clamp(30px, 4vw, 50px); }
+.hold { display: grid; gap: 20px 40px; padding: 20px var(--edge) 40px; align-items: start; }
+.beat + .beat { margin-top: 22px; }
+.beat h3 { font-size: clamp(26px, 3vw, 36px); }
+.beat p { margin-top: 6px; max-width: 40ch; }
+.scene { display: block; width: 100%; height: min(60vh, 420px); border-radius: 14px; }
+#broken { padding: 8px var(--edge); }
+.lost { font-weight: 600; }
+/* Going backwards by keyboard must not stop behind the bar. */
+#tale :is(a, button, summary) { scroll-margin-top: calc(var(--menu) + 12px); }
+#tale > #menu { background: var(--pond); }
+@media (min-width: 761px) {
+  .hold { grid-template-columns: minmax(300px, 2fr) 3fr; }
+  .hold > * { grid-column: 1; }
+  .hold > .scene { grid-column: 2; grid-row: 1 / span 3; }
+}
+/* Read out, not seen. */
+.heard, .tall > h1, .tall > #broken, .tall .chapter > h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The plain page is on its way to being the moving one. If the script never comes, it shows by itself. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { #tale:not(.tall) { animation: waited 1ms 3s backwards; } }
+@keyframes waited { from { visibility: hidden; } }
+
+/* The way round the story */
+#bar { position: sticky; z-index: 6; top: 0; min-height: var(--menu); padding: 0 var(--edge); display: flex; align-items: center; gap: 4px 20px; background: var(--deep); font-weight: 600; }
+#bar > a { padding: 12px 0; }
+#now-at { flex: 1; }
+#numbers { display: flex; gap: 2px; padding: 0; list-style: none; }
+#numbers a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--quiet); text-decoration: none; }
+#numbers a::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); }
+#numbers span { grid-area: 1 / 1; z-index: 1; }
+#numbers a:hover::before { border-color: var(--wattle); }
+#numbers a[data-done]::before { background: var(--rule); }
+#numbers a[aria-current] { color: var(--on-wattle); }
+#numbers a[aria-current]::before { background: var(--wattle); border-color: var(--wattle); }
+
+/* ---- Tall: the scene stays, the words change ---- */
+body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 31 / .94); }
+.tall [data-part] { position: relative; }
+.tall .leg { height: calc(var(--tall) * 1vh); height: calc(var(--tall) * 1svh); }
+/* Each part is held from one screen before its own time, while it opens, to one screen after, while the next one opens over it. */
+.tall .leg .reach { position: absolute; inset: 0; pointer-events: none; }
+.tall .leg.followed .reach { bottom: -100vh; bottom: -100lvh; }
+.tall .leg.opens .reach { top: -100vh; top: -100svh; }
+/* As tall as the screen without a phone's address bar, so there is never a gap under it. Everything on it keeps clear of the bar. */
+.tall .leg .hold { --under: 0px; --under: calc(100lvh - 100svh); position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; display: block; padding: 0; background: var(--deep); pointer-events: auto; }
+.tall .leg .scene { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.tall .card { position: absolute; z-index: 1; left: var(--edge); top: calc(50vh + 26px); top: calc(50svh + 26px); translate: 0 -50%; width: min(440px, 35vw); --pad: 28px; padding: 24px var(--pad) 10px; border-radius: 14px; background: rgb(12 33 31 / .92); transition: opacity .3s; }
+.tall .words { display: grid; }
+.tall .beat { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity .3s; }
+.tall .beat.on { opacity: 1; }
+.tall .beat h3 { font-size: clamp(32px, 3.3vw, 50px); }
+.tall .beat p { margin-top: 12px; font-size: clamp(18px, 1.5vw, 21px); }
+/* The chapter's name, where it starts. Its heading has it for people who listen. */
+.tall .beat[data-chapter]::before { content: attr(data-chapter); content: attr(data-chapter) / ""; display: block; margin-bottom: 10px; font-weight: 600; font-size: 17px; color: var(--wattle); }
+.tall .off .card { opacity: 0; pointer-events: none; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 0 16px; }
+.tall .foot { margin-top: 8px; border-top: 1px solid var(--rule); }
+.tall .foot .why { margin: 0; }
+/* The sources open over the words. */
+.tall .foot { position: relative; }
+.tall .foot .why > div { position: absolute; z-index: 2; bottom: 100%; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); width: auto; max-height: 52vh; max-height: 52svh; overflow: auto; padding: 16px var(--pad); border-radius: 14px 14px 0 0; }
+#keep { display: none; }
+.tall #keep { display: flex; align-items: center; gap: 8px; padding: 11px 0; font-size: 16px; color: var(--quiet); transition: opacity .3s; }
+#keep::after { content: ""; width: 9px; height: 9px; margin: -7px 2px 0 0; border: solid var(--wattle); border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
+.tall .words:not(:has(.beat:first-child.on)) ~ .foot #keep { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { #keep::after { animation: down 1.8s ease-in-out infinite; } @keyframes down { 50% { translate: 0 5px; } } }
+
+/* The edge of a scene as it opens: a ring on the water. */
+#ring { position: fixed; z-index: 4; border-radius: 50%; pointer-events: none; border: 2.5px solid rgb(255 246 214 / .9); box-shadow: inset 0 0 0 14px rgb(255 246 214 / .1), inset 0 0 0 16px rgb(255 246 214 / .35), 0 0 0 10px rgb(255 246 214 / .08), 0 0 0 11.5px rgb(255 246 214 / .3); }
+
+@media (max-width: 760px) {
+  #tale { font-size: 17px; }
+  #bar { padding: 0 14px; font-size: 16px; }
+  #now-at { text-align: right; }
+  /* Without a script there is no name to show, so the numbers stay. */
+  #now-at:not(:empty) ~ #numbers { display: none; }
+  #now-at:empty { display: none; }
+}
+@media (max-width: 360px) { #now-at span { display: none; } }
+/* Upright: the scene above, the words below. draw/pond.ts has the same rule. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .tall .card { left: 12px; right: 12px; top: auto; bottom: calc(var(--under) + 12px); translate: none; width: auto; max-width: 620px; margin: 0 auto; --pad: 20px; padding: 18px var(--pad) 4px; }
+  .tall .beat h3 { font-size: clamp(27px, 4.6vw, 42px); }
+  .tall .beat p { margin-top: 8px; font-size: clamp(17px, 2.4vw, 20px); }
+  .tall .beat[data-chapter]::before { margin-bottom: 6px; font-size: 16px; }
+}
+/* A phone on its side. */
+@media (max-height: 599px) and (orientation: landscape) {
+  .tall .card { width: min(400px, 44vw); --pad: 18px; padding: 12px var(--pad) 2px; }
+  .tall .beat h3 { font-size: 26px; }
+  .tall .beat p { margin-top: 6px; font-size: 16px; line-height: 1.35; }
+  .tall .beat[data-chapter]::before { margin-bottom: 4px; font-size: 15px; }
+  .tall .foot { margin-top: 4px; }
+}

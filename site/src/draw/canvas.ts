@@ -1,7 +1,30 @@
-/** Matches a canvas to its box on the page, sharp on dense screens. Returns the size to draw at. */
-export function fitCanvas(canvas: HTMLCanvasElement, sharpest = 2): { ctx: CanvasRenderingContext2D; w: number; h: number } {
-  const ratio = Math.min(sharpest, devicePixelRatio || 1);
+/** Dots for each point of the screen. A device that cannot keep up goes one step down. */
+const SHARP = [2, 1.4, 1, 0.75];
+const MOST_DOTS = 4_000_000;
+/** How many dots a flat picture gets for each point of the screen. */
+export function sharpFor(w: number, h: number, dense: number, step: number): number {
+  const best = Math.min(SHARP[0]!, dense, Math.sqrt(MOST_DOTS / (w * h)));
+  return step === 0 ? best : [best, ...SHARP.filter((s) => s < best)][Math.min(step, SHARP.filter((s) => s < best).length)]!;
+}
+
+/** Says when the device cannot keep up. It is asked at every picture, with the time since the one before. */
+export function keepPace(slowest = 27, many = 24): (gap: number) => boolean {
+  let [took, pictures] = [0, 0];
+  return (gap) => {
+    // Nothing was drawn for a while: the tab was hidden, or nothing had to move.
+    if (gap > 400) { took = pictures = 0; return false; }
+    took += gap;
+    if (++pictures < many) return false;
+    const slow = took / many > slowest;
+    took = pictures = 0;
+    return slow;
+  };
+}
+
+/** Matches a canvas to its box on the page. Returns the size to draw at. */
+export function fitCanvas(canvas: HTMLCanvasElement, step = 0): { ctx: CanvasRenderingContext2D; w: number; h: number } {
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+  const ratio = sharpFor(Math.max(1, w), Math.max(1, h), devicePixelRatio || 1, step);
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
   const ctx = canvas.getContext('2d')!;
@@ -11,7 +34,8 @@ export function fitCanvas(canvas: HTMLCanvasElement, sharpest = 2): { ctx: Canva
 
 export const clamp = (x: number, low = 0, high = 1): number => Math.min(high, Math.max(low, x));
 export const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-export const ease = (t: number): number => t * t * (3 - 2 * t);
+/** 0 before a, 1 after b, and a gentle rise between. */
+export const rise = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 /** The same scattered numbers every time, for drawings that must not change between frames. */
 export function scatter(seed: number): () => number {

@@ -1,0 +1,284 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { countDrawing, drawn, faint, openStory, shutOut, toPart } from './helpers.ts';
+
+/* The parts, chapters and sentences come from the page itself, so every new chapter is tested as soon as it is written. */
+const html = readFileSync('site/story.html', 'utf8');
+const PARTS = [...html.matchAll(/data-part="([a-z]+)"/g)].map((m) => m[1]!);
+const GAMES = ['hunt', 'fill', 'ping', 'guess', 'spot'].filter((id) => PARTS.includes(id));
+const LEGS = PARTS.filter((id) => !GAMES.includes(id));
+const CHAPTERS = [...html.matchAll(/<section class="chapter" id="([a-z]+)"/g)].map((m) => m[1]!);
+const NAMES = [...html.matchAll(/aria-label="Chapter \d: ([^"]+)"/g)].map((m) => m[1]!);
+const chapterOf = (id: string) => CHAPTERS.findLastIndex((c) => PARTS.indexOf(c) <= PARTS.indexOf(id));
+
+/** The sentences that can be seen now. */
+const seen = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.beat')].filter((b) => {
+  const box = b.getBoundingClientRect();
+  return getComputedStyle(b).opacity === '1' && getComputedStyle(b.closest('.card')!).opacity === '1' && box.bottom > 0 && box.top < innerHeight;
+}).map((b) => b.querySelector('h3')!.textContent));
+const beatsOf = (page: Page, id: string) => page.locator(`[data-part="${id}"] .beat`).evaluateAll((all) => all.map((b) => ({ at: Number((b as HTMLElement).dataset.at), title: b.querySelector('h3')!.textContent })));
+/** One spot of a chapter's picture, as red, green and blue. */
+const pixel = (page: Page, id: string, x: number, y: number) => page.locator(`[data-part="${id}"] .scene`).evaluate((c: HTMLCanvasElement, [x, y]) => [...c.getContext('2d')!.getImageData(x! * c.width, y! * c.height, 1, 1).data], [x, y]);
+
+test('scrolling tells each chapter’s sentences in order, one at a time', async ({ page }) => {
+  test.slow();
+  await openStory(page);
+  for (const id of LEGS) {
+    const beats = await beatsOf(page, id);
+    for (const [i, { at, title }] of beats.entries()) {
+      const end = beats[i + 1]?.at ?? 1;
+      for (const p of [at + 0.01, end - 0.01]) {
+        await toPart(page, id, p);
+        expect(await seen(page), `${id} at ${p}`).toEqual([title]);
+      }
+      await expect(page.locator(`[data-part="${id}"] .beat.on`)).toBeInViewport({ ratio: 0.99 });
+    }
+  }
+});
+
+test('the pond shrinks as the page scrolls, and where the water was there is dry mud', async ({ page, isMobile }) => {
+  await openStory(page);
+  // Near the edge of the full pond, away from the words.
+  const spot: [number, number] = isMobile ? [0.82, 0.34] : [0.88, 0.5];
+  await toPart(page, 'dry', 0);
+  await expect.poll(async () => { const [r, g] = await pixel(page, 'dry', ...spot); return g! > r! + 20; }).toBe(true);
+  await toPart(page, 'dry', 0.75);
+  await expect.poll(async () => { const [r, g] = await pixel(page, 'dry', ...spot); return r! > g! + 8; }).toBe(true);
+});
+
+test('every sentence can be read over its picture', async ({ page, context }) => {
+  test.slow();
+  await openStory(page);
+  const blank = await context.newPage();
+  await page.bringToFront();
+  const found: string[] = [];
+  for (const id of LEGS) for (const { at } of await beatsOf(page, id)) {
+    await toPart(page, id, Math.min(1, at + 0.02));
+    await page.waitForTimeout(100);
+    found.push(...await faint(page, blank, `#bar a, #now-at, [data-part="${id}"] .beat.on :is(h3, p), [data-part="${id}"] summary`));
+  }
+  expect(found).toEqual([]);
+});
+
+/** Letters wider than ours, as when our lettering has not arrived or a visitor has chosen their own. */
+const widerLetters = async (page: Page) => {
+  await page.addStyleTag({ content: ':root { --serif: Verdana, sans-serif !important; --sans: Verdana, sans-serif !important; } #tale, #bar { letter-spacing: -.02em; }' });
+  await page.waitForTimeout(100);
+};
+for (const [width, height, wider] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375], [667, 375], [375, 812, 'wider letters'], [320, 568, 'wider letters'], [667, 375, 'wider letters']] as const) {
+  test(`at ${width} by ${height}${wider ? ` with ${wider}` : ''} nothing in the chapters overlaps or sticks out`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    test.slow();
+    await page.setViewportSize({ width, height });
+    await openStory(page);
+    if (wider) await widerLetters(page);
+    for (const id of LEGS) {
+      for (const { at } of await beatsOf(page, id)) {
+        await toPart(page, id, Math.min(1, at + 0.02));
+        const problems = await page.evaluate((id) => {
+          const found: string[] = [];
+          const parts = [document.getElementById('bar')!, ...document.querySelectorAll<HTMLElement>(`[data-part="${id}"] :is(.card, .do, .note)`)].filter((e) => getComputedStyle(e).opacity !== '0' && e.getClientRects().length > 0);
+          if (parts.length < 2) found.push('nothing to read');
+          for (const [i, a] of parts.entries()) {
+            const A = a.getBoundingClientRect();
+            if (A.left < -1 || A.right > document.documentElement.clientWidth + 1 || A.top < -1 || A.bottom > innerHeight + 1) found.push(`${a.className || a.id} sticks out`);
+            for (const b of parts.slice(i + 1)) { const B = b.getBoundingClientRect(); if (Math.min(A.right, B.right) - Math.max(A.left, B.left) > 1 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 1) found.push(`${a.className || a.id} overlaps ${b.className || b.id}`); }
+          }
+          // The words stay on their card.
+          const [words, foot] = ['.beat.on', '.foot'].map((s) => document.querySelector(`[data-part="${id}"] ${s}`)?.getBoundingClientRect());
+          if (words && foot && words.bottom > foot.top + 1) found.push('the words run into the foot');
+          return found;
+        }, id);
+        expect(problems, `${id} at ${at}`).toEqual([]);
+      }
+      // The sources open where they can be read.
+      const why = page.locator(`[data-part="${id}"] .why`);
+      if (await why.count() === 0) continue;
+      await toPart(page, id, 0.1);
+      await why.locator('summary').click();
+      const box = (await why.locator('> div').boundingBox())!;
+      expect(box.y, `${id} sources`).toBeGreaterThanOrEqual((await page.locator('#bar').boundingBox())!.height - 1);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y + box.height, `${id} sources`).toBeLessThanOrEqual(height);
+      expect(box.height, `${id} sources`).toBeGreaterThan(90);
+      await expect(why.locator('p').first()).toBeInViewport({ ratio: 0.5 });
+      await why.locator('a').last().focus();
+      await expect(why.locator('a').last()).toBeInViewport({ ratio: 0.99 });
+      await why.locator('summary').click();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('nothing is drawn while the tab is hidden, and it goes on when the tab is back', async ({ page }) => {
+  await countDrawing(page);
+  await openStory(page);
+  await toPart(page, 'dry', 0.3);
+  const hide = (hidden: boolean) => page.evaluate((hidden) => { Object.defineProperty(document, 'hidden', { value: hidden, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
+  await hide(true);
+  await page.waitForTimeout(100);
+  const still = await drawn(page);
+  await toPart(page, 'dry', 0.5);
+  expect(await drawn(page)).toBe(still);
+  await hide(false);
+  await expect.poll(() => drawn(page)).toBeGreaterThan(still);
+});
+
+test('the bar names the chapter, marks it and those passed, and is never read out by itself', async ({ page, isMobile }) => {
+  await openStory(page);
+  await expect(page.locator('#bar [aria-live], #bar [role=status]')).toHaveCount(0);
+  for (const id of PARTS) {
+    const i = chapterOf(id);
+    await toPart(page, id, 0.5);
+    await expect(page.locator('#now-at')).toHaveText(`Chapter ${i + 1}: ${NAMES[i]}`);
+    if (CHAPTERS.includes(id)) await expect(page.locator(`#${id}-name`)).toHaveText(`${i + 1}. ${NAMES[i]}`);
+    if (isMobile || id === 'end') continue;
+    await expect(page.locator('#numbers [aria-current]')).toHaveText(String(i + 1));
+    await expect(page.locator('#numbers [data-done]')).toHaveCount(i);
+  }
+  await toPart(page, 'dry', 0);
+  await expect(page.locator('#bar').getByRole('link', { name: 'All chapters' })).toBeInViewport({ ratio: 1 });
+});
+
+for (const id of PARTS) {
+  test(`a link to #${id} lands on it, even when everything loads slowly`, async ({ page }) => {
+    await page.route('**/*.{woff2,json}', async (route) => { await new Promise((r) => { setTimeout(r, 250); }); await route.fallback(); });
+    await openStory(page, `#${id}`);
+    await page.waitForTimeout(400);
+    if (LEGS.includes(id)) expect(await seen(page)).toEqual([(await beatsOf(page, id))[0]!.title]);
+    else { await expect(page.locator(`#${id}-title`)).toBeInViewport({ ratio: 1 }); await expect(page.locator(`[data-part="${id}"]`)).not.toHaveClass(/off/); }
+  });
+}
+
+/** The first words of a part, or of the chapter it opens, and where the bar ends. */
+const heading = (page: Page, id: string) => page.evaluate((id) => {
+  const part = document.querySelector<HTMLElement>(`[data-part="${id}"]`)!;
+  const chapter = part.closest('.chapter');
+  const plain = !document.getElementById('tale')!.classList.contains('tall');
+  const words = plain && chapter?.id === id ? chapter.querySelector('h2')! : part.querySelector('h2, h3')!;
+  const [w, bar] = [words.getBoundingClientRect(), document.getElementById('bar')!.getBoundingClientRect()];
+  return { clear: getComputedStyle(document.getElementById('bar')!).visibility === 'hidden' || w.top + parseFloat(getComputedStyle(words).paddingTop) >= bar.bottom, seen: w.bottom <= innerHeight, now: document.getElementById('now-at')!.textContent };
+}, id);
+for (const [name, width, height, how] of [['a small phone', 320, 568, ''], ['a phone on its side', 812, 375, ''], ['less motion on a phone', 375, 812, 'calm'], ['less motion on a computer', 1280, 800, 'calm']] as const) {
+  test(`${name}: a link to any part shows its first words, clear of the bar`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    test.slow();
+    await page.setViewportSize({ width, height });
+    if (how === 'calm') await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const id of PARTS) {
+      await page.goto('about:blank');
+      await openStory(page, `#${id}`);
+      await page.waitForTimeout(200);
+      const at = await heading(page, id);
+      expect(at, `${id}: ${JSON.stringify(at)}`).toMatchObject({ clear: true, seen: true, now: `Chapter ${chapterOf(id) + 1}: ${NAMES[chapterOf(id)]}` });
+    }
+  });
+}
+
+for (const [id, p] of [['dry', 0.4], ['dry', 0.9]] as const) {
+  test(`turning the phone in ${id} at ${p} keeps the same moment`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openStory(page);
+    await toPart(page, id, p);
+    const was = await seen(page);
+    expect(was).toHaveLength(1);
+    const turn = async (...sizes: [number, number][]) => {
+      for (const [width, height] of sizes) { await page.setViewportSize({ width, height }); await page.waitForTimeout(120); }
+      await expect.poll(() => seen(page), { message: JSON.stringify(sizes) }).toEqual(was);
+    };
+    await turn([812, 375]);
+    await turn([375, 812]);
+    // Some phones report the new height before the new width.
+    await turn([375, 375], [812, 375]);
+    await turn([812, 812], [375, 812]);
+  });
+}
+
+test('coming back from another window does not move the page', async ({ page }) => {
+  await openStory(page);
+  await toPart(page, 'dry', 0.1);
+  await page.locator('[data-part="dry"] summary').focus();
+  await toPart(page, 'dry', 0.9);
+  const was = await page.evaluate(() => scrollY);
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+    document.activeElement!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  });
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => scrollY)).toBe(was);
+});
+
+test('by keyboard, every control that gets focus is on show, forwards and backwards', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a keyboard');
+  test.slow();
+  await openStory(page);
+  const now = () => page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    const box = el.getBoundingClientRect();
+    const part = el.closest<HTMLElement>('[data-part]');
+    const bar = document.getElementById('bar')!;
+    const under = el.closest('#bar') || getComputedStyle(bar).visibility === 'hidden' ? 0 : bar.getBoundingClientRect().bottom;
+    return { part: part?.dataset.part ?? '', name: el.id || el.textContent!, menu: !!el.closest('#menu'), bar: !!el.closest('#bar'), shown: !part?.classList.contains('off') && box.top >= under - 1 && box.bottom <= innerHeight + 1 };
+  });
+  for (const [key, over] of [['Tab', 'menu'], ['Shift+Tab', 'bar']] as const) {
+    const visited: string[] = [];
+    for (let i = 0; i < 90; i++) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(60);
+      const at = await now();
+      expect(at.shown, `${key} ${at.part}: ${at.name}`).toBe(true);
+      if (at.part && visited.at(-1) !== at.part) visited.push(at.part);
+      if (at[over] && visited.length > 0) break;
+    }
+    expect(visited).toEqual(key === 'Tab' ? PARTS : PARTS.toReversed());
+  }
+});
+
+test('the story can be used by everyone', async ({ page }) => {
+  test.slow();
+  await openStory(page);
+  for (const id of PARTS) { await toPart(page, id, 0.1); expect(await shutOut(page), id).toEqual([]); }
+});
+
+/* ---- When it cannot move ---- */
+
+test('with less motion each chapter is its words beside a still picture', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await countDrawing(page);
+  await openStory(page);
+  for (const beat of await page.locator('.beat').all()) await expect(beat).toBeVisible();
+  for (const id of LEGS) {
+    const picture = page.locator(`[data-part="${id}"] .scene`);
+    await picture.scrollIntoViewIfNeeded();
+    expect(await picture.evaluate((c: HTMLCanvasElement) => new Set(new Uint32Array(c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.buffer)).size), id).toBeGreaterThan(20);
+  }
+  await expect(page.locator('#ring')).toBeHidden();
+  const still = await drawn(page);
+  await page.waitForTimeout(300);
+  expect(await drawn(page)).toBe(still);
+  const last = CHAPTERS.at(-1)!;
+  await page.evaluate((id) => document.getElementById(id)!.scrollIntoView(), last);
+  await expect(page.locator('#now-at')).toHaveText(`Chapter ${CHAPTERS.length}: ${NAMES[CHAPTERS.length - 1]}`);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('every chapter, sentence, source and link is there, in reading order', async ({ page }) => {
+    await page.goto('/story.html');
+    await expect(page.locator('.chapter > h2')).toHaveText(CHAPTERS.map((_, i) => `${i + 1}. ${NAMES[i]}`));
+    let before = 0;
+    for (const beat of await page.locator('.beat').all()) {
+      await expect(beat).toBeVisible();
+      const { y } = (await beat.boundingBox())!;
+      expect(y).toBeGreaterThan(before);
+      before = y;
+    }
+    await expect(page.locator('#numbers a')).toHaveCount(7);
+    await expect(page.locator('.scene').first()).toBeHidden();
+    const why = page.locator('.why').first();
+    await why.locator('summary').click();
+    await expect(why.getByRole('link').first()).toBeVisible();
+  });
+});

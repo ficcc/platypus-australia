@@ -5,5 +5,30 @@
     "url": "https://australian.museum/learn/animals/mammals/platypus/",
     "where": "Fast Facts, Size Range (males); Danger to humans",
     "checked": "2026-12-25"
+  },
+  "drought": {
+    "died": 8,
+    "url": "https://doi.org/10.1071/MF26034",
+    "where": "Introduction: eight platypus deaths from starvation by winter 2019",
+    "checked": "2026-12-25"
+  },
+  "rescue": {
+    "day": "2019-12-27",
+    "caught": 7,
+    "url": "https://doi.org/10.1071/MF26034",
+    "where": "Materials and methods, Rescue, captive holding and condition data",
+    "checked": "2026-12-25"
+  },
+  "places": {
+    "count": 11,
+    "url": "https://doi.org/10.1071/MF26034",
+    "where": "Materials and methods, Acoustic tracking and analyses",
+    "checked": "2026-12-25"
+  },
+  "whale": {
+    "km": 6200,
+    "url": "https://ficcc.github.io/humpbacks-australia/",
+    "where": "One whale’s journey, chapter 6",
+    "checked": "2026-12-25"
   }
 }

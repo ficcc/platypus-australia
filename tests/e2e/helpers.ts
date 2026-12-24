@@ -112,3 +112,35 @@ export async function faint(page: Page, blank: Page, selector: string, riding = 
     });
   }, { words, shot, wide: page.viewportSize()!.width });
 }
+
+/* ---- The story ---- */
+
+/** Opens the story, and waits until its chapters and games are there. */
+export async function openStory(page: Page, hash = ''): Promise<void> {
+  await page.goto(`/story.html${hash}`);
+  await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+/** Scrolls to a moment of a part: 0 is its start and 1 its end. Past 1, the next part is opening over it. */
+export async function toPart(page: Page, id: string, p: number): Promise<void> {
+  await page.evaluate(([id, p]) => {
+    const part = document.querySelector<HTMLElement>(`[data-part="${id}"]`)!;
+    const { top, height } = part.getBoundingClientRect();
+    const screen = innerHeight;
+    scrollTo({ top: scrollY + top + (p <= 1 ? p * Math.max(0, height - screen) : height - screen + (p - 1) * screen), behavior: 'instant' });
+  }, [id, p] as const);
+  // The words fade in and out.
+  await page.waitForTimeout(350);
+}
+
+/** Counts everything drawn on flat pictures from now on. */
+export const countDrawing = (page: Page) => page.addInitScript(() => {
+  const counted = window as unknown as { drawn: number };
+  counted.drawn = 0;
+  for (const name of ['fill', 'stroke', 'drawImage', 'fillRect'] as const) {
+    const real = CanvasRenderingContext2D.prototype[name] as (...a: unknown[]) => unknown;
+    CanvasRenderingContext2D.prototype[name] = function (this: CanvasRenderingContext2D, ...a: unknown[]) { counted.drawn++; return real.apply(this, a); } as never;
+  }
+});
+export const drawn = (page: Page) => page.evaluate(() => (window as unknown as { drawn: number }).drawn);

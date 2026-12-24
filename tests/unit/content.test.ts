@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
 import { LABELS, PARTS, type Sourced } from '../../content/schema.ts';
+import { PART_IDS } from '../../site/src/tale.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
 const page = (name: string) => readFileSync(`site/${name}.html`, 'utf8');
@@ -31,6 +32,18 @@ test('the parts own up to what is drawn', () => {
   const parts = read<Record<string, Sourced>>('parts');
   for (const words of ['fur', 'colours', 'pond']) expect(parts.fur!.ours).toContain(words);
   expect(parts.bill!.ours).toContain('sparks');
+});
+
+test('every part of the story that says how we know has a sourced fact, in order', () => {
+  const said = whys(page('story'));
+  expect(said.length).toBeGreaterThan(0);
+  expectSourced(read('story'), said as string[]);
+  expect(said).toEqual(PART_IDS.filter((id) => (said as string[]).includes(id)));
+});
+
+test('the chapters own up to what is drawn', () => {
+  const story = read<Record<string, Sourced>>('story');
+  for (const id of PART_IDS) if (id in story && id !== 'end') expect(story[id]!.ours, id).toMatch(/\S/);
 });
 
 test('the front page says how we know every part, in order', () => { expect(whys(page('index'))).toEqual([...PARTS]); });
