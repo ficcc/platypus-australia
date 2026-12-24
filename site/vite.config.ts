@@ -1,0 +1,24 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import { pagesPlugin } from '../build/plugin.ts';
+
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+export default defineConfig({
+  root: here('.'),
+  // Missing files answer 404, as they do on GitHub Pages.
+  appType: 'mpa',
+  base: './',
+  publicDir: here('public'),
+  plugins: [pagesPlugin()],
+  build: {
+    outDir: here('../dist'),
+    emptyOutDir: true,
+    assetsInlineLimit: 0,
+    rollupOptions: {
+      input: ['index', 'story', 'sources'].map((page) => here(`${page}.html`)),
+      // Keeps the licence notice of the 3D library.
+      output: { comments: { legal: true } },
+    },
+  },
+});
