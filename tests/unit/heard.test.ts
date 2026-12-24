@@ -56,6 +56,7 @@ test.each([
   ['an unknown still week', bad((f) => { f.stills = ['2002-01-06']; }), /no week/],
   ['an unknown neighbour', bad((f) => { f.neighbour = 'Place Z'; }), /neighbour/],
   ['positions that the file says it does not have', { ...full, mode: 'counts' } as HeardFile, /position/],
+  ['a source for data that is not there', { mode: 'none', sources: [{ id: 'a', name: 'A', use: 'B', credit: 'C', url: 'https://example.org' }] } as HeardFile, /has data/],
   ['data in a file that says it has none', { ...full, mode: 'none' } as HeardFile, /has data/],
 ])('%s is refused', (_, file, why) => { expect(() => checkHeard(file)).toThrow(why); });
 

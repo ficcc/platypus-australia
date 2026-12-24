@@ -6,7 +6,7 @@ import { CHAPTERS, isGame, PART_IDS, type PartId } from '../../site/src/tale.ts'
 const study = JSON.parse(readFileSync('content/study.json', 'utf8')) as typeof import('../../content/study.json');
 /** A page as it is without the study’s data. */
 const page = (name: string) => readFileSync(`site/${name}.html`, 'utf8').replace(/<!--\/?heard:[a-z-]+-->/g, '');
-const [story, front] = [page('story'), page('index')];
+const [story, front, sources] = [page('story'), page('index'), page('sources')];
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const parts = [...story.matchAll(/data-part="([a-z]+)" style="--tall: (\d+)"/g)].map((m) => ({ id: m[1] as PartId, tall: Number(m[2]), from: m.index }));
 const partOf = (id: PartId) => { const i = parts.findIndex((p) => p.id === id); return story.slice(parts[i]!.from, parts[i + 1]?.from).split('<div class="foot"')[0]!; };
@@ -92,12 +92,24 @@ test('the front page has the study’s numbers', () => {
   expect(plain(front)).toContain(`${capital(inWords(study.places.count))} places, and he visits them all.`);
 });
 
+test('the sources page has the days on which the sources disagree', () => {
+  const says = plain(sources);
+  const day = (d: string) => longDay(d).replace(/ \d{4}$/, '');
+  expect(says).toContain(`from ${Number(study.home.from.slice(8))} to ${longDay(study.home.to)}`);
+  expect(says).toContain(`all ${inWords(study.home.back)} are heard on ${day(study.disputed.table)}`);
+  expect(says).toContain(`on ${day(study.disputed.news)} that ${inWords(study.disputed.before)} had gone back the day before`);
+  // Which is why the story gives only the month.
+  expect(new Set([study.home.from, study.home.to].map((d) => d.slice(0, 7))).size).toBe(1);
+  expect(study.disputed.table < study.disputed.news && study.disputed.news < study.home.from).toBe(true);
+  expect(says).toContain(`So this site says only: ${inWords(study.rescue.caught - study.home.back)} never made it home.`);
+});
+
 const known = Object.values(study).flatMap((s) => Object.entries(s).filter(([key]) => key !== 'checked').flatMap(([, v]) => v)).flatMap((v) => (typeof v === 'number' ? [String(v)] : /^\d{4}-\d\d-\d\d$/.test(String(v)) ? longDay(String(v)).split(' ') : []));
 const numbersIn = (text: string) => text.replace(/\b(\d),(\d{3})\b/g, '$1$2').match(/\d+/g) ?? [];
 test('every number in the pages is one we can point to', () => {
   // The numbers of the seven chapters.
   const chapters = CHAPTERS.map((_, i) => String(i + 1));
-  for (const page of [front, story]) {
+  for (const page of [front, story, sources]) {
     expect(numbersIn(plain(page.slice(page.indexOf('<main')))).filter((n) => !known.includes(n) && !chapters.includes(n))).toEqual([]);
   }
 });

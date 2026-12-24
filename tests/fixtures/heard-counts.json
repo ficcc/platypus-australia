@@ -40,6 +40,16 @@
       "ours": "All of it is made up."
     }
   },
+  "sources": [
+    {
+      "id": "made-up",
+      "name": "Made-up data",
+      "use": "It is here for the tests.",
+      "credit": "Nobody, 2001.",
+      "terms": "Nobody minds what we do with it.",
+      "url": "https://example.org/made-up"
+    }
+  ],
   "places": [
     {
       "name": "Place A"

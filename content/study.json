@@ -43,6 +43,20 @@
     "where": "Materials and methods, Rescue, captive holding and condition data",
     "checked": "2026-12-25"
   },
+  "disputed": {
+    "table": "2020-04-29",
+    "news": "2020-05-01",
+    "before": 3,
+    "url": "https://doi.org/10.1071/MF26034",
+    "where": "Table 1, First detection; and Caroline Tang, UNSW, 1 May 2020, first and second paragraphs",
+    "checked": "2026-12-25"
+  },
+  "rain": {
+    "filled": "2020-05-09",
+    "url": "https://region.com.au/platypi-return-home-to-tidbinbilla-after-rescue-mission/373812/",
+    "where": "Mick Gentleman’s words about the rain",
+    "checked": "2026-12-25"
+  },
   "places": {
     "count": 11,
     "posts": 15,
@@ -62,7 +76,7 @@
     "year": 2026,
     "about": 20,
     "url": "https://region.com.au/how-a-getaway-in-sydney-saved-tidbinbilla-platypuses-from-drought/990177/",
-    "where": "Gilad Bino, sixteenth paragraph",
+    "where": "Gilad Bino, on how many live there now",
     "checked": "2026-12-25"
   },
   "whale": {

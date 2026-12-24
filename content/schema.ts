@@ -19,14 +19,17 @@ export interface Fact {
 /** `ours` owns up to what we drew, chose or made up. */
 export interface Sourced { facts: Fact[]; ours?: string }
 
+/** Who told us. The build adds its pages and what each of them says, from the facts. */
 export interface DataSource {
   id: string;
   name: string;
   /** What this site uses it for. */
   use: string;
+  /** Who made it and when, in full. */
   credit: string;
-  /** What we may do with it, in plain words. */
-  terms: string;
+  /** What we may do with it, in plain words. Left out where we only tell facts and link to the page. */
+  terms?: string;
+  /** Its page, or how the addresses of all its pages start. */
   url: string;
 }
 

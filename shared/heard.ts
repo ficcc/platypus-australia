@@ -1,4 +1,4 @@
-import type { Sourced } from '../content/schema.ts';
+import type { DataSource, Sourced } from '../content/schema.ts';
 
 /** A place with something listening. `at` is metres from the middle, y down; `r` is the size of its water. */
 export interface Place { name: string; at?: { x: number; y: number; r: number | null } }
@@ -11,6 +11,8 @@ export interface HeardFile {
   /** Words that replace the page's own, by slot. */
   slots?: Record<string, string>;
   why?: Record<string, Sourced>;
+  /** For the sources page. */
+  sources?: DataSource[];
   places?: Place[];
   weeks?: Week[];
   /** The Sundays of the weeks to guess. */
@@ -48,9 +50,9 @@ export function weekWords(week: Week): { when: string; heard: string } {
 
 const WEEK_MS = 7 * 86_400_000;
 /** Stops the build when a data file does not hold together. */
-export function checkHeard({ mode, places, weeks, guess, stills, neighbour }: HeardFile): void {
+export function checkHeard({ mode, places, weeks, guess, stills, neighbour, sources }: HeardFile): void {
   const wrong = (what: string): never => { throw new Error(`the data file: ${what}`); };
-  if (mode === 'none') { if (places || weeks || guess || stills || neighbour) wrong('it says that it has none, and has data'); return; }
+  if (mode === 'none') { if (places || weeks || guess || stills || neighbour || sources) wrong('it says that it has none, and has data'); return; }
   if (!places?.length || !weeks?.length) return wrong('no places or no weeks');
   for (const p of places) if (!p.name.trim()) wrong('a place has no name');
   if (new Set(places.map((p) => p.name)).size < places.length) wrong('two places have the same name');

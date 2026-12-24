@@ -3,7 +3,7 @@
     "facts": [
       {
         "id": "dry-drought",
-        "text": "There was a severe drought from 2017 to 2019. As the water in the ponds went down, eight platypuses are likely to have starved.",
+        "text": "There was a severe drought from 2017 to 2019. As the water in the ponds at Tidbinbilla went down, eight platypuses are likely to have starved.",
         "authors": "Bino, Hawke, Lind, Cory and May",
         "year": 2026,
         "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
@@ -19,7 +19,7 @@
         "year": 2020,
         "title": "Platypus rescue",
         "url": "https://taronga.org.au/about/newsroom/media-releases/platypus-rescue/",
-        "where": "Second paragraph, Andrew Elphinstone",
+        "where": "Andrew Elphinstone’s words about water and food",
         "label": "Zoo or university",
         "checked": "2026-12-25"
       },
@@ -36,12 +36,12 @@
       },
       {
         "id": "dry-evening",
-        "text": "People met in the evening to catch them. Early the next morning, all seven were taken to Sydney.",
+        "text": "People met in the evening to catch the platypuses. Early the next morning, all seven were taken to Sydney.",
         "authors": "Taronga",
         "year": 2020,
         "title": "Platypus rescue",
         "url": "https://taronga.org.au/about/newsroom/media-releases/platypus-rescue/",
-        "where": "The paragraph about the evening of 27 December",
+        "where": "The paragraphs about the evening of 27 December and the next morning",
         "label": "Zoo or university",
         "checked": "2026-12-25"
       }
@@ -52,7 +52,7 @@
     "facts": [
       {
         "id": "zoo-stay",
-        "text": "All seven stayed at Taronga Zoo in Sydney, for about five months.",
+        "text": "The platypuses were looked after at Taronga Zoo in Sydney for about five months.",
         "authors": "Bino, Hawke, Lind, Cory and May",
         "year": 2026,
         "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
@@ -63,7 +63,7 @@
       },
       {
         "id": "zoo-food",
-        "text": "At the zoo they got live food, so they could go on hunting.",
+        "text": "At the zoo the platypuses got live food, so they could go on hunting.",
         "authors": "Caroline Tang, UNSW",
         "year": 2020,
         "title": "More rescue missions possible as platypuses rehomed",
@@ -74,7 +74,7 @@
       },
       {
         "id": "zoo-lost",
-        "text": "One male got out soon after they came, and is thought to have died. Another got stuck in a small gap, and died.",
+        "text": "One male got out soon after they came, and is thought to have died. Another platypus got stuck in a small gap, and died.",
         "authors": "Bino, Hawke, Lind, Cory and May",
         "year": 2026,
         "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
@@ -101,7 +101,7 @@
     "facts": [
       {
         "id": "hunt-shut",
-        "text": "A platypus shuts its eyes, ears and nostrils when it dives.",
+        "text": "A platypus shuts its eyes, ears and nostrils when it looks for food under water.",
         "authors": "Australian Museum",
         "year": 2026,
         "title": "Platypus",
@@ -116,7 +116,7 @@
         "authors": "Australian Platypus Conservancy",
         "title": "The platypus bill, push rods and electroreception",
         "url": "https://platypus.asn.au/the-platypus-bill-push-rods-and-electroreception/",
-        "where": "The text under the title",
+        "where": "Third paragraph",
         "label": "Conservation group",
         "checked": "2026-12-25"
       }
@@ -127,7 +127,7 @@
     "facts": [
       {
         "id": "rain-ponds",
-        "text": "Rain filled the ponds at Tidbinbilla again, so the platypuses could go home.",
+        "text": "Rain gave the platypuses their ponds back, so they could go home.",
         "authors": "Caroline Tang, UNSW",
         "year": 2020,
         "title": "More rescue missions possible as platypuses rehomed",
@@ -138,12 +138,12 @@
       },
       {
         "id": "rain-filled",
-        "text": "In May 2020 a news story also said that rain had filled the streams and ponds there.",
+        "text": "On 9 May 2020 a news story said that rain had filled the creeks and ponds at Tidbinbilla.",
         "authors": "Michael Weaver, Region",
         "year": 2020,
         "title": "Platypus visitors return home to Tidbinbilla after summer rescue mission",
         "url": "https://region.com.au/platypi-return-home-to-tidbinbilla-after-rescue-mission/373812/",
-        "where": "Twelfth paragraph",
+        "where": "Mick Gentleman’s words about the rain",
         "label": "News report",
         "checked": "2026-12-25"
       }
@@ -154,13 +154,13 @@
     "facts": [
       {
         "id": "fill-rain",
-        "text": "By the start of May 2020, rain had filled the ponds again.",
-        "authors": "Caroline Tang, UNSW",
+        "text": "On 9 May 2020 a news story said that rain had filled the creeks and ponds at Tidbinbilla.",
+        "authors": "Michael Weaver, Region",
         "year": 2020,
-        "title": "More rescue missions possible as platypuses rehomed",
-        "url": "https://www.unsw.edu.au/newsroom/news/2020/05/more-rescue-missions-possible-as-platypuses-rehomed",
-        "where": "Fourth paragraph",
-        "label": "Zoo or university",
+        "title": "Platypus visitors return home to Tidbinbilla after summer rescue mission",
+        "url": "https://region.com.au/platypi-return-home-to-tidbinbilla-after-rescue-mission/373812/",
+        "where": "Mick Gentleman’s words about the rain",
+        "label": "News report",
         "checked": "2026-12-25"
       }
     ],
@@ -192,7 +192,7 @@
       },
       {
         "id": "home-hearing",
-        "text": "People can only hear sounds up to about 20 kilohertz.",
+        "text": "Sounds higher than 20 kilohertz are too high for people to hear.",
         "authors": "National Institute of Biomedical Imaging and Bioengineering",
         "year": 2023,
         "title": "Ultrasound",
@@ -246,7 +246,7 @@
       },
       {
         "id": "wander-most",
-        "text": "He went from one place to another more often than the other four did.",
+        "text": "Our platypus went from one place to another more often than the other four did.",
         "authors": "Bino, Hawke, Lind, Cory and May",
         "year": 2026,
         "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
@@ -300,18 +300,18 @@
     "facts": [
       {
         "id": "find-now",
-        "text": "In August 2026 one of the scientists said that there were about 20 platypuses in the reserve.",
+        "text": "In August 2026 one of the scientists said that there were about 20 platypuses in the Tidbinbilla reserve.",
         "authors": "Claire Sams, Region",
         "year": 2026,
         "title": "How a getaway in Sydney saved Tidbinbilla platypuses from drought",
         "url": "https://region.com.au/how-a-getaway-in-sydney-saved-tidbinbilla-platypuses-from-drought/990177/",
-        "where": "Gilad Bino, sixteenth paragraph",
+        "where": "Gilad Bino, on how many live there now",
         "label": "News report",
         "checked": "2026-12-25"
       },
       {
         "id": "find-humps",
-        "text": "A swimming platypus shows three small humps: its head, its back and its tail. When it dives, a ring spreads on the water.",
+        "text": "A swimming platypus shows three small humps: its head, its back and its tail. It swims smoothly, and when it dives, a ring spreads on the water.",
         "authors": "Australian Museum",
         "year": 2026,
         "title": "Platypus",
@@ -322,13 +322,12 @@
       },
       {
         "id": "find-dusk",
-        "text": "Platypuses are mostly out and about at dusk, at dawn and in the night.",
-        "authors": "Australian Museum",
-        "year": 2026,
-        "title": "Platypus",
-        "url": "https://australian.museum/learn/animals/mammals/platypus/",
-        "where": "Seasonality",
-        "label": "Museum",
+        "text": "Dawn and dusk are usually the best times to look for a platypus.",
+        "authors": "Australian Conservation Foundation",
+        "title": "The platy-project",
+        "url": "https://www.acf.org.au/platy-project",
+        "where": "How to take part, step 1",
+        "label": "Conservation group",
         "checked": "2026-12-25"
       },
       {
@@ -337,7 +336,7 @@
         "authors": "Australian Conservation Foundation",
         "title": "The platy-project",
         "url": "https://www.acf.org.au/platy-project",
-        "where": "How to take part",
+        "where": "How to take part, steps 2 and 3",
         "label": "Conservation group",
         "checked": "2026-12-25"
       }
@@ -348,17 +347,17 @@
     "facts": [
       {
         "id": "spot-mixed",
-        "text": "People sometimes take a duck or a water-rat for a platypus.",
+        "text": "People sometimes take a duck for a platypus. From more than 20 metres away, even people who know both well can mix up a platypus and a water-rat.",
         "authors": "Australian Platypus Conservancy",
         "title": "Spotting hints",
         "url": "https://platypus.asn.au/spotting-hints/",
-        "where": "Other animals can sometimes be mistakenly identified as a platypus; Size and appearance",
+        "where": "Other behaviour; Size and appearance",
         "label": "Conservation group",
         "checked": "2026-12-25"
       },
       {
         "id": "spot-tail",
-        "text": "A water-rat has a thin tail with a white tip. The tail of a platypus is flat and wide, and dark all over.",
+        "text": "A water-rat has a long, thin tail with a white tip. The tail of a platypus is flat like a paddle, and dark all over.",
         "authors": "Australian Platypus Conservancy",
         "title": "Spotting hints",
         "url": "https://platypus.asn.au/spotting-hints/",
@@ -368,18 +367,18 @@
       },
       {
         "id": "spot-ears",
-        "text": "A water-rat has small ears. On a platypus you cannot see any.",
+        "text": "You cannot see any ears on a platypus. It swims smoothly, and a water-rat paddles like a dog.",
         "authors": "Australian Museum",
         "year": 2026,
-        "title": "Water-rat",
-        "url": "https://australian.museum/learn/animals/mammals/water-rat/",
-        "where": "Fast Facts; Identification",
+        "title": "Platypus",
+        "url": "https://australian.museum/learn/animals/mammals/platypus/",
+        "where": "Other behaviours and adaptations",
         "label": "Museum",
         "checked": "2026-12-25"
       },
       {
         "id": "spot-ring",
-        "text": "Where a platypus dives, the ripples look like the rings of a target.",
+        "text": "The ripples round a platypus look like the rings of a target. When it dives, it leaves a ring that gets wider.",
         "authors": "Australian Platypus Conservancy",
         "title": "Spotting hints",
         "url": "https://platypus.asn.au/spotting-hints/",

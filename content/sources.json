@@ -1,1 +1,66 @@
-[]
+[
+  {
+    "id": "study",
+    "name": "The study",
+    "use": "Five scientists wrote down what happened: the drought, the rescue, the zoo, the way home, and where the platypuses were heard after that. Other scientists checked it before it came out.",
+    "credit": "Marine and Freshwater Research 77(12), MF26034.",
+    "terms": "Its licence is CC BY-NC-ND 4.0. We tell its facts in our own words.",
+    "url": "https://doi.org/10.1071/MF26034"
+  },
+  {
+    "id": "unsw",
+    "name": "UNSW, a university in Sydney",
+    "use": "A news story from when the first platypuses went home. It tells what they ate at the zoo, and that rain gave them their ponds back.",
+    "credit": "UNSW newsroom, 1 May 2020.",
+    "url": "https://www.unsw.edu.au/"
+  },
+  {
+    "id": "taronga",
+    "name": "Taronga Zoo",
+    "use": "What the zoo wrote about the evening of the rescue.",
+    "credit": "Taronga Conservation Society Australia, 7 February 2020.",
+    "url": "https://taronga.org.au/"
+  },
+  {
+    "id": "region",
+    "name": "Region, a news site in Canberra",
+    "use": "Its reporters wrote about the rain, and about how many platypuses live there now.",
+    "credit": "9 May 2020 and 22 August 2026.",
+    "url": "https://region.com.au/"
+  },
+  {
+    "id": "museum",
+    "name": "Australian Museum",
+    "use": "What a platypus looks like, and how it hunts, swims and dives.",
+    "credit": "Australian Museum, Sydney. Updated in July 2026.",
+    "url": "https://australian.museum/"
+  },
+  {
+    "id": "conservancy",
+    "name": "Australian Platypus Conservancy",
+    "use": "This group works to protect wild platypuses. It tells us about the bill, the feet, the tail and the spurs, and which animals people mix up with a platypus.",
+    "credit": "These pages have no date.",
+    "url": "https://platypus.asn.au/"
+  },
+  {
+    "id": "platy-project",
+    "name": "The platy-project",
+    "use": "It asks people to look for platypuses, and to put them on a map.",
+    "credit": "Australian Conservation Foundation and UNSW. This page has no date.",
+    "url": "https://www.acf.org.au/platy-project"
+  },
+  {
+    "id": "nibib",
+    "name": "National Institute of Biomedical Imaging and Bioengineering",
+    "use": "How high a sound people can hear.",
+    "credit": "National Institutes of Health, United States. Updated in December 2023.",
+    "url": "https://www.nibib.nih.gov/"
+  },
+  {
+    "id": "whale",
+    "name": "Humpback whales around Australia",
+    "use": "Our other site. The whale who swam 6,200 km is from there.",
+    "credit": "It has its own page of sources.",
+    "url": "https://ficcc.github.io/humpbacks-australia/"
+  }
+]

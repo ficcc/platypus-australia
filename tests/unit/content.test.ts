@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
-import { LABELS, PARTS, type Sourced } from '../../content/schema.ts';
+import { fillPage } from '../../build/pages.ts';
+import { LABELS, PARTS, WHYS, type DataSource, type Sourced } from '../../content/schema.ts';
 import { PART_IDS } from '../../site/src/tale.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
@@ -39,6 +40,44 @@ test('every part of the story that says how we know has a sourced fact, in order
   expect(said.length).toBeGreaterThan(0);
   expectSourced(read('story'), said as string[]);
   expect(said).toEqual(PART_IDS.filter((id) => (said as string[]).includes(id)));
+  expect(said).toEqual([...WHYS]);
+});
+
+const sources = read<DataSource[]>('sources');
+const sourced = { ...read<Record<string, Sourced>>('parts'), ...read<Record<string, Sourced>>('story') };
+const facts = Object.values(sourced).flatMap((s) => s.facts);
+test('every fact on the site, with its page, is on the sources page', () => {
+  const html = fillPage(page('sources'), { heard: { mode: 'none' }, sourced, sources });
+  for (const f of facts) { expect(html, f.id).toContain(`href="${f.url}"`); expect(html, f.id).toContain(f.text); }
+  expect(new Set(sources.map((s) => s.id)).size).toBe(sources.length);
+  // The day the first ones went home is disputed further down on the same page.
+  expect(sources.map((s) => s.use).join(' ')).not.toMatch(/day (after|before)/);
+  for (const s of sources) for (const key of ['name', 'use', 'credit'] as const) expect(s[key], `${s.id} ${key}`).toMatch(/\S/);
+});
+
+test('on the sources page each fact makes sense without its chapter', () => {
+  // The first word that stands for someone has to come after the one it stands for.
+  for (const f of facts) expect(f.text, f.id).not.toMatch(/^(It|Its|They|He|She|There (?!was|were))\b|\bthere\.$|catch them/);
+  // Two panels may share a fact. It is then the same one, from the same place.
+  for (const f of facts) for (const other of facts) if (other.text === f.text) expect([other.url, other.where], other.id).toEqual([f.url, f.where]);
+});
+
+test('SOURCES.md has every source with its terms, thanks the study’s authors, and says that there is no permission for the data yet', () => {
+  const file = readFileSync('SOURCES.md', 'utf8');
+  for (const s of sources) {
+    const row = file.split('\n').find((line) => line.includes(s.name) && line.includes('|'));
+    expect(row, s.name).toBeDefined();
+    // Who it is, what we use, and what we may do with it.
+    expect(row!.split('|').map((cell) => cell.trim()).filter(Boolean), s.name).toHaveLength(3);
+  }
+  for (const f of facts) expect(file, f.id).toContain(f.url);
+  for (const name of ['Bino', 'Hawke', 'Lind', 'Cory', 'May']) expect(file).toContain(name);
+  if (read<{ mode: string }>('heard').mode === 'none') expect(file).toContain('No permission for the data has been given yet.');
+});
+
+test('the README says what this is, how to start it, and that the study’s data is not in it', () => {
+  const file = readFileSync('README.md', 'utf8');
+  for (const words of ['npm ci', 'npm run dev', 'npm run build', 'npm test', 'npm run e2e', 'HEARD=', 'The study’s data is not in this repository']) expect(file).toContain(words);
 });
 
 test('the chapters own up to what is drawn', () => {

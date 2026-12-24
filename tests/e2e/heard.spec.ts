@@ -6,7 +6,7 @@ import { stacked } from '../../site/src/draw/pond.ts';
 import { faint, gameLayout, LIT, mapIn, openStory, problemsOn, shining, shutOut, spotsIn, toGame, toPart, withAddressBar } from './helpers.ts';
 
 /* The site as it will be when the study’s authors say yes. The places, weeks and words here are made up. */
-const { places, weeks, guess, stills, neighbour } = JSON.parse(readFileSync(process.env.HEARD || 'tests/fixtures/heard-full.json', 'utf8')) as Required<HeardFile>;
+const { places, weeks, guess, stills, neighbour, sources, slots } = JSON.parse(readFileSync(process.env.HEARD || 'tests/fixtures/heard-full.json', 'utf8')) as Required<HeardFile>;
 /** The middle of a week’s time on the page. */
 const during = (i: number) => 0.12 + ((i + 0.5) / weeks.length) * 0.83;
 const day = (from: string) => new Date(`${from}T00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -150,6 +150,18 @@ test('the week and the words can be read, and everyone can use the chapter', asy
   }
   await toPart(page, 'wander', 0.3);
   expect(await shutOut(page)).toEqual([]);
+});
+
+test('the sources page names the data right after the study, and tells what is real about the circles', async ({ page }) => {
+  await page.goto('/sources.html');
+  await expect(page.locator('[id^="source-"] h3').nth(0)).toHaveText('The study');
+  await expect(page.locator('[id^="source-"] h3').nth(1)).toHaveText(sources[0]!.name);
+  const data = page.locator(`#source-${sources[0]!.id}`);
+  await expect(data).toContainText(sources[0]!.terms!);
+  await data.locator('summary').click();
+  await expect(data.locator('.told li').first()).toBeVisible();
+  const circles = page.locator('#ours .fact', { has: page.getByRole('heading', { name: 'The ponds' }) });
+  await expect(circles).toContainText(slots['made-map'] ?? 'That is not a map.');
 });
 
 test('the front page has a button for the game', async ({ page }) => {

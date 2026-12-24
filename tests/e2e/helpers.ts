@@ -60,7 +60,8 @@ export const shutOut = async (page: Page): Promise<string[]> => (await new AxeBu
 /** Which of these are on top of each other, outside the screen, or make the page scroll sideways. */
 export const stray = (page: Page, selector: string, mayRunOut = '#chips') => page.evaluate(([selector, mayRunOut]) => {
   const found: string[] = [];
-  const shown = (el: Element) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  // What is in a closed panel has a size too, so asking for that is not enough.
+  const shown = (el: Element) => el.getClientRects().length > 0 && el.checkVisibility({ visibilityProperty: true });
   const parts = [...document.querySelectorAll(selector!)].filter(shown);
   const name = (el: Element) => el.id || `${el.tagName} ${el.textContent!.trim().slice(0, 24)}`;
   for (const [i, a] of parts.entries()) {
