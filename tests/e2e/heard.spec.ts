@@ -83,7 +83,7 @@ test('when the words have gone the weeks go on, and the sources can still be rea
   await expect(wander(page).locator('summary')).toBeInViewport({ ratio: 1 });
 });
 
-for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [320, 568], [812, 375], [667, 375]] as const) {
+for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [320, 568], [812, 375], [667, 375], [812, 325], [740, 280], [710, 280], [667, 335], [640, 330]] as const) {
   test(`at ${width} by ${height} the map has its own room, and no name touches another`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set here');
     await page.setViewportSize({ width, height });
@@ -99,12 +99,33 @@ for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812]
         return across > 0 && down > 0 ? [`${e.id || e.className} by ${Math.round(across)} and ${Math.round(down)}`] : [];
       }), room);
       expect(inTheWay, `at ${p}`).toEqual([]);
+      // Nor do they touch each other.
+      const touching = await wander(page).evaluate((part) => {
+        const all = [...part.querySelectorAll('.card, .note')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => ({ name: e.id || e.className, b: e.getBoundingClientRect() }));
+        return all.flatMap(({ name, b }, i) => all.slice(i + 1).filter(({ b: o }) => Math.min(b.right, o.right) - Math.max(b.left, o.left) > 0 && Math.min(b.bottom, o.bottom) - Math.max(b.top, o.top) > 0).map((o) => `${name} and ${o.name} by ${Math.round(Math.min(b.bottom, o.b.bottom) - Math.max(b.top, o.b.top))}`));
+      });
+      expect(touching, `at ${p}`).toEqual([]);
     }
     for (const [i, { box: a, lines }] of names!.entries()) {
       expect([a.x >= room.x, a.x + a.w <= room.x + room.w, a.y >= room.y - 1, a.y + a.h <= room.y + room.h + 1], lines.join(' ')).toEqual([true, true, true, true]);
       for (const { box: b, lines: other } of names!.slice(i + 1)) expect(Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0, `${lines.join(' ')} and ${other.join(' ')}`).toBe(false);
     }
     expect(stacked(w, h) || room.x > w * 0.3).toBe(true);
+  });
+}
+
+// There is no room for both on a low screen.
+for (const [width, height, both] of [[740, 280, false], [667, 335, false], [844, 390, true]] as const) {
+  test(`at ${width} by ${height} the week ${both ? 'is there beside the words' : 'waits until the words have gone'}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.setViewportSize({ width, height });
+    await openStory(page);
+    await toPart(page, 'wander', 0.6);
+    await expect(wander(page).locator('.card')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#week')).toHaveCSS('opacity', both ? '1' : '0');
+    await toPart(page, 'wander', 0.85);
+    await expect(wander(page).locator('.card')).toHaveCSS('opacity', '0');
+    await expect(page.locator('#week')).toHaveCSS('opacity', '1');
   });
 }
 

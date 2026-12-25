@@ -138,6 +138,8 @@ function drawHer(g: Ctx, { x, y, r }: Spot, there: number, time: number): void {
 /** Keeps the places clear of the words, and says which week is on show. Where the chapter does not hold still, it shows three weeks side by side instead. */
 export function mountWeeks(story: Story, { places = [], weeks, stills }: HeardFile): void {
   const part = byId('tale').querySelector<HTMLElement>('[data-part="wander"]')!;
+  // Names need more room than circles.
+  part.classList.toggle('named', places.some((p) => p.name));
   const cards = [...byId('tale').querySelectorAll<HTMLElement>('[data-part="wander"] .card, [data-part="silence"] .card')];
   story.onLayout((screen) => { around = { under: Math.max(0, part.querySelector<HTMLElement>('.hold')!.offsetHeight - screen), words: Math.ceil(Math.max(...cards.map((c) => c.getBoundingClientRect().height))) }; });
   if (!weeks) return;
