@@ -3,7 +3,7 @@ import type { Part } from '../../../content/schema.ts';
 import { BACK_FOOT, BACK_LEG, between, bill, billDome, clawAt, EAR, EYE, flap, footAt, FRONT_FOOT, FRONT_LEG, FUR_FROM, furAt, legAt, NOSTRIL, onSide, skin, SPUR_SHOWN, X, type Foot, type Spot, type Vec3 } from './body.ts';
 import { blotches, clamp, mix, rise } from './curve.ts';
 import { shellsShown, type Pace } from './pace.ts';
-import { ball, blend, horn, rgb, sheet, tint } from './sheets.ts';
+import { ball, blend, horn, rgb, sheet, tint, type Rgb } from './sheets.ts';
 import { LIT, matter, type Matter, type Water } from './water.ts';
 
 /** How the platypus is held: 0 to 1 for how shut its eyes, ears and nostrils are; how fast its front feet paddle; how far its tail swings. */
@@ -184,22 +184,25 @@ export function makeModel(detail: 1 | 0.6, water: Water, smooth: boolean, weak: 
   const pores = material(0.58, { pores: true });
   for (const g of [leather(true), leather(false)]) put(group, g, pores);
   put(group, shield(), material(0.6));
+  /** Only its eyes are wet and black: anything else that shone like them would look like more eyes. */
   const wet = material(0.08);
+  const dull = material(1);
   const lidded = material(0.85);
 
   /** Things that close: each gets how shut they are. */
   const closing: ((shut: number) => void)[] = [];
-  const hole = (at: Vec3, size: Vec3, leaves: number) => {
+  const slit = (at: Vec3, size: Vec3, colour: Rgb, leaves: number): Group => {
     const g = new Group();
     g.position.set(...at);
-    put(g, ball([0, 0, 0], size, NIGHT), wet);
+    put(g, ball([0, 0, 0], size, colour), dull);
     group.add(g);
     closing.push((shut) => { g.scale.set(1, mix(1, leaves, shut), mix(1, leaves, shut)); });
+    return g;
   };
   for (const side of [1, -1] as const) {
     const [x, y, z] = bill(true, NOSTRIL.t, side > 0 ? NOSTRIL.v : 1 - NOSTRIL.v);
-    hole([x, y, z], [0.05, 0.014, 0.026], 0.12);
-    hole(onSide(EAR, side, 0.005), [0.05, 0.026, 0.03], 0.1);
+    slit([x, y, z], [0.05, 0.012, 0.022], blend(LEATHER_DARK, NIGHT, 0.6), 0.12);
+    slit(onSide(EAR, side, 0.004), [0.07, 0.011, 0.012], DARK, 0.1).lookAt(new Vector3(...onSide(EAR, side, 1)));
 
     // An eye looks out from the side of the head. Two lids, each half a ball, turn until they meet.
     const eye = new Group();
