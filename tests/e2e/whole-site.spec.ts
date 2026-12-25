@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { openPlatypus, problemsOn, toPart } from './helpers.ts';
 import { winFill, winHunt, winPing, winSpot, type Way } from './play.ts';
 
@@ -11,50 +11,63 @@ const ready = (page: Page) => expect(page.locator('#tale')).toHaveAttribute('dat
 const names = (page: Page) => page.locator('#chips button, #dots button').filter({ visible: true });
 const openedAll = async (page: Page) => { for (const summary of await page.locator('.why summary').all()) if (await summary.isVisible()) await summary.click(); };
 
-test('a whole visit asks no other site for anything, and stores nothing', async ({ page, context, isMobile, baseURL }) => {
-  test.slow();
+/** Goes through a part of the visit. Nothing may be asked of another site, stored or go wrong meanwhile. */
+async function quietly(page: Page, context: BrowserContext, home: string, visit: () => Promise<void>): Promise<void> {
   const outside: string[] = [];
-  page.on('request', (r) => { if (!r.url().startsWith(`${baseURL}/`) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith(`${home}/`) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
   const problems = problemsOn(page);
-  const stored = () => page.evaluate(() => localStorage.length + sessionStorage.length);
-
-  // Every part of the platypus, with what it can do and how we know.
-  await openPlatypus(page);
-  await names(page).first().click();
-  for (let i = 0; i < 6; i++) {
-    const card = page.locator('#parts li.on');
-    await expect(card).toBeVisible();
-    await card.locator('summary').click();
-    if (await page.locator('#act').isVisible()) await page.locator('#act').click();
-    await page.getByRole('button', { name: 'Next part' }).click();
-  }
-  await page.getByRole('button', { name: 'Whole platypus' }).click();
-  expect(await stored()).toBe(0);
-
-  // The whole story, with every game won.
-  await page.getByRole('link', { name: 'Follow him home' }).click();
-  await ready(page);
-  for (const id of PARTS) {
-    if (WINS[id]) { await WINS[id](page, isMobile ? 'finger' : 'mouse'); continue; }
-    for (const p of [0.2, 0.9]) await toPart(page, id, p);
-    const summary = page.locator(`[data-part="${id}"] .why summary`);
-    if (await summary.count() > 0) await summary.click();
-  }
-  expect(await stored()).toBe(0);
-
-  // The sources, and back to the chapters.
-  await page.locator('#menu').getByRole('link', { name: 'Sources' }).click();
-  await expect(page).toHaveURL(`${baseURL}/sources.html`);
-  await openedAll(page);
-  await page.locator('#menu').getByRole('link', { name: 'Games' }).click();
-  await expect(page).toHaveURL(`${baseURL}/index.html#chapters`);
-  for (const picture of await page.locator('#chapter-cards img').all()) await picture.scrollIntoViewIfNeeded();
+  await visit();
   await page.waitForLoadState('networkidle');
-
   expect(outside).toEqual([]);
   expect(problems).toEqual([]);
   expect(await context.cookies()).toEqual([]);
-  expect(await stored()).toBe(0);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+}
+
+test('the front page asks no other site for anything and stores nothing, whatever a visitor opens', async ({ page, context, baseURL }) => {
+  test.slow();
+  await quietly(page, context, baseURL!, async () => {
+    // Every part of the platypus, with what it can do and how we know.
+    await openPlatypus(page);
+    await names(page).first().click();
+    for (let i = 0; i < 6; i++) {
+      const card = page.locator('#parts li.on');
+      await expect(card).toBeVisible();
+      await card.locator('summary').click();
+      if (await page.locator('#act').isVisible()) await page.locator('#act').click();
+      await page.getByRole('button', { name: 'Next part' }).click();
+    }
+    await page.getByRole('button', { name: 'Whole platypus' }).click();
+    await page.getByRole('link', { name: 'Follow him home' }).click();
+    await expect(page).toHaveURL(`${baseURL}/story.html`);
+    await ready(page);
+  });
+});
+
+test('nor does the whole story, with every game won', async ({ page, context, isMobile, baseURL }) => {
+  test.slow();
+  await quietly(page, context, baseURL!, async () => {
+    await page.goto('/story.html');
+    await ready(page);
+    for (const id of PARTS) {
+      if (WINS[id]) { await WINS[id](page, isMobile ? 'finger' : 'mouse'); continue; }
+      for (const p of [0.2, 0.9]) await toPart(page, id, p);
+      const summary = page.locator(`[data-part="${id}"] .why summary`);
+      if (await summary.count() > 0) await summary.click();
+    }
+    await page.locator('#menu').getByRole('link', { name: 'Sources' }).click();
+    await expect(page).toHaveURL(`${baseURL}/sources.html`);
+  });
+});
+
+test('nor do the sources, nor the way back to the chapters', async ({ page, context, baseURL }) => {
+  await quietly(page, context, baseURL!, async () => {
+    await page.goto('/sources.html');
+    await openedAll(page);
+    await page.locator('#menu').getByRole('link', { name: 'Games' }).click();
+    await expect(page).toHaveURL(`${baseURL}/index.html#chapters`);
+    for (const picture of await page.locator('#chapter-cards img').all()) await picture.scrollIntoViewIfNeeded();
+  });
 });
 
 test('the whole visit works from the keyboard', async ({ page, isMobile, baseURL }) => {

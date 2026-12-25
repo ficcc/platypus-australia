@@ -118,7 +118,8 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   let sense = 0;
   let sensing = 0;
   let doing: Part | null = null;
-  let later = 0;
+  /** For how many seconds more it does that, counted in pictures: on a slow device nothing is over before it could be seen. */
+  let lasts = 0;
   let dim = 0;
   let spun = { turn: 0, tilt: 0 };
   let spunAt = -1e9;
@@ -183,6 +184,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     /** How far to move towards a goal in this picture. Nothing glides for someone who asked for less motion. */
     const step = (speed: number) => (calm || fixed ? 1 : 1 - Math.exp(-dt * speed));
     clock += flow;
+    if (lasts > 0 && (lasts -= dt) <= 0) rest();
     if (!part) idle += flow;
     hold = { shut: hold.shut + (goal.shut - hold.shut) * step(7), stroke: hold.stroke + (goal.stroke - hold.stroke) * step(4), swish: hold.swish + (goal.swish - hold.swish) * step(3) };
     if (Math.abs(hold.shut - goal.shut) < 0.005) hold.shut = goal.shut;
@@ -256,7 +258,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     if (weak && !calm && gap < WEAK_MS) { running = requestAnimationFrame(frame); return; }
     before = now;
     running = 0;
-    draw(Math.min(0.05, gap / 1000));
+    draw(Math.min(0.1, gap / 1000));
     if (calm) return;
     running = requestAnimationFrame(frame);
     // The first pictures are slow on every device.
@@ -280,12 +282,12 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   canvas.addEventListener('webglcontextlost', lost);
 
   function rest(): void {
-    clearTimeout(later);
+    lasts = 0;
     doing = null;
     goal = { ...REST };
     sensing = 0;
   }
-  const then = (ms: number, what: () => void) => { if (!calm) later = window.setTimeout(what, ms); };
+  const goOn = (seconds: number) => { if (!calm) lasts = seconds; };
 
   const api = {
     onFrame: () => {},
@@ -304,10 +306,10 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       // With nothing moving, a second press puts the platypus back as it was.
       if (calm && again) { wake(); return; }
       doing = what;
-      if (what === 'bill') { sensing = 1; then(4000, rest); }
-      if (what === 'eyes') { goal.shut = 1; then(3500, rest); }
-      if (what === 'feet') { goal.stroke = 2.6; then(4500, rest); }
-      if (what === 'tail') { goal.swish = 0.75; then(4000, rest); }
+      if (what === 'bill') { sensing = 1; goOn(4); }
+      if (what === 'eyes') { goal.shut = 1; goOn(3.5); }
+      if (what === 'feet') { goal.stroke = 2.6; goOn(4.5); }
+      if (what === 'tail') { goal.swish = 0.75; goOn(4); }
       wake();
     },
     dotAt: (which: Part) => seen.get(which)!,
@@ -321,7 +323,6 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       wake();
     },
     stop() {
-      clearTimeout(later);
       watch.disconnect();
       measure.disconnect();
       document.removeEventListener('visibilitychange', wake);

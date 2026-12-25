@@ -22,7 +22,8 @@ export default defineConfig({
   // Without a graphics card, 3D takes longer.
   timeout: soft ? 45_000 : 30_000,
   expect: { timeout: soft ? 10_000 : 5_000 },
-  reporter: [['dot']],
+  // On GitHub the log says how long each test took.
+  reporter: [[soft ? 'list' : 'dot']],
   use: {
     baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU',
     launchOptions: { args: soft ? ['--enable-unsafe-swiftshader'] : ['--ignore-gpu-blocklist', '--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] },
