@@ -1,0 +1,86 @@
+# Checks proposed changes. What reaches main is checked too, and then goes live.
+name: site
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer change stops an older run, so an old version never replaces a new one.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check:private
+
+  # Every browser test, shared between machines. They have no graphics card, so 3D is slow there.
+  browser:
+    name: browser (${{ matrix.part.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { name: one, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=1/6' }
+          - { name: two, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=2/6' }
+          - { name: three, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=3/6' }
+          - { name: four, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=4/6' }
+          - { name: five, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=5/6' }
+          - { name: six, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=6/6' }
+          # Timed alone, on a machine doing nothing else.
+          - { name: speed, run: '--project=speed --no-deps' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- ${{ matrix.part.run }}
+
+  deploy:
+    needs: [checks, browser]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.live.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+          retention-days: 1
+      - id: live
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
