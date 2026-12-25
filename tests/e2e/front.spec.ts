@@ -250,6 +250,26 @@ test('a slow tap opens the part too: the dot waits while it is held', async ({ p
   await expect(card(page).getByRole('heading')).toHaveText('Front feet');
 });
 
+test('a tap is for the dot on which the finger came down, even if the dot moves a little just then', async ({ page, isMobile }) => {
+  await openPlatypus(page);
+  const { x, y } = (await dots(page)).find((d) => d.name === 'Front feet')!;
+  const phone = isMobile ? await page.context().newCDPSession(page) : null;
+  const down = async () => { if (phone) await phone.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); else { await page.mouse.move(x, y); await page.mouse.down(); } };
+  const up = async () => { if (phone) await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await page.mouse.up(); };
+  // The dot stands still while it is held, so the test can say where: as far away as a slow phone's last picture could take it, and more.
+  await page.evaluate(() => addEventListener('pointerdown', (e) => { const dot = (e.target as Element).closest<HTMLElement>('#dots button')!; const { left, top } = dot.parentElement!.getBoundingClientRect(); dot.style.transform = `translate(${e.clientX - left + 60}px, ${e.clientY - top}px)`; }, { once: true }));
+  await down();
+  await up();
+  await expect(card(page).getByRole('heading')).toHaveText('Front feet');
+  // A tap on the water next to it opens nothing.
+  await page.keyboard.press('Escape');
+  await expect(card(page)).toHaveCount(0);
+  const stage = (await page.locator('#pond-stage').boundingBox())!;
+  if (phone) await page.touchscreen.tap(stage.x + 8, stage.y + stage.height * 0.42); else await page.mouse.click(stage.x + stage.width - 8, stage.y + stage.height * 0.42);
+  await page.waitForTimeout(300);
+  await expect(card(page)).toHaveCount(0);
+});
+
 test('after many spins, a part is reached by the short way round', async ({ page }) => {
   await openPlatypus(page);
   // All at once: without a graphics card, every step of a drag waits for a picture.

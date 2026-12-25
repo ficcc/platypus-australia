@@ -114,8 +114,15 @@ export function mountExplore(calm: boolean): Explore {
   }
   /** A dot waits while a finger is on it, so even a slow tap lands. */
   let held: HTMLElement | null = null;
-  dotBox.addEventListener('pointerdown', (e) => { held = (e.target as Element).closest('button'); });
+  /** It goes on as soon as it is let go, which can be a moment before the browser speaks of a tap. The tap is still for the dot on which the finger came down. */
+  let pressed: HTMLElement | null = null;
+  stage.addEventListener('pointerdown', (e) => { pressed = held = (e.target as Element).closest<HTMLElement>('#dots button'); });
   for (const over of ['pointerup', 'pointercancel']) addEventListener(over, () => { held = null; });
+  stage.addEventListener('click', (e) => {
+    const missed = (e.target as Element).closest('button, a, summary') ? null : pressed;
+    pressed = null;
+    missed?.click();
+  });
 
   function place(): void {
     for (const [part, dot] of dots) {
