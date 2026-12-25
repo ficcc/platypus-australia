@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { edgeAt, pondBox, reachOf, SQUASH, swimmersIn } from '../../site/src/draw/pond.ts';
+import { allWater, edgeAt, pondBox, reachOf, SQUASH, swimmersIn } from '../../site/src/draw/pond.ts';
 
 /** Where the full pond's edge really comes to on a screen. */
 function shoreOf(w: number, h: number) {
@@ -68,5 +68,23 @@ test('the seven platypuses stay in the water, and never swim through each other'
       expect(Math.hypot(a.x, a.y) / edgeAt(Math.atan2(a.y, a.x), (1 - k) * 0.9)).toBeLessThan(k * 0.85);
       for (const b of seven.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(k * 0.3);
     }
+  }
+});
+
+test('a part of the picture is all water only when nothing of the bank is in it', () => {
+  for (const [w, h] of [[1280, 800], [375, 812], [812, 375]] as const) {
+    const box = pondBox(w, h);
+    const { x, y, r } = box;
+    const wet = (px: number, py: number) => { const [dx, dy] = [(px - x) / r, (py - y) / r / SQUASH]; return Math.hypot(dx, dy) < edgeAt(Math.atan2(dy, dx), 0); };
+    let [yes, no] = [0, 0];
+    // Pieces of every size, everywhere in the picture.
+    for (let long = 0.1; long < 2.4; long += 0.1) for (let i = 0; i < 81; i++) {
+      const [cx, cy] = [x + ((i % 9) / 4 - 1) * r, y + (Math.floor(i / 9) / 4 - 1) * r * SQUASH];
+      const [left, top, right, bottom] = [cx - (long * r) / 2, cy - (long * r) / 3, cx + (long * r) / 2, cy + (long * r) / 3];
+      const spots = Array.from({ length: 41 * 41 }, (_, n) => wet(left + ((n % 41) / 40) * (right - left), top + (Math.floor(n / 41) / 40) * (bottom - top)));
+      if (allWater(box, [left, top], [right, bottom])) { yes++; expect(spots.every(Boolean), `${w}: ${cx} ${cy} ${long}`).toBe(true); } else no++;
+    }
+    expect(yes).toBeGreaterThan(60);
+    expect(no).toBeGreaterThan(60);
   }
 });

@@ -1,6 +1,6 @@
 import { clamp, mix, rise } from './canvas.ts';
 import { drawFromAbove } from './creatures.ts';
-import { drawPond, drawRings, pondBox, SQUASH, swimmersIn } from './pond.ts';
+import { allWater, drawPond, drawRings, drawWater, pondBox, SQUASH, swimmersIn } from './pond.ts';
 
 type Ctx = CanvasRenderingContext2D;
 type Size = { w: number; h: number };
@@ -42,22 +42,25 @@ export function drawTag(ctx: Ctx, x: number, y: number, long: number, angle: num
 
 /** Our platypus with his tag, and then the pond he goes back to, with the other four. */
 export function drawHome(ctx: Ctx, { w, h }: Size, { near, home, time, alone }: HomeLook): void {
-  const { x, y, r } = pondBox(w, h, alone);
+  const box = pondBox(w, h, alone);
+  const { x, y, r } = box;
   const zoom = CLOSEST ** near;
   const long = 62 * (r / 340) ** 0.6;
   const swimmers = swimmersIn(0.98, time);
   const [ox, oy] = [x + swimmers[0]!.x * r, y + swimmers[0]!.y * r * SQUASH];
 
-  ctx.save();
   // Close to him we follow him. Further away the pond is where it always is.
-  ctx.translate(mix(ox, x, near), mix(oy, y, near));
+  const [left, top] = [ox - mix(ox, x, near) / zoom, oy - mix(oy, y, near) / zoom];
+  ctx.save();
   ctx.scale(zoom, zoom);
-  ctx.translate(-ox, -oy);
-  drawPond(ctx, { w, h }, { level: 1, platypuses: 0, time, lush: 1, alone });
+  ctx.translate(-left, -top);
+  // So near that there is only water, nothing else has to be drawn.
+  if (allWater(box, [left, top], [left + w / zoom, top + h / zoom])) drawWater(ctx, box, 1, time);
+  else drawPond(ctx, { w, h }, { level: 1, platypuses: 0, time, lush: 1, alone });
   // At the zoo the water was another colour.
   if (near > 0) {
     ctx.fillStyle = `rgb(24 92 88 / ${0.55 * near})`;
-    ctx.fillRect(ox - w, oy - h, w * 2, h * 2);
+    ctx.fillRect(left, top, w / zoom, h / zoom);
     drawLight(ctx, ox, oy, r / zoom, time, near, zoom);
   }
   for (const [i, place] of FIVE.entries()) {

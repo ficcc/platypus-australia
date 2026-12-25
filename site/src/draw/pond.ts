@@ -44,15 +44,25 @@ export const edgeAt = (angle: number, k: number): number =>
 export const reachOf = (level: number): number => (level > 0.05 ? 0.24 + 0.76 * level : (level / 0.05) * 0.278);
 
 /** The shape of the pond when the water reaches this far. */
-function shore(ctx: Ctx, { x, y, r }: Box, reach: number, from = 0, to = TAU): void {
-  const lean = (1 - reach) * 0.9;
+function shore(ctx: Ctx, box: Box, reach: number, from = 0, to = TAU): void {
   ctx.beginPath();
+  addShore(ctx, box, reach, from, to);
+}
+function addShore(ctx: Ctx, { x, y, r }: Box, reach: number, from = 0, to = TAU): void {
+  const lean = (1 - reach) * 0.9;
   for (let i = 0; i <= 96; i++) {
     const a = mix(from, to, i / 96);
     const d = r * reach * edgeAt(a, lean);
-    ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d * SQUASH);
+    const [px, py] = [x + Math.cos(a) * d, y + Math.sin(a) * d * SQUASH];
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
   }
   if (to - from >= TAU) ctx.closePath();
+}
+
+/** Whether everything between these two corners is water, when the pond is full. */
+export function allWater({ x, y, r }: Box, [left, top]: Spot, [right, bottom]: Spot): boolean {
+  const wet = (px: number, py: number): boolean => { const [dx, dy] = [(px - x) / r, (py - y) / r / SQUASH]; return Math.hypot(dx, dy) < 0.98 * edgeAt(Math.atan2(dy, dx), 0); };
+  return Array.from({ length: 9 }, (_, i) => i / 8).every((t) => wet(mix(left, right, t), top) && wet(mix(left, right, t), bottom) && wet(left, mix(top, bottom, t)) && wet(right, mix(top, bottom, t)));
 }
 
 type Colour = [r: number, g: number, b: number];
@@ -160,10 +170,11 @@ function drawDamp(ctx: Ctx, box: Box, k: number): void {
   if (damp <= 0.01) return;
   // Wetter and wetter towards the water, until the cracks cannot be seen.
   for (const [out, wet] of [[1, 0.26], [0.8, 0.3], [0.6, 0.4], [0.4, 0.55], [0.2, 0.75]] as const) {
-    const reach = Math.min(1, k + damp * out);
-    shore(ctx, box, reach);
+    shore(ctx, box, Math.min(1, k + damp * out));
+    // Not under the water, where nobody can see it.
+    addShore(ctx, box, k * 0.985);
     ctx.fillStyle = `rgb(${WET.join(' ')} / ${wet})`;
-    ctx.fill();
+    ctx.fill('evenodd');
   }
   // The lines near the water, on the wet mud. Those further out are part of the bed.
   for (let i = 0; i < EDGES; i++) if (edgeOf(i) < k + damp + 0.02) drawOldEdge(ctx, box, i, rise(k + 0.015, k + 0.07, edgeOf(i)));
@@ -180,7 +191,13 @@ function drawOldEdge(ctx: Ctx, box: Box, i: number, there: number): void {
   ctx.stroke();
 }
 
-function drawWater(ctx: Ctx, box: Box, k: number, time: number): void {
+/** The land turns green. */
+function paintGreen(ctx: Ctx, { w, h }: Size, lush: number): void {
+  ctx.fillStyle = `rgb(66 96 52 / ${0.5 * lush})`;
+  ctx.fillRect(0, 0, w, h);
+}
+
+export function drawWater(ctx: Ctx, box: Box, k: number, time: number): void {
   const { x, y, r } = box;
   const breath = k * (1 + 0.004 * Math.sin(time * 0.9));
   shore(ctx, box, breath);
@@ -230,14 +247,15 @@ export function drawPond(ctx: Ctx, { w, h }: Size, { level, platypuses, time, lu
   const box = pondBox(w, h, alone);
   const { x, y, r } = box;
   const k = reachOf(clamp(level));
-  ctx.drawImage(keep(ctx, { w, h }, 'land', x, (g) => paintLand(g, { w, h }, box)), 0, 0, w, h);
+  // When it is as green as it gets, that is part of the picture that is kept.
+  const green = lush === 1;
+  ctx.drawImage(keep(ctx, { w, h }, green ? 'green land' : 'land', x, (g) => { paintLand(g, { w, h }, box); if (green) paintGreen(g, { w, h }, 1); }), 0, 0, w, h);
   if (lush > 0) {
-    ctx.fillStyle = `rgb(66 96 52 / ${0.5 * lush})`;
-    ctx.fillRect(0, 0, w, h);
+    if (!green) paintGreen(ctx, { w, h }, lush);
     if (!meadow.length) meadow = tufts(17, 70, 1.14, 2.6);
     drawGrass(ctx, box, meadow, `rgb(134 166 88 / ${0.75 * lush})`, time);
   }
-  if (k > 0) drawDamp(ctx, box, k);
+  if (k > 0 && k < 1) drawDamp(ctx, box, k);
   if (!bank.length) bank = tufts(4, 64, 1.05, 1.12);
   drawGrass(ctx, box, bank, tint(STRAW, GREEN, rise(0.25, 0.95, level)), time);
   if (k <= 0) return;
