@@ -92,6 +92,26 @@ test('the front page has the study’s numbers', () => {
   expect(plain(front)).toContain(`${capital(inWords(study.places.count))} places, and he visits them all.`);
 });
 
+test('the short texts say no more than the sources in their panels', () => {
+  const panels = { ...JSON.parse(readFileSync('content/parts.json', 'utf8')), ...JSON.parse(readFileSync('content/story.json', 'utf8')) } as Record<string, { facts: { text: string }[]; ours?: string }>;
+  const card = (part: string) => plain(new RegExp(`<li data-part="${part}"[^>]*>.*?</h2><p>(.*?)</p>`).exec(front)![1]!);
+  // The words that matter are the same in both.
+  for (const [panel, text, words] of [
+    ['fur', card('fur'), 'very warm'],
+    ['spur', card('spur'), 'only males have big ones'],
+    ['tail', card('tail'), 'more than half of all the'],
+    ['zoo', says('zoo'), 'is thought to have died'],
+    ['hunt', plain(partOf('hunt')), 'looks for food under water'],
+  ] as const) {
+    expect(text.toLowerCase(), panel).toContain(words);
+    expect(panels[panel]!.facts.map((f) => f.text.toLowerCase()).join(' '), panel).toContain(words);
+  }
+  // The picture of the hunt is light until it starts.
+  expect(plain(partOf('hunt'))).not.toContain('dark');
+  // Without the study’s data every place shines in chapter 6, which is not what was heard.
+  expect(panels.silence!.ours).toContain('does not show which of them heard him last');
+});
+
 test('the sources page has the days on which the sources disagree', () => {
   const says = plain(sources);
   const day = (d: string) => longDay(d).replace(/ \d{4}$/, '');
