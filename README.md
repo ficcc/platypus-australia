@@ -65,4 +65,4 @@ Nothing is collected from anyone. The site asks no other site for anything, sets
 
 ## Licences
 
-The code is under the MIT licence. The facts belong to the people who found them: see [SOURCES.md](SOURCES.md).
+The code is under the MIT licence. The facts belong to the people who found them: see [SOURCES.md](SOURCES.md). The lettering (Source Serif 4 and Source Sans 3, SIL Open Font License) and the 3D library (three.js, MIT) come with their own licences: a build puts them beside the pages, in `licences.txt`.

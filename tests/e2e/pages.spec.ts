@@ -17,6 +17,13 @@ test('every page has one main heading, its own title and the same menu', async (
   expect(titles.size).toBe(PAGES.length);
 });
 
+test('the licences of the lettering and of the 3D library are beside the pages', async ({ page }) => {
+  const got = await page.request.get('/licences.txt');
+  expect(got.status()).toBe(200);
+  expect(got.headers()['content-type']).toContain('text/plain');
+  for (const words of ['Source Serif 4', 'Source Sans 3', 'SIL OPEN FONT LICENSE', 'three.js']) expect(await got.text()).toContain(words);
+});
+
 test('no page has an error, or asks another site for anything', async ({ page, baseURL }) => {
   const problems: string[] = [];
   page.on('request', (r) => { if (!r.url().startsWith(`${baseURL}/`) && !r.url().startsWith('data:')) problems.push(r.url()); });
