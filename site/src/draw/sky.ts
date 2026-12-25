@@ -101,11 +101,15 @@ export function drawRainbow(g: Ctx, x: number, y: number, r: number, light: numb
 
 /** How much of the sky the clouds cover. A few are always there, and more come with the rain. */
 const CLOUDS: [x: number, y: number, long: number, from: number][] = [[0.16, 0.2, 0.3, 0.35], [0.88, 0.17, 0.34, 0.2], [0.3, 0.34, 0.36, 0.1], [0.72, 0.36, 0.4, 0.05], [0.5, 0.42, 0.46, -1]];
-/** The clouds over a pond, in a sky h high. */
-export function drawClouds(g: Ctx, { w, h }: Size, gloom: number, time: number): void {
-  const long = Math.min(w, h * 3.4);
-  for (const [i, [x, y, size, from]] of CLOUDS.entries()) {
-    const there = from < 0 ? 1 : rise(from, from + 0.45, gloom);
-    drawCloud(g, w * x + Math.sin(time * 0.13 + i * 2) * long * 0.012, h * y, long * size, gloom, there);
-  }
+/** Where the clouds over a pond are, in a sky h high. The one that is always there floats aside when the rainbow comes. */
+export function cloudsAt({ w, h }: Size, gloom: number, time: number, bow = 0): { x: number; y: number; long: number; there: number }[] {
+  const most = Math.min(w, h * 3.4);
+  return CLOUDS.map(([x, y, size, from], i) => {
+    const sway = Math.sin(time * 0.13 + i * 2) * most * 0.012;
+    if (from >= 0) return { x: w * x + sway, y: h * y, long: most * size, there: rise(from, from + 0.45, gloom) };
+    return { x: w * mix(x, 0.87, bow) + sway, y: h * y, long: Math.min(most * size, h * 1.15) * mix(1, 0.62, bow), there: 1 };
+  });
+}
+export function drawClouds(g: Ctx, size: Size, gloom: number, time: number, bow: number): void {
+  for (const { x, y, long, there } of cloudsAt(size, gloom, time, bow)) drawCloud(g, x, y, long, gloom, there);
 }

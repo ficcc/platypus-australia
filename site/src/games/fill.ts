@@ -87,7 +87,7 @@ export function mountFill({ calm, step }: Table): Game {
     const sky = Math.round(h * SKY);
     g.drawImage(keep(g, { w, h }, 'sky', 0, (f) => paintSky(f, { w, h: sky })), 0, 0, w, h);
     drawRainbow(g, w * 0.5, sky, Math.min(w * 0.42, sky * 0.92), bow);
-    drawClouds(g, { w, h: sky }, gloom, calm ? 0 : time);
+    drawClouds(g, { w, h: sky }, gloom, calm ? 0 : time, bow);
     g.save();
     g.beginPath();
     g.rect(0, sky, w, h - sky);
