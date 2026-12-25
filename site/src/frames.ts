@@ -20,7 +20,7 @@ export function tryTo(draw: () => boolean): boolean {
 /** The one clock that every flat picture is drawn by. It stops when nothing moves or nothing can be seen. */
 export function mountFrames(story: Story): Frames {
   const draws: Draw[] = [];
-  const late = keepPace();
+  const pace = keepPace(LOWEST_STEP);
   let [queued, last, time, step] = [false, 0, 0, 0];
   /** Nothing was moving, so the time since the last picture says nothing about the device. */
   let resting = true;
@@ -29,7 +29,7 @@ export function mountFrames(story: Story): Frames {
     queued = false;
     const gap = Math.max(0, now - last);
     last = now;
-    if (late(resting ? Infinity : gap) && step < LOWEST_STEP) step++;
+    step = pace(resting ? Infinity : gap);
     // However long the tab was hidden, everything moves on by one small step.
     const dt = Math.min(0.05, gap / 1000);
     time += dt;

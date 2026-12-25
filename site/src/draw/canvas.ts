@@ -7,17 +7,26 @@ export function sharpFor(w: number, h: number, dense: number, step: number): num
   return step === 0 ? best : [best, ...SHARP.filter((s) => s < best)][Math.min(step, SHARP.filter((s) => s < best).length)]!;
 }
 
-/** Says when the device cannot keep up. It is asked at every picture, with the time since the one before. */
-export function keepPace(slowest = 27, many = 24): (gap: number) => boolean {
-  let [took, pictures] = [0, 0];
+/** Says how many steps of sharpness to give up, so that the device can keep up. It is asked at every picture, with the time since the one before. */
+export function keepPace(lowest: number, many = 24): (gap: number) => number {
+  let [step, took, pictures] = [0, 0, 0];
+  let [slowest, first, judged] = [27, 0, false];
   return (gap) => {
     // Nothing was drawn for a while: the tab was hidden, or nothing had to move.
-    if (gap > 400) { took = pictures = 0; return false; }
+    if (gap > 400) { took = pictures = 0; return step; }
     took += gap;
-    if (++pictures < many) return false;
-    const slow = took / many > slowest;
+    if (++pictures < many) return step;
+    const each = took / many;
     took = pictures = 0;
-    return slow;
+    if (step < lowest) {
+      if (each <= slowest) return step;
+      if (step++ === 0) [first, judged] = [each, false];
+    } else if (!judged) {
+      judged = true;
+      // With the fewest dots the pictures come no faster, so it is not the drawing that takes the time. Some phones show 30 a second to save power.
+      if (each > first * 0.9) [step, slowest] = [0, each * 1.35];
+    }
+    return step;
   };
 }
 
