@@ -7,7 +7,7 @@ const using = (end: string, newer: RegExp) => files(end).flatMap(({ name, text }
 
 test('the pages use nothing that tablets from before 2023 are missing', () => {
   expect(files('.ts').length).toBeGreaterThan(3);
-  expect(using('.ts', /\.(toSorted|toReversed|toSpliced|roundRect)\(|\b(Object|Map)\.groupBy\(|\b(translate|rotate|scale):\$\{|style\.(translate|rotate|scale)\b/g)).toEqual([]);
+  expect(using('.ts', /\.(toSorted|toReversed|toSpliced|findLast|findLastIndex|roundRect)\(|\b(Object|Map)\.groupBy\(|\b(translate|rotate|scale):\$\{|style\.(translate|rotate|scale)\b/g)).toEqual([]);
 });
 
 test('the styles need nothing that browsers from 2022 do not know', () => {

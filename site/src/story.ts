@@ -149,7 +149,7 @@ export function mountStory(calm: boolean): Story {
       node.classList.toggle('off', holds(id) && !view.shown.has(id) && !document.hidden);
       const mine = beats.get(id)!;
       if (now.part !== id || mine.length === 0) continue;
-      const last = mine.findLast((b) => now.p >= Number(b.dataset.at) - 0.001);
+      const last = [...mine].reverse().find((b) => now.p >= Number(b.dataset.at) - 0.001);
       // Some words go before the picture is done.
       const on = now.p < Number(last?.dataset.until ?? 2) ? last : undefined;
       for (const b of mine) b.classList.toggle('on', b === on);

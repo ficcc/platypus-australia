@@ -22,6 +22,8 @@ async function from2022(page: Page): Promise<void> {
   });
   // Safari before version 16, Firefox before version 112.
   await page.addInitScript(() => { for (const { prototype } of [CanvasRenderingContext2D, Path2D]) delete (prototype as { roundRect?: unknown }).roundRect; });
+  // Firefox before version 104.
+  await page.addInitScript(() => { const all = Array.prototype as { findLast?: unknown; findLastIndex?: unknown }; delete all.findLast; delete all.findLastIndex; });
 }
 
 /** Where everything is on the screen. */

@@ -15,7 +15,7 @@ export const stepFill = (level: number, raining: boolean, dt: number): number =>
 const WORDS: [from: number, words: string][] = [
   [0, 'The pond is empty.'], [0.01, 'The first puddle.'], [0.3, 'The water climbs over its old edges.'], [0.66, 'The cracks are closing.'], [1, 'Full again. A good place for a platypus.'],
 ];
-export const howFull = (level: number): string => WORDS.findLast(([from]) => level >= from)![1];
+export const howFull = (level: number): string => [...WORDS].reverse().find(([from]) => level >= from)![1];
 
 /** The part of the picture that is sky. games.css has the same number. */
 const SKY = 0.38;
