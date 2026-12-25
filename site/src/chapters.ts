@@ -59,9 +59,9 @@ export const STILL_AT: Partial<Record<PartId, number>> = { dry: 0.6, zoo: 0.8, r
 const STILL_TIME = 20;
 
 /** Draws the chapters that can be seen, and only those. */
-export function mountChapters(story: Story, frames: Frames, calm: boolean): void {
+export function mountChapters(story: Story, frames: Frames): void {
   // The map may bring pictures of its own.
-  mountWeeks(story, heard, calm);
+  mountWeeks(story, heard);
   const scenes = (Object.keys(PAINTERS) as PartId[]).flatMap((id) => {
     const canvas = byId('tale').querySelector<HTMLCanvasElement>(`[data-part="${id}"] .scene`);
     return canvas ? [{ id, paint: PAINTERS[id]!, canvas, paper: null as Paper | null, step: 0 }] : [];
@@ -75,8 +75,8 @@ export function mountChapters(story: Story, frames: Frames, calm: boolean): void
       if (seen.has(s.id)) {
         if (!s.paper || s.step !== frames.step()) { s.step = frames.step(); s.paper = fitCanvas(s.canvas, s.step); }
         const { ctx, w, h } = s.paper;
-        drew = tryTo(() => { s.paint(ctx, { w, h, p: story.far(s.id), time, calm }); return true; }) || drew;
-      } else if (s.paper) {
+        drew = tryTo(() => { s.paint(ctx, { w, h, p: story.far(s.id), time, calm: false }); return true; }) || drew;
+      } else if (s.canvas.width > 0) {
         // A picture that nobody sees gives its memory back.
         s.canvas.width = 0;
         s.paper = null;
@@ -85,12 +85,13 @@ export function mountChapters(story: Story, frames: Frames, calm: boolean): void
     return drew;
   });
 
-  story.onLayout(() => {
+  story.onLayout((_, tall) => {
     for (const s of scenes) s.paper = null;
-    if (story.view().tall) return;
+    if (tall) return;
     for (const { id, paint, canvas } of scenes) {
+      if (canvas.hidden) continue;
       const { ctx, w, h } = fitCanvas(canvas);
-      tryTo(() => { paint(ctx, { w, h, p: STILL_AT[id] ?? 1, time: STILL_TIME, calm }); return true; });
+      tryTo(() => { paint(ctx, { w, h, p: STILL_AT[id] ?? 1, time: STILL_TIME, calm: true }); return true; });
     }
   });
 }

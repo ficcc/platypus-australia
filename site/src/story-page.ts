@@ -10,7 +10,7 @@ import { mountStory } from './story.ts';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const story = mountStory(calm);
 const frames = mountFrames(story);
-mountChapters(story, frames, calm);
+mountChapters(story, frames);
 // The games come by themselves, so the first words do not wait for them.
 void import('./games/games.ts')
   .then(({ mountGames }) => mountGames(story, frames, calm))

@@ -135,20 +135,20 @@ function drawHer(g: Ctx, { x, y, r }: Spot, there: number, time: number): void {
   g.stroke();
 }
 
-/** Keeps the places clear of the words, and says which week is on show. With less motion it shows three weeks side by side instead. */
-export function mountWeeks(story: Story, { places = [], weeks, stills }: HeardFile, calm: boolean): void {
+/** Keeps the places clear of the words, and says which week is on show. Where the chapter does not hold still, it shows three weeks side by side instead. */
+export function mountWeeks(story: Story, { places = [], weeks, stills }: HeardFile): void {
   const part = byId('tale').querySelector<HTMLElement>('[data-part="wander"]')!;
   const cards = [...byId('tale').querySelectorAll<HTMLElement>('[data-part="wander"] .card, [data-part="silence"] .card')];
   story.onLayout((screen) => { around = { under: Math.max(0, part.querySelector<HTMLElement>('.hold')!.offsetHeight - screen), words: Math.ceil(Math.max(...cards.map((c) => c.getBoundingClientRect().height))) }; });
   if (!weeks) return;
-  if (calm) { threeWeeks(story, part, places, weeks, stills); return; }
+  threeWeeks(story, part, places, weeks, stills);
   const label = byId('week');
   const [when, heard] = [el('b', {}), el('span', {})];
   label.replaceChildren(when, heard);
   const note = part.querySelector<HTMLElement>('.note')!;
   let shown = -2;
-  story.onChange(({ seen }) => {
-    if (!seen.has('wander')) return;
+  story.onChange(({ seen, tall }) => {
+    if (!tall || !seen.has('wander')) return;
     const p = story.far('wander');
     const now = p < 0.09 ? -1 : weekAt(p, weeks);
     if (now === shown) return;
@@ -170,9 +170,11 @@ function threeWeeks(story: Story, part: HTMLElement, places: Place[], weeks: Wee
     const [canvas, words] = [el('canvas', { 'aria-hidden': 'true' }), weekWords(week)];
     return { week, canvas, figure: el('figure', {}, canvas, el('figcaption', {}, el('b', {}, words.when), ` ${words.heard}`)) };
   });
-  byId('week').remove();
-  part.querySelector('.scene')!.replaceWith(el('div', { class: 'weeks' }, ...figures.map((f) => f.figure)));
-  story.onLayout(() => {
+  const [scene, label, block] = [part.querySelector<HTMLElement>('.scene')!, byId('week'), el('div', { class: 'weeks' }, ...figures.map((f) => f.figure))];
+  scene.after(block);
+  story.onLayout((_, tall) => {
+    [scene.hidden, label.hidden, block.hidden] = [!tall, !tall, tall];
+    if (tall) return;
     for (const { week, canvas } of figures) {
       const { ctx, w, h } = fitCanvas(canvas);
       const laid = lay(ctx, { w, h }, { alone: true });

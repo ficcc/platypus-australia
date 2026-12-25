@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { emptySpot } from '../../site/src/draw/map.ts';
-import { countDrawing, drawn, faint, LIT, mapIn, openStory, shining, shutOut, toPart, withAddressBar } from './helpers.ts';
+import { countDrawing, drawn, faint, LIT, mapIn, openStory, shining, shutOut, spotsIn, toPart, withAddressBar } from './helpers.ts';
 import { duskBox } from '../../site/src/draw/dusk.ts';
 import { pondBox } from '../../site/src/draw/pond.ts';
 
@@ -192,7 +192,7 @@ const widerLetters = async (page: Page) => {
   await page.addStyleTag({ content: ':root { --serif: Verdana, sans-serif !important; --sans: Verdana, sans-serif !important; } #tale, #bar { letter-spacing: -.02em; }' });
   await page.waitForTimeout(100);
 };
-for (const [width, height, wider] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375], [667, 375], [375, 812, 'wider letters'], [320, 568, 'wider letters'], [667, 375, 'wider letters']] as const) {
+for (const [width, height, wider] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375], [667, 375], [740, 280], [667, 335], [360, 430], [375, 812, 'wider letters'], [320, 568, 'wider letters'], [667, 375, 'wider letters']] as const) {
   test(`at ${width} by ${height}${wider ? ` with ${wider}` : ''} nothing in the chapters overlaps or sticks out`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set here');
     test.slow();
@@ -237,6 +237,23 @@ for (const [width, height, wider] of [[1280, 800], [1366, 640], [768, 1024], [37
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test('the note about the circles touches none of them', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sizes are set here');
+  await openStory(page);
+  const touched: string[] = [];
+  for (const [width, height] of [[1280, 800], [768, 1024], [412, 760], [375, 812], [375, 667], [360, 640], [344, 700], [320, 568], [812, 325], [740, 280], [710, 280], [667, 335], [640, 330]] as const) {
+    await page.setViewportSize({ width, height });
+    await toPart(page, 'wander', 0.05);
+    const picture = page.locator('[data-part="wander"] .scene');
+    const note = (await page.locator('[data-part="wander"] .note').boundingBox())!;
+    for (const { x, y, r } of await spotsIn(picture, ELEVEN)) {
+      const far = Math.hypot(Math.max(note.x - x, 0, x - note.x - note.width), Math.max(note.y - y, 0, y - note.y - note.height)) - r;
+      if (far < 1) touched.push(`${width} by ${height}: ${far.toFixed(1)}`);
+    }
+  }
+  expect(touched).toEqual([]);
+});
 
 test('nothing is drawn while the tab is hidden, and it goes on when the tab is back', async ({ page }) => {
   await countDrawing(page);
@@ -322,6 +339,66 @@ for (const [id, p] of [['dry', 0.4], ['dry', 0.9]] as const) {
   });
 }
 
+/* ---- Very low screens: a small phone on its side, half a phone, or a page made three times as big ---- */
+
+for (const [width, height] of [[320, 256], [427, 267], [568, 232], [640, 280], [667, 300], [740, 260], [412, 400], [740, 280], [800, 280], [667, 335]] as const) {
+  test(`at ${width} by ${height} every word and link of the chapters can be read by scrolling`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    test.slow();
+    await page.setViewportSize({ width, height });
+    await openStory(page);
+    // It is there at once.
+    expect(await page.locator('#tale').evaluate((t) => getComputedStyle(t).visibility)).toBe('visible');
+    await page.addStyleTag({ content: '* { transition: none !important; }' });
+    const missed = await page.evaluate(async () => {
+      // "Keep scrolling" is only there where the pictures move.
+      const left = new Set([...document.querySelectorAll<HTMLElement>('.card :is(h3, p, summary, a)')].filter((e) => !e.closest('.why > div') && e.getClientRects().length > 0));
+      const all = left.size;
+      const end = document.documentElement.scrollHeight - innerHeight;
+      for (let y = 0; y < end + innerHeight / 4; y += innerHeight / 4) {
+        scrollTo({ top: Math.min(end, y), behavior: 'instant' });
+        await new Promise((r) => { requestAnimationFrame(r); });
+        const bar = document.getElementById('bar')!;
+        const under = getComputedStyle(bar).visibility === 'hidden' ? 0 : bar.getBoundingClientRect().bottom;
+        for (const e of left) {
+          const b = e.getBoundingClientRect();
+          if (b.top < under - 1 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          // The sentences of a card lie on top of each other, and all but one of them are clear. What matters is that no other scene covers the card.
+          if (e.closest('.card')!.contains(document.elementFromPoint(b.left + Math.min(b.width / 2, 30), b.top + b.height / 2))) left.delete(e);
+        }
+      }
+      return { all, left: [...left].map((e) => `${e.closest<HTMLElement>('.leg')!.dataset.part}: ${e.textContent!.trim().slice(0, 40)}`) };
+    });
+    expect(missed.all).toBeGreaterThan(40);
+    expect(missed.left).toEqual([]);
+  });
+}
+
+test('a small phone turned on its side shows the same chapter from its name on, and turned back the same moment', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await openStory(page);
+  const turn = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    // It is there at once.
+    expect(await page.locator('#tale').evaluate((t) => getComputedStyle(t).visibility)).toBe('visible');
+  };
+  await toPart(page, 'zoo', 0.6);
+  const was = await seen(page);
+  expect(was).toHaveLength(1);
+  await turn(640, 280);
+  const at = await heading(page, 'zoo');
+  expect(at, JSON.stringify(at)).toMatchObject({ clear: true, seen: true, now: 'Chapter 2: A strange place' });
+  for (const beat of await page.locator('[data-part="zoo"] .beat').all()) await expect(beat).toHaveCSS('opacity', '1');
+  await turn(360, 640);
+  await expect.poll(() => seen(page)).toEqual(was);
+  // Whoever has read on is not taken back.
+  await turn(640, 280);
+  await toPart(page, 'home', 0);
+  await turn(360, 640);
+  await expect.poll(() => seen(page)).toEqual([(await beatsOf(page, 'home'))[0]!.title]);
+});
+
 test('coming back from another window does not move the page', async ({ page }) => {
   await openStory(page);
   await toPart(page, 'dry', 0.1);
@@ -384,8 +461,8 @@ test('the story can be used by everyone', async ({ page }) => {
 
 /* ---- When it cannot move ---- */
 
-test('with less motion each chapter is its words beside a still picture', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+for (const why of ['with less motion', 'on a very low screen'] as const) test(`${why} each chapter is its words beside a still picture`, async ({ page }) => {
+  if (why === 'with less motion') await page.emulateMedia({ reducedMotion: 'reduce' }); else await page.setViewportSize({ width: 667, height: 300 });
   await countDrawing(page);
   await openStory(page);
   for (const beat of await page.locator('.beat').all()) await expect(beat).toBeVisible();
@@ -395,6 +472,8 @@ test('with less motion each chapter is its words beside a still picture', async 
     expect(await picture.evaluate((c: HTMLCanvasElement) => new Set(new Uint32Array(c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.buffer)).size), id).toBeGreaterThan(20);
   }
   await expect(page.locator('#ring')).toBeHidden();
+  // Two chapters without a game between them.
+  await page.locator('[data-part="dry"] .scene').scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   const still = await drawn(page);
   await page.waitForTimeout(300);

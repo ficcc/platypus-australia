@@ -123,10 +123,12 @@ for (const [width, height] of [[375, 700], [320, 568], [740, 320]] as const) {
   });
 }
 
-test('with less motion three weeks stand still, each with its own number', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+for (const why of ['with less motion', 'on a very low screen'] as const) test(`${why} three weeks stand still, each with its own number`, async ({ page }) => {
+  if (why === 'with less motion') await page.emulateMedia({ reducedMotion: 'reduce' }); else await page.setViewportSize({ width: 667, height: 300 });
   await openStory(page);
-  await expect(page.locator('#week')).toHaveCount(0);
+  await toPart(page, 'wander', 0.9);
+  await expect(page.locator('#week')).toBeHidden();
+  await expect(map(page)).toBeHidden();
   const figures = page.locator('.weeks figure');
   await expect(figures).toHaveCount(3);
   for (const [n, from] of stills.entries()) {

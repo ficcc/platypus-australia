@@ -5,6 +5,9 @@ import { isGame, partFor, ringAt, scrollFor, storyAt, through, type Now, type Pa
 
 /** Shorter screens get each game as an ordinary block. */
 const DEEP_PX = 600;
+/** On a screen from this width on, a chapter holds still if the screen is at least this high. On lower ones its words would go behind the bar, so there it is ordinary blocks too: its words, and a still picture. */
+const LOWEST = [[710, 280], [640, 330], [0, 430]] as const;
+const roomy = (wide: number, high: number) => high >= LOWEST.find(([from]) => wide >= from)![1];
 /** Where in each kind of part its words and controls are comfortably on show. */
 const restIn = (part: PartId) => (isGame(part) ? 0.2 : 0);
 
@@ -25,8 +28,8 @@ export interface Story {
   far(part: PartId): number;
   /** After every scroll, and every change of size or layout. */
   onChange(fn: (view: View) => void): void;
-  /** After the layout has changed, before `onChange`. Tells how tall the screen is while a phone shows its address bar. */
-  onLayout(fn: (screen: number) => void): void;
+  /** After the layout has changed, before `onChange`. Tells how high the screen is while a phone shows its address bar, and whether chapters hold still. */
+  onLayout(fn: (screen: number, tall: boolean) => void): void;
   goTo(part: PartId, p?: number): void;
   /** The games cannot be played, so their words become ordinary blocks. */
   broken(): void;
@@ -45,14 +48,14 @@ export function mountStory(calm: boolean): Story {
   probe.style.cssText = 'position:absolute;visibility:hidden;height:100vh;height:100svh';
   document.body.append(probe);
 
-  const tall = !calm;
   let failed = false;
+  let tall = false;
   let deep = false;
   let spans: Span[] = [];
   let screen = 1;
   let size = '';
   const changed: ((view: View) => void)[] = [];
-  const laidOut: ((screen: number) => void)[] = [];
+  const laidOut: ((screen: number, tall: boolean) => void)[] = [];
   const sizeNow = () => `${document.documentElement.clientWidth} ${probe.offsetHeight}`;
   const holds = (id: PartId) => (isGame(id) ? deep : tall);
 
@@ -68,8 +71,10 @@ export function mountStory(calm: boolean): Story {
   function measure(): void {
     size = sizeNow();
     screen = probe.offsetHeight;
+    tall = !calm && roomy(document.documentElement.clientWidth, screen);
     deep = tall && !failed && screen >= DEEP_PX;
     tale.classList.toggle('tall', tall);
+    tale.classList.toggle('plain', !tall);
     document.body.classList.toggle('tall-story', tall);
     tale.classList.toggle('deep', deep);
     // A part that holds still opens over the one before it, if that holds still too.
@@ -113,7 +118,7 @@ export function mountStory(calm: boolean): Story {
     let turning: number | null = null;
     for (const [i, node] of nodes.entries()) {
       const hold = holdIn(node);
-// The last pixel of a scroll can be lost.
+      // The last pixel of a scroll can be lost.
       const there = scrollY > spans[i]!.top - 1;
       const done = there || !node.classList.contains('opens') ? 1 : clamp((scrollY - spans[i]!.top) / screen + 1);
       const wide = Math.hypot(Math.max(x, hold.offsetWidth - x), Math.max(y, hold.offsetHeight - y));
@@ -129,6 +134,8 @@ export function mountStory(calm: boolean): Story {
 
   /** Where the visitor last was, for when the layout changes under them. */
   let settled: { part: PartId; p: number } = { part: 'dry', p: 0 };
+  /** Where they were when the chapters stopped holding still, for when the phone is turned back. */
+  let kept = settled;
   function follow(): void {
     // A turning phone can scroll before it says that it has turned.
     if (sizeNow() !== size) return;
@@ -154,10 +161,13 @@ export function mountStory(calm: boolean): Story {
   }
 
   function layout(): void {
-    const was = { ...settled, deep };
+    const was = { ...settled, deep, tall };
     measure();
-    for (const fn of laidOut) fn(screen);
+    for (const fn of laidOut) fn(screen, tall);
     let { p } = was;
+    // Ordinary blocks are shown from the chapter's name on.
+    if (was.tall && !tall) { kept = was; p = 0; }
+    if (!was.tall && tall) p = kept.part === was.part ? kept.p : 0;
     // A game that starts or stops holding still is shown from where it is easiest to use.
     if (was.deep !== deep && isGame(was.part)) p = deep ? restIn(was.part) : 0;
     if (!moved && linked()) goToLinked();
@@ -206,7 +216,7 @@ export function mountStory(calm: boolean): Story {
   // Lettering changes the height of ordinary blocks.
   void document.fonts.ready.then(() => {
     measure();
-    for (const fn of laidOut) fn(screen);
+    for (const fn of laidOut) fn(screen, tall);
     if (!moved) goToLinked();
     follow();
   });
@@ -229,7 +239,7 @@ export function mountStory(calm: boolean): Story {
     view: () => view,
     far: (part) => { const span = spans.find((s) => s.id === part); return span ? through(scrollY, span, screen) : 0; },
     onChange(fn) { changed.push(fn); fn(view); },
-    onLayout(fn) { laidOut.push(fn); fn(screen); },
+    onLayout(fn) { laidOut.push(fn); fn(screen, tall); },
     goTo,
     broken() {
       failed = true;

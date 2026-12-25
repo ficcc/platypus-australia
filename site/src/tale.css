@@ -34,8 +34,8 @@
 }
 /* Read out, not seen. */
 .heard, .tall > h1, .tall > #broken, .tall .chapter > h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* The plain page is on its way to being the moving one. If the script never comes, it shows by itself. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { #tale:not(.tall) { animation: waited 1ms 3s backwards; } }
+/* The plain page is on its way to being the moving one, and .plain says that it stays as it is. If the script never comes, it shows by itself. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { #tale:not(.tall, .plain) { animation: waited 1ms 3s backwards; } }
 @keyframes waited { from { visibility: hidden; } }
 
 /* The way round the story */
@@ -123,7 +123,7 @@
   .tall .beat p { margin-top: 8px; font-size: clamp(17px, 2.4vw, 20px); }
   .tall .beat[data-chapter]::before { margin-bottom: 6px; font-size: 16px; }
   /* Under the bar, one after the other. */
-  .tall .note, .tall #week { left: 12px; right: 12px; top: calc(var(--menu) + 8px); bottom: auto; transform: none; margin: 0 auto; max-width: none; width: fit-content; padding: 4px 14px; text-align: center; font-size: 15px; }
+  .tall .note, .tall #week { left: 12px; right: 12px; top: calc(var(--menu) + 8px); bottom: auto; transform: none; margin: 0 auto; max-width: none; width: fit-content; padding: 4px 10px; text-align: center; font-size: 15px; }
   .tall .note.started { opacity: 0; }
 }
 /* A phone on its side. */
@@ -137,7 +137,8 @@
   .tall .beat p { margin-top: 6px; font-size: 16px; line-height: 1.35; }
   .tall .beat[data-chapter]::before { margin-bottom: 4px; font-size: 15px; }
   .tall .beat.big h3 { font-size: 34px; }
-  .tall .note, .tall #week { left: var(--edge); right: auto; top: calc(var(--menu) + 10px); bottom: auto; transform: none; max-width: 44vw; padding: 5px 14px; font-size: 15px; text-align: left; }
+  .tall .note, .tall #week { left: var(--edge); right: auto; top: calc(var(--menu) + 10px); bottom: auto; transform: none; max-width: 48vw; padding: 5px 14px; font-size: 15px; text-align: left; }
   .tall .note.started { opacity: 0; }
   .tall .foot { margin-top: 4px; }
+  .tall .foot.doors { margin-top: 8px; padding-bottom: 4px; }
 }
