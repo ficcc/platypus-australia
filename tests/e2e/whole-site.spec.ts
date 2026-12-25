@@ -25,7 +25,8 @@ async function quietly(page: Page, context: BrowserContext, home: string, visit:
 }
 
 test('the front page asks no other site for anything and stores nothing, whatever a visitor opens', async ({ page, context, baseURL }) => {
-  test.slow();
+  // On GitHub, without a graphics card, it takes about two minutes.
+  test.setTimeout(300_000);
   await quietly(page, context, baseURL!, async () => {
     // Every part of the platypus, with what it can do and how we know.
     await openPlatypus(page);
