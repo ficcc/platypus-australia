@@ -1,5 +1,5 @@
 import { byId } from '../dom.ts';
-import { clamp, mix, paperOf, rise } from '../draw/canvas.ts';
+import { clamp, mix, paperOf, rise, roundBox } from '../draw/canvas.ts';
 import { drawFromAbove } from '../draw/creatures.ts';
 import { drawPond, drawRings, edgeAt, pondBox, SQUASH } from '../draw/pond.ts';
 import type { Game, Table } from './games.ts';
@@ -80,7 +80,7 @@ function drawPost(g: Ctx, x: number, y: number, size: number, lit: number): void
   g.fillStyle = 'rgb(6 24 22 / .45)';
   g.fill();
   g.beginPath();
-  g.roundRect(x - size * 0.34, y - size * 0.95, size * 0.68, size * 1.3, size * 0.34);
+  roundBox(g, x - size * 0.34, y - size * 0.95, size * 0.68, size * 1.3, size * 0.34);
   g.fillStyle = '#f6efd4';
   g.fill();
   g.fillStyle = '#23483f';
@@ -93,7 +93,7 @@ function drawPost(g: Ctx, x: number, y: number, size: number, lit: number): void
   g.strokeStyle = `rgb(255 210 74 / ${lit})`;
   g.lineWidth = Math.max(2, size * 0.13);
   g.beginPath();
-  g.roundRect(x - size * 0.46, y - size * 1.07, size * 0.92, size * 1.54, size * 0.46);
+  roundBox(g, x - size * 0.46, y - size * 1.07, size * 0.92, size * 1.54, size * 0.46);
   g.stroke();
 }
 

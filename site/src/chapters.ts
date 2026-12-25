@@ -8,7 +8,7 @@ import { drawPond, drawRings, stacked } from './draw/pond.ts';
 import { drawPool } from './draw/pool.ts';
 import { drawDrops, rainAt } from './draw/rain.ts';
 import { drawSpread } from './draw/spread.ts';
-import type { Frames } from './frames.ts';
+import { tryTo, type Frames } from './frames.ts';
 import type { Story } from './story.ts';
 import type { PartId } from './tale.ts';
 import { mountWeeks, yearPainters } from './year.ts';
@@ -74,8 +74,8 @@ export function mountChapters(story: Story, frames: Frames, calm: boolean): void
     for (const s of scenes) {
       if (seen.has(s.id)) {
         if (!s.paper || s.step !== frames.step()) { s.step = frames.step(); s.paper = fitCanvas(s.canvas, s.step); }
-        s.paint(s.paper.ctx, { w: s.paper.w, h: s.paper.h, p: story.far(s.id), time, calm });
-        drew = true;
+        const { ctx, w, h } = s.paper;
+        drew = tryTo(() => { s.paint(ctx, { w, h, p: story.far(s.id), time, calm }); return true; }) || drew;
       } else if (s.paper) {
         // A picture that nobody sees gives its memory back.
         s.canvas.width = 0;
@@ -90,7 +90,7 @@ export function mountChapters(story: Story, frames: Frames, calm: boolean): void
     if (story.view().tall) return;
     for (const { id, paint, canvas } of scenes) {
       const { ctx, w, h } = fitCanvas(canvas);
-      paint(ctx, { w, h, p: STILL_AT[id] ?? 1, time: STILL_TIME, calm });
+      tryTo(() => { paint(ctx, { w, h, p: STILL_AT[id] ?? 1, time: STILL_TIME, calm }); return true; });
     }
   });
 }

@@ -70,6 +70,7 @@ export function mountStory(calm: boolean): Story {
     screen = probe.offsetHeight;
     deep = tall && !failed && screen >= DEEP_PX;
     tale.classList.toggle('tall', tall);
+    document.body.classList.toggle('tall-story', tall);
     tale.classList.toggle('deep', deep);
     // A part that holds still opens over the one before it, if that holds still too.
     for (const [i, n] of nodes.entries()) {
@@ -119,6 +120,7 @@ export function mountStory(calm: boolean): Story {
       const shape = done < 1 ? `circle(${(wide * done).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)` : '';
       if (hold.style.clipPath !== shape) hold.style.clipPath = shape;
       node.classList.toggle('open', there);
+      if (idOf(node) === 'end') document.body.classList.toggle('ended', tall && there);
       if (done > 0 && done < 1 && ringAt(scrollY, spans, screen)?.part === idOf(node)) turning = wide * done;
     }
     ring.hidden = turning === null;
@@ -145,6 +147,8 @@ export function mountStory(calm: boolean): Story {
       const on = now.p < Number(last?.dataset.until ?? 2) ? last : undefined;
       for (const b of mine) b.classList.toggle('on', b === on);
       node.classList.toggle('hushed', !on);
+      // After the first words nobody has to be told to keep scrolling.
+      node.classList.toggle('going', on !== mine[0]);
     }
     for (const fn of changed) fn(view);
   }

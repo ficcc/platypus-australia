@@ -1,5 +1,5 @@
 import type { Place } from '../../../shared/heard.ts';
-import { clamp, mix } from './canvas.ts';
+import { clamp, mix, roundBox } from './canvas.ts';
 import { stacked } from './pond.ts';
 
 type Ctx = CanvasRenderingContext2D;
@@ -241,7 +241,7 @@ function drawListener(g: Ctx, { x, y, r }: Spot, light: number, dark: number): v
   g.save();
   g.globalAlpha = mix(1, 0.4, dark);
   g.beginPath();
-  g.roundRect(x - size * 0.34, y - size * 0.75, size * 0.68, size * 1.5, size * 0.34);
+  roundBox(g, x - size * 0.34, y - size * 0.75, size * 0.68, size * 1.5, size * 0.34);
   g.fillStyle = '#f6efd4';
   g.fill();
   g.fillStyle = '#23483f';

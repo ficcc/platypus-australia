@@ -5,7 +5,7 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 .soft { border: 1.5px solid rgb(246 244 230 / .5); background: rgb(12 33 31 / .6); }
 
 #meet { position: relative; background: var(--moss); }
-#pond-stage { position: relative; height: calc(100vh - 74px); height: calc(100svh - 74px); min-height: 560px; overflow: clip; background: linear-gradient(#2f5a4e, #35573f 55%, #4c4a2a); }
+#pond-stage { position: relative; height: calc(100 * var(--sv) - 74px); min-height: 560px; overflow: clip; background: linear-gradient(#2f5a4e, #35573f 55%, #4c4a2a); }
 #pond-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #pond { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab; opacity: 0; transition: opacity .5s; }
 #pond.held { cursor: grabbing; }
@@ -120,7 +120,7 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 }
 /* Upright: words above the platypus, the open card below it. front/screen.ts has the same rule. */
 @media (max-width: 1100px) and (orientation: portrait) {
-  #pond-stage { height: calc(100vh - 64px); height: calc(100svh - 64px); min-height: 480px; }
+  #pond-stage { height: calc(100 * var(--sv) - 64px); min-height: 480px; }
   #intro { inset: 62px var(--edge) auto; width: auto; translate: none; gap: 8px; }
   #intro h1 { font-size: clamp(38px, 7vw, 60px); }
   #intro p { max-width: 34ch; }
@@ -133,7 +133,7 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 /* A phone held sideways: everything smaller, so the platypus and the words fit on the screen together. */
 @media (max-height: 700px) and (orientation: landscape) { #intro h1 { font-size: 44px; } }
 @media (max-height: 560px) and (orientation: landscape) {
-  #pond-stage { height: calc(100vh - 40px); height: calc(100svh - 40px); min-height: 300px; }
+  #pond-stage { height: calc(100 * var(--sv) - 40px); min-height: 300px; }
   #intro { top: 62px; translate: none; width: 40vw; gap: 8px; font-size: 16px; line-height: 1.35; }
   #intro h1 { font-size: 28px; }
   #intro .go { min-height: 44px; padding: 8px 16px; font-size: 17px; }

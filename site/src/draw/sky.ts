@@ -1,4 +1,4 @@
-import { mix, rise, scatter } from './canvas.ts';
+import { mix, rise, roundBox, scatter } from './canvas.ts';
 
 type Ctx = CanvasRenderingContext2D;
 type Size = { w: number; h: number };
@@ -64,7 +64,7 @@ export function drawCloud(g: Ctx, x: number, y: number, long: number, gloom: num
   if (alpha <= 0) return;
   const cloud = new Path2D();
   for (const [hx, hy, r] of HEAPS) { cloud.moveTo(x + (hx + r) * long, y + hy * long); cloud.arc(x + hx * long, y + hy * long, r * long, 0, TAU); }
-  cloud.roundRect(x - 0.46 * long, y - 0.02 * long, 0.93 * long, 0.13 * long, 0.065 * long);
+  roundBox(cloud, x - 0.46 * long, y - 0.02 * long, 0.93 * long, 0.13 * long, 0.065 * long);
   g.save();
   g.globalAlpha = alpha;
   g.clip(cloud);

@@ -4,7 +4,7 @@
 .game .hold { background: #0a1816; gap: 14px 44px; padding-block: calc(var(--menu) + 18px) 44px; }
 .game h3 { font-size: clamp(30px, 3.8vw, 56px); }
 .game .say p { margin-top: 12px; max-width: 34ch; }
-.pad, .stage { display: block; width: 100%; height: min(66vh, 560px); height: min(66svh, 560px); }
+.pad, .stage { display: block; width: 100%; height: min(66 * var(--sv), 560px); }
 .pad { border-radius: 16px; border: 1.5px solid var(--rule); background: #0a1816; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* While it is played, a finger on the picture plays and does not scroll. */
 .pad.on { touch-action: none; }
@@ -49,14 +49,14 @@
 .tall .game .why > div { position: static; width: min(440px, 100%); max-height: none; padding: 16px 18px; border-radius: 10px; }
 
 /* ---- Deep ---- */
-.deep .game { height: calc(var(--tall) * 1vh); height: calc(var(--tall) * 1svh); }
+.deep .game { height: calc(var(--tall) * var(--sv)); }
 .deep .game .hold { grid-template-rows: auto minmax(0, 1fr) auto auto; padding: calc(var(--menu) + 14px) var(--edge) calc(var(--under) + 6px); }
 .deep .game :is(.say, .do, .foot) { transition: opacity .35s; }
 .deep .game.off :is(.say, .do, .foot) { opacity: 0; pointer-events: none; }
 .deep .game.off :is(.pad, .stage) { pointer-events: none; }
 .deep .game :is(.pad, .stage) { height: 100%; }
 /* The sources open over the words. */
-.deep .game .why > div { position: absolute; z-index: 2; bottom: 100%; left: 0; width: min(440px, 100%); padding: 16px 18px; max-height: 56vh; max-height: 56svh; overflow: auto; border: 1px solid var(--rule); }
+.deep .game .why > div { position: absolute; z-index: 2; bottom: 100%; left: 0; width: min(440px, 100%); padding: 16px 18px; max-height: calc(56 * var(--sv)); overflow: auto; border: 1px solid var(--rule); }
 @media (min-width: 761px) {
   .deep .game .hold { grid-template-rows: 1fr auto auto auto 1fr; }
   .deep .game .hold > :is(.pad, .stage) { height: min(100%, 640px); }

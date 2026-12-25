@@ -52,18 +52,18 @@
 #numbers a[aria-current]::before { background: var(--wattle); border-color: var(--wattle); }
 
 /* ---- Tall: the scene stays, the words change ---- */
-body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 31 / .94); }
+.tall-story #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 31 / .94); }
 .tall [data-part] { position: relative; }
-.tall .leg { height: calc(var(--tall) * 1vh); height: calc(var(--tall) * 1svh); }
+.tall .leg { height: calc(var(--tall) * var(--sv)); }
 /* Each part is held from one screen before its own time, while it opens, to one screen after, while the next one opens over it. */
 :is(.tall .leg, .deep .game) .reach { position: absolute; inset: 0; pointer-events: none; }
-:is(.tall .leg, .deep .game).followed .reach { bottom: -100vh; bottom: -100lvh; }
-:is(.tall .leg, .deep .game).opens .reach { top: -100vh; top: -100svh; }
+:is(.tall .leg, .deep .game).followed .reach { bottom: calc(-100 * var(--lv)); }
+:is(.tall .leg, .deep .game).opens .reach { top: calc(-100 * var(--sv)); }
 /* As tall as the screen without a phone's address bar, so there is never a gap under it. Everything on it keeps clear of the bar. */
-:is(.tall .leg, .deep .game) .hold { --under: 0px; --under: calc(100lvh - 100svh); position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: auto; }
+:is(.tall .leg, .deep .game) .hold { --under: calc(100 * var(--lv) - 100 * var(--sv)); position: sticky; top: 0; height: calc(100 * var(--lv)); overflow: hidden; pointer-events: auto; }
 .tall .leg .hold { display: block; padding: 0; background: var(--deep); }
 .tall .leg .scene { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
-.tall .card { position: absolute; z-index: 1; left: var(--edge); top: calc(50vh + 26px); top: calc(50svh + 26px); translate: 0 -50%; width: min(440px, 35vw); --pad: 28px; padding: 24px var(--pad) 10px; border-radius: 14px; background: rgb(12 33 31 / .92); transition: opacity .3s; }
+.tall .card { position: absolute; z-index: 1; left: var(--edge); top: calc(50 * var(--sv) + 26px); translate: 0 -50%; width: min(440px, 35vw); --pad: 28px; padding: 24px var(--pad) 10px; border-radius: 14px; background: rgb(12 33 31 / .92); transition: opacity .3s; }
 .tall .words { display: grid; }
 .tall .beat { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity .3s; }
 .tall .beat.on { opacity: 1; }
@@ -77,17 +77,17 @@ body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(12 33 3
 .tall .foot .why { margin: 0; }
 /* The sources open over the words. */
 .tall .foot { position: relative; }
-.tall .foot .why > div { position: absolute; z-index: 2; bottom: 100%; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); width: auto; max-height: 52vh; max-height: 52svh; overflow: auto; padding: 16px var(--pad); border-radius: 14px 14px 0 0; }
+.tall .foot .why > div { position: absolute; z-index: 2; bottom: 100%; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); width: auto; max-height: calc(52 * var(--sv)); overflow: auto; padding: 16px var(--pad); border-radius: 14px 14px 0 0; }
 #keep { display: none; }
 .tall #keep { display: flex; align-items: center; gap: 8px; padding: 11px 0; font-size: 16px; color: var(--quiet); transition: opacity .3s; }
 #keep::after { content: ""; width: 9px; height: 9px; margin: -7px 2px 0 0; border: solid var(--wattle); border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
-.tall .words:not(:has(.beat:first-child.on)) ~ .foot #keep { opacity: 0; }
+.tall .going #keep { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) { #keep::after { animation: down 1.8s ease-in-out infinite; } @keyframes down { 50% { translate: 0 5px; } } }
 
 /* Nothing fades while the page is still being put together. */
 .tall:not([data-ready]) :is(.beat, .card, .note, #keep) { transition: none; }
 /* At the end the menu takes the place of the bar, as soon as the last ring is open. Listeners can find it at any time. */
-body:has(.tall .open[data-part="end"]) #bar { visibility: hidden; }
+.ended #bar { visibility: hidden; }
 .tall [data-part="end"]:not(.open) #menu { opacity: 0; }
 .tall #end #menu { position: absolute; z-index: 2; inset: 0 0 auto; height: var(--menu); padding: 0 var(--edge); border: 0; background: rgb(12 33 31 / .94); }
 /* It stands where the bar was, so nothing is above it. */
@@ -130,9 +130,9 @@ body:has(.tall .open[data-part="end"]) #bar { visibility: hidden; }
 @media (max-height: 599px) and (orientation: landscape) {
   /* At the bottom, so that the sources have room above. */
   .tall .card { top: auto; bottom: calc(var(--under) + 14px); translate: none; width: min(400px, 44vw); --pad: 18px; padding: 12px var(--pad) 2px; }
-  .tall .foot .why > div { max-height: calc(100vh - var(--menu) - 76px); max-height: calc(100svh - var(--menu) - 76px); }
+  .tall .foot .why > div { max-height: calc(100 * var(--sv) - var(--menu) - 76px); }
   /* Here "Keep scrolling" may need a line of its own. */
-  .tall #dry .foot .why > div { max-height: calc(100vh - var(--menu) - 112px); max-height: calc(100svh - var(--menu) - 112px); }
+  .tall #dry .foot .why > div { max-height: calc(100 * var(--sv) - var(--menu) - 112px); }
   .tall .beat h3 { font-size: 26px; }
   .tall .beat p { margin-top: 6px; font-size: 16px; line-height: 1.35; }
   .tall .beat[data-chapter]::before { margin-bottom: 4px; font-size: 15px; }

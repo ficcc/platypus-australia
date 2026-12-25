@@ -12,6 +12,11 @@ export interface Frames {
 }
 const LOWEST_STEP = 3;
 
+/** Draws one picture. If this browser cannot, the others go on, and the browser still says what was wrong. */
+export function tryTo(draw: () => boolean): boolean {
+  try { return draw(); } catch (problem) { reportError(problem); return false; }
+}
+
 /** The one clock that every flat picture is drawn by. It stops when nothing moves or nothing can be seen. */
 export function mountFrames(story: Story): Frames {
   const draws: Draw[] = [];

@@ -1,6 +1,6 @@
 import heard from 'virtual:heard';
 import { byId } from '../dom.ts';
-import type { Frames } from '../frames.ts';
+import { tryTo, type Frames } from '../frames.ts';
 import type { Story } from '../story.ts';
 import type { GameId } from '../tale.ts';
 import { mountFill } from './fill.ts';
@@ -27,7 +27,7 @@ export function mountGames(story: Story, frames: Frames, calm: boolean): void {
   frames.add((time, dt) => {
     const { seen, shown } = story.view();
     let moving = false;
-    for (const { id, game } of games) if (seen.has(id)) moving = game.draw(time, shown.has(id) ? dt : 0) || moving;
+    for (const { id, game } of games) if (seen.has(id)) moving = tryTo(() => game.draw(time, shown.has(id) ? dt : 0)) || moving;
     return moving;
   });
   // With less motion a game rests until somebody does something.

@@ -44,6 +44,17 @@ export function paperOf(canvas: HTMLCanvasElement, step: () => number): () => Pa
   };
 }
 
+/** A box with round corners. Browsers from 2022 may have no roundRect of their own. It goes round clockwise, as arcs do, so that both can make one shape. */
+export function roundBox(path: CanvasPath, x: number, y: number, w: number, h: number, r: number): void {
+  const round = Math.min(r, w / 2, h / 2);
+  path.moveTo(x + round, y);
+  path.arcTo(x + w, y, x + w, y + h, round);
+  path.arcTo(x + w, y + h, x, y + h, round);
+  path.arcTo(x, y + h, x, y, round);
+  path.arcTo(x, y, x + w, y, round);
+  path.closePath();
+}
+
 export const clamp = (x: number, low = 0, high = 1): number => Math.min(high, Math.max(low, x));
 export const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** 0 before a, 1 after b, and a gentle rise between. */

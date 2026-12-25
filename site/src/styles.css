@@ -2,7 +2,10 @@
   --deep: #0c211f; --pond: #16332e; --moss: #23483f; --wattle: #ffd24a; --text: #f6f4e6; --quiet: #d5dccb; --line: #7fa595; --rule: #2c4a43; --on-wattle: #1d1a08;
   --serif: "Source Serif 4", Constantia, Georgia, serif; --sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --edge: clamp(16px, 4vw, 64px); --menu: 52px;
+  /* A hundredth of the screen's height: with a phone's address bar showing, and without it. Browsers from 2022 may know only the second. */
+  --sv: 1vh; --lv: 1vh;
 }
+@supports (height: 1svh) { :root { --sv: 1svh; --lv: 1lvh; } }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--deep); }
 body { font: 400 18px/1.45 var(--sans); color: var(--text); }

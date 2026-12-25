@@ -1,5 +1,5 @@
 import { byId } from '../dom.ts';
-import { clamp, mix, paperOf, rise, scatter } from '../draw/canvas.ts';
+import { clamp, mix, paperOf, rise, roundBox, scatter } from '../draw/canvas.ts';
 import { drawFromAbove, drawShrimp } from '../draw/creatures.ts';
 import { paintFloor } from '../draw/floor.ts';
 import { keep } from '../draw/keep.ts';
@@ -238,7 +238,7 @@ export function mountHunt({ calm, step }: Table): Game {
     const [apart, far] = [small * 3.4, small * 3.4 * NEED + small];
     g.fillStyle = 'rgb(5 14 13 / .6)';
     g.beginPath();
-    g.roundRect(w - far - 12, 12, far, small * 3.4, small * 1.7);
+    roundBox(g, w - far - 12, 12, far, small * 3.4, small * 1.7);
     g.fill();
     for (let i = 0; i < NEED; i++) drawShrimp(g, w - 12 - small * 0.5 - (NEED - i - 0.5) * apart, 12 + small * 1.75, small, i < h.got ? 1 : 0.3);
     return !calm || pops.length > 0 || held.size > 0 || (h.playing && dt > 0 && speed > 0.5);
