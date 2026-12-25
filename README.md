@@ -51,13 +51,13 @@ The tests refuse real data in `content/heard.json` until `SOURCES.md` has a line
 | `site/src/draw/` | The pictures of the chapters, drawn on canvas |
 | `site/src/games/` | The games |
 | `site/src/front/` | The 3D platypus |
-| `build/` | Puts the facts, the sources and the data into the pages when the site is built |
+| `build/` | Puts the facts, the sources, the data and the licences into the site when it is built |
 | `shared/` | Dates, and what a data file may hold |
 | `tests/` | Unit tests, and browser tests of every page, chapter and game |
 
 To change a fact, edit `content/story.json` or `content/parts.json`, open the source, and update `checked`. The short wording is in `site/story.html` and `site/index.html`. Every number and date on the pages is held against `content/study.json` by `tests/unit/story-words.test.ts`, so a wrong one fails the tests.
 
-The words are all in the pages, so they can be read without JavaScript. Visitors who ask their device for less motion get the same words and games beside still pictures.
+The words are all in the pages, so they can be read without JavaScript. Visitors who ask their device for less motion get the same words and games beside still pictures, and so do very low screens, where a moving chapter would not fit. The site is made for browsers from early 2022 on.
 
 ## Privacy
 
