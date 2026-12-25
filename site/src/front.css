@@ -14,7 +14,7 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 /* It goes once the 3D is there, not before, so nothing shows through between them. */
 [data-platypus="ready"] #pond-still img { opacity: 0; transition: opacity 0s .5s; }
 #pond-stage #menu { position: absolute; z-index: 4; inset: 0 0 auto; background: linear-gradient(rgb(12 33 31 / .75), rgb(12 33 31 / .5) 60%, transparent); }
-#intro { position: absolute; z-index: 3; left: var(--edge); top: 50%; translate: 0 -54%; width: min(420px, 34vw); display: grid; gap: 16px; justify-items: start; pointer-events: none; }
+#intro { position: absolute; z-index: 3; left: var(--edge); top: 50%; transform: translateY(-54%); width: min(420px, 34vw); display: grid; gap: 16px; justify-items: start; pointer-events: none; }
 #intro > * { pointer-events: auto; }
 #intro h1 { font-size: clamp(40px, 5.2vw, 76px); }
 
@@ -67,7 +67,7 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 @keyframes unfold { from { max-height: 0; padding-block: 0; overflow: hidden; visibility: hidden; } }
 .exploring #parts { display: block; padding: 0; }
 .exploring #parts li { display: none; }
-.exploring #parts li.on { position: absolute; z-index: 3; left: var(--edge); top: 50%; translate: 0 -50%; width: min(400px, 36vw); max-height: calc(100% - 120px); overflow: auto; display: grid; gap: 14px; padding: 24px 26px; border-radius: 14px; background: rgb(12 33 31 / .92); }
+.exploring #parts li.on { position: absolute; z-index: 3; left: var(--edge); top: 50%; transform: translateY(-50%); width: min(400px, 36vw); max-height: calc(100% - 120px); overflow: auto; display: grid; gap: 14px; padding: 24px 26px; border-radius: 14px; background: rgb(12 33 31 / .92); }
 .exploring #parts p { margin-top: 0; }
 .exploring .why { margin-top: 0; }
 .exploring .why > div { width: auto; padding: 4px 0 0; background: none; }
@@ -77,9 +77,9 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 #dots { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
 #dots button { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; display: grid; place-items: center; border: 0; background: none; pointer-events: auto; touch-action: pan-y pinch-zoom; user-select: none; transition: opacity .3s; }
 #dots i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; background: var(--wattle); }
-#dots span { position: absolute; left: 42px; top: 50%; translate: 0 -50%; padding: 3px 10px; border-radius: 6px; background: rgb(12 33 31 / .85); color: var(--text); font-size: 17px; white-space: nowrap; }
+#dots span { position: absolute; left: 42px; top: 50%; transform: translateY(-50%); padding: 3px 10px; border-radius: 6px; background: rgb(12 33 31 / .85); color: var(--text); font-size: 17px; white-space: nowrap; }
 /* Where the dots are close together, their names go different ways. */
-#dots button:is(:nth-child(2), :nth-child(6)) span { left: 50%; top: -8px; translate: -50% -50%; }
+#dots button:is(:nth-child(2), :nth-child(6)) span { left: 50%; top: -8px; transform: translate(-50%, -50%); }
 #dots button:hover span { background: var(--wattle); color: var(--on-wattle); }
 #dots .found i { background: #fff; }
 #dots .back, .near #dots .on { visibility: hidden; opacity: 0; }
@@ -121,12 +121,12 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 /* Upright: words above the platypus, the open card below it. front/screen.ts has the same rule. */
 @media (max-width: 1100px) and (orientation: portrait) {
   #pond-stage { height: calc(100 * var(--sv) - 64px); min-height: 480px; }
-  #intro { inset: 62px var(--edge) auto; width: auto; translate: none; gap: 8px; }
+  #intro { inset: 62px var(--edge) auto; width: auto; transform: none; gap: 8px; }
   #intro h1 { font-size: clamp(38px, 7vw, 60px); }
   #intro p { max-width: 34ch; }
   #chips { inset: auto 0 12px; }
-  #hint { inset: auto auto 72px 50%; translate: -50%; }
-  .exploring #parts li.on { inset: auto var(--edge) 78px; margin: 0 auto; translate: none; width: auto; max-width: 560px; max-height: min(58%, 400px); gap: 10px; padding: 16px 18px; }
+  #hint { inset: auto auto 72px 50%; transform: translateX(-50%); }
+  .exploring #parts li.on { inset: auto var(--edge) 78px; margin: 0 auto; transform: none; width: auto; max-width: 560px; max-height: min(58%, 400px); gap: 10px; padding: 16px 18px; }
 }
 @media (max-width: 760px) and (orientation: portrait) { #intro .go { min-height: 46px; padding: 10px 20px; font-size: 18px; } }
 @media (max-height: 680px) and (orientation: portrait) { #intro h1 { font-size: 32px; } #intro #invite { display: none; } }
@@ -134,12 +134,12 @@ main .go, .soft { display: inline-flex; align-items: center; min-height: 52px; p
 @media (max-height: 700px) and (orientation: landscape) { #intro h1 { font-size: 44px; } }
 @media (max-height: 560px) and (orientation: landscape) {
   #pond-stage { height: calc(100 * var(--sv) - 40px); min-height: 300px; }
-  #intro { top: 62px; translate: none; width: 40vw; gap: 8px; font-size: 16px; line-height: 1.35; }
+  #intro { top: 62px; transform: none; width: 40vw; gap: 8px; font-size: 16px; line-height: 1.35; }
   #intro h1 { font-size: 28px; }
   #intro .go { min-height: 44px; padding: 8px 16px; font-size: 17px; }
   #intro #invite, #hint { display: none; }
   #chips { inset: auto 0 8px; }
-  .exploring #parts li.on { top: 60px; bottom: 62px; translate: none; width: 44vw; max-height: none; gap: 8px; padding: 12px 16px; font-size: 16px; align-content: start; }
+  .exploring #parts li.on { top: 60px; bottom: 62px; transform: none; width: 44vw; max-height: none; gap: 8px; padding: 12px 16px; font-size: 16px; align-content: start; }
   .exploring #parts h2 { font-size: 24px; }
   .controls { gap: 6px; }
   .controls :is(.go, .soft) { min-height: 44px; padding: 8px 12px; font-size: 16px; }

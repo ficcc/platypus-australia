@@ -14,6 +14,8 @@ async function from2022(page: Page): Promise<void> {
       .replace(/(overflow(?:-[xy])?):clip/g, '$1:unknown')
       // Chrome, Edge and Android before version 108.
       .replace(/(\d)([sld])vh/g, '$1unknown')
+      // And before version 104.
+      .replace(/([;{])(translate|rotate|scale):/g, '$1unknown:')
       // Firefox before version 121.
       .replaceAll(':has(', ':unknown(');
     await route.fulfill({ response: got, body: css });

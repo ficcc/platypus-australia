@@ -17,7 +17,7 @@
 #fill-go[aria-pressed="true"] { background: var(--moss); color: var(--text); }
 #fill-go { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Guess the pond: the week stands over the picture. games/guess.ts keeps the same room free for it. */
-#guess-week { position: absolute; top: 9px; left: 50%; translate: -50% 0; width: max-content; padding: 3px 16px; border-radius: 18px; background: rgb(12 33 31 / .86); color: var(--text); font: 400 19px / 1.4 var(--serif); font-variant-numeric: tabular-nums; pointer-events: none; }
+#guess-week { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: max-content; padding: 3px 16px; border-radius: 18px; background: rgb(12 33 31 / .86); color: var(--text); font: 400 19px / 1.4 var(--serif); font-variant-numeric: tabular-nums; pointer-events: none; }
 #guess-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; justify-self: stretch; }
 #guess-picks[hidden] { display: none; }
 #guess-picks button { min-height: 52px; padding: 5px 4px; line-height: 1.15; }
@@ -26,7 +26,7 @@
 #spot-picks button { position: absolute; left: 0; top: 0; min-height: 0; padding: 0; border: 0; border-radius: 40px; background: none; }
 #spot-picks button:focus-visible { outline-offset: 0; }
 /* Its name, over it. It never catches a finger that is meant for another. */
-#spot-picks button[data-is]::after { content: attr(data-is); content: attr(data-is) / ""; position: absolute; left: 50%; bottom: calc(100% - 9px); translate: -50% 0; padding: 2px 12px; border-radius: 15px; background: rgb(12 33 31 / .9); color: var(--text); font: 600 16px/1.35 var(--sans); white-space: nowrap; pointer-events: none; }
+#spot-picks button[data-is]::after { content: attr(data-is); content: attr(data-is) / ""; position: absolute; left: 50%; bottom: calc(100% - 9px); transform: translateX(-50%); padding: 2px 12px; border-radius: 15px; background: rgb(12 33 31 / .9); color: var(--text); font: 600 16px/1.35 var(--sans); white-space: nowrap; pointer-events: none; }
 @media (hover: hover) { #spot-picks button:hover { outline: 2px solid rgb(255 246 214 / .55); } #spot-picks button:focus-visible { outline: 3px solid var(--wattle); } }
 /* As tall with its button as without it, so that nothing moves when the button goes. */
 .do { display: grid; align-content: start; gap: 12px; justify-items: start; min-height: calc(2.9em + 60px); }

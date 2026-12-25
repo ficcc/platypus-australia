@@ -282,7 +282,7 @@ test('looking for the platypus can be left half way, and nothing has moved when 
   await pickOne(page, way, HUMPS);
   await canPick(page, 3);
   const looks = await looksAfloat(page);
-  const places = () => afloat(page).evaluateAll((all) => all.map((b) => (b as HTMLElement).style.translate));
+  const places = () => afloat(page).evaluateAll((all) => all.map((b) => (b as HTMLElement).style.transform));
   await toPart(page, 'zoo', 0.5);
   const was = await places();
   await page.waitForTimeout(1200);
@@ -299,7 +299,7 @@ test('the branch is the only one that does not swim', async ({ page }) => {
   await toGame(page, 'spot');
   for (const many of [2, 3]) { await canPick(page, many); await pickOne(page, 'keys', HUMPS); }
   await canPick(page, 4);
-  const places = () => afloat(page).evaluateAll((all) => Object.fromEntries(all.map((b) => [b.getAttribute('aria-label')!, (b as HTMLElement).style.translate])));
+  const places = () => afloat(page).evaluateAll((all) => Object.fromEntries(all.map((b) => [b.getAttribute('aria-label')!, (b as HTMLElement).style.transform])));
   // One that is just turning round is in the same place twice, but not six times.
   const seen: Record<string, Set<string>> = {};
   for (let i = 0; i < 6; i++) {

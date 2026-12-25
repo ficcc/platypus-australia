@@ -7,12 +7,12 @@ const using = (end: string, newer: RegExp) => files(end).flatMap(({ name, text }
 
 test('the pages use nothing that tablets from before 2023 are missing', () => {
   expect(files('.ts').length).toBeGreaterThan(3);
-  expect(using('.ts', /\.(toSorted|toReversed|toSpliced|roundRect)\(|\b(Object|Map)\.groupBy\(/g)).toEqual([]);
+  expect(using('.ts', /\.(toSorted|toReversed|toSpliced|roundRect)\(|\b(Object|Map)\.groupBy\(|\b(translate|rotate|scale):\$\{|style\.(translate|rotate|scale)\b/g)).toEqual([]);
 });
 
 test('the styles need nothing that browsers from 2022 do not know', () => {
   expect(files('.css').length).toBeGreaterThan(3);
-  expect(using('.css', /:has\(|@media[^{]*[<>]/g)).toEqual([]);
+  expect(using('.css', /:has\(|@media[^{]*[<>]|[;{ ](translate|rotate|scale): [^;}]*/g)).toEqual([]);
   // The height of a phone's screen with its address bar is asked for in one place, which has an answer for the others too.
   expect(using('.css', /[\d.][sld]v[hw]\b/g)).toEqual(['styles.css: 1svh', 'styles.css: 1svh', 'styles.css: 1lvh']);
 });

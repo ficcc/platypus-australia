@@ -148,7 +148,7 @@ export function mountSpot({ calm, step }: Table): Game {
         // The branch stays where it is.
         const place = swimAt(i, round.length, { w, h }, calm || shape === 'branch' ? 0 : over && right ? found!.clock + 0.6 * rise(0, 1.2, since) : clock);
         const box = boxOf(place, HIGH[shape]);
-        if (buttons[i]) buttons[i]!.style.cssText = `translate:${box.x.toFixed(1)}px ${box.y.toFixed(1)}px;width:${box.w.toFixed(1)}px;height:${box.h.toFixed(1)}px`;
+        if (buttons[i]) buttons[i]!.style.cssText = `transform:translate(${box.x.toFixed(1)}px,${box.y.toFixed(1)}px);width:${box.w.toFixed(1)}px;height:${box.h.toFixed(1)}px`;
         // They come and go softly. In the end only the platypus stays.
         const there = calm ? (over && !right ? 0 : 1) : rise(0, 0.4, age) * (over ? (right ? 1 : 1 - rise(0, 0.6, since)) : 1 - rise(FOUND_S - 0.35, FOUND_S, since));
         if (found && right) {
