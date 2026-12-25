@@ -5,6 +5,7 @@
 .game h3 { font-size: clamp(30px, 3.8vw, 56px); }
 .game .say p { margin-top: 12px; max-width: 34ch; }
 .pad, .stage { display: block; width: 100%; height: min(66 * var(--sv), 560px); }
+.pad, .stage { scroll-margin-top: calc(var(--menu) + 12px); }
 .pad { border-radius: 16px; border: 1.5px solid var(--rule); background: #0a1816; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* While it is played, a finger on the picture plays and does not scroll. */
 .pad.on { touch-action: none; }

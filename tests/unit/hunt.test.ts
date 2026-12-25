@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { feel, newHunt, sparkShape, stepHunt, type Hunt } from '../../site/src/games/hunt.ts';
+import { feel, liftOf, newHunt, sparkShape, stepHunt, type Hunt } from '../../site/src/games/hunt.ts';
 import { scatter } from '../../site/src/draw/canvas.ts';
 
 const wide = { w: 860, h: 520 };
@@ -78,4 +78,11 @@ test('it feels a shrimp more and more as it gets near, and not at all from far a
 test('sparks change shape at most three times a second', () => {
   expect(new Set(Array.from({ length: 600 }, (_, i) => sparkShape(i / 600))).size).toBeLessThanOrEqual(3);
   expect(sparkShape(0)).not.toBe(sparkShape(0.5));
+});
+
+test('it swims to where a finger taps, and above one that slides, so that the finger does not cover it', () => {
+  for (const slid of [0, 4, 10]) expect(liftOf(slid)).toBe(0);
+  expect(liftOf(150)).toBeGreaterThan(45);
+  // A finger that slides down never sends it up.
+  for (let slid = 0; slid < 200; slid++) expect(liftOf(slid + 1) - liftOf(slid)).toBeLessThan(0.9);
 });

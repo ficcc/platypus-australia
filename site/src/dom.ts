@@ -13,6 +13,11 @@ export function byId<T extends Element = HTMLElement>(id: string): T {
   return node as unknown as T;
 }
 
+/** Brings the whole of a game's picture on the screen. Its buttons are below it, so on a small phone half of it can be behind the bar when they are pressed. */
+export function intoSight(picture: HTMLElement, calm: boolean): void {
+  if (!picture.closest('.deep')) picture.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' });
+}
+
 export function say(node: HTMLElement, text: string): void {
   node.textContent = text;
   node.hidden = text === '';

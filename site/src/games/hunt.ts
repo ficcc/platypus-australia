@@ -1,4 +1,4 @@
-import { byId } from '../dom.ts';
+import { byId, intoSight } from '../dom.ts';
 import { clamp, mix, paperOf, rise, roundBox, scatter } from '../draw/canvas.ts';
 import { drawFromAbove, drawShrimp } from '../draw/creatures.ts';
 import { paintFloor } from '../draw/floor.ts';
@@ -109,8 +109,8 @@ function drawSparks(g: Ctx, [bx, by]: [number, number], [px, py]: [number, numbe
 }
 
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-/** The platypus swims this far above a finger, so that the finger does not cover it. */
-const ABOVE_PX = 54;
+/** How far above a finger the platypus swims, so that the finger does not cover it. A tap is meant for the place where it lands, so this grows only as the finger slides. No tap is quite still. */
+export const liftOf = (slid: number): number => 54 * rise(10, 120, slid);
 const POP_S = 1.4;
 
 export function mountHunt({ calm, step }: Table): Game {
@@ -132,6 +132,7 @@ export function mountHunt({ calm, step }: Table): Game {
     pad.classList.add('on');
     pad.focus({ preventScroll: true });
     go.hidden = true;
+    intoSight(pad, calm);
   }
   function tell(what: 'caught' | 'won'): void {
     pops.push({ x: h.x, y: h.y, age: 0 });
@@ -144,15 +145,20 @@ export function mountHunt({ calm, step }: Table): Game {
   }
 
   go.addEventListener('click', begin);
-  pad.addEventListener('click', () => { if (!h.playing) begin(); });
+  // Whoever clicks on the shrimps does not stop at once when the last one is caught. After that only the button starts a new hunt.
+  pad.addEventListener('click', () => { if (!h.playing && h.got < NEED) begin(); });
+  /** Where the finger came down, and the furthest it has been from there. */
+  const finger = { x: 0, y: 0, slid: 0 };
   const aim = (e: PointerEvent) => {
     if (!h.playing) return;
     const box = pad.getBoundingClientRect();
+    const touch = e.pointerType === 'touch';
+    if (touch) finger.slid = Math.max(finger.slid, Math.hypot(e.clientX - finger.x, e.clientY - finger.y));
     h.toX = clamp((e.clientX - box.left) / box.width, 0.03, 0.97);
-    h.toY = clamp((e.clientY - (e.pointerType === 'touch' ? ABOVE_PX : 0) - box.top) / box.height, 0.05, 0.95);
+    h.toY = clamp((e.clientY - (touch ? liftOf(finger.slid) : 0) - box.top) / box.height, 0.05, 0.95);
   };
   pad.addEventListener('pointermove', aim);
-  pad.addEventListener('pointerdown', (e) => { if (h.playing) pad.setPointerCapture(e.pointerId); aim(e); });
+  pad.addEventListener('pointerdown', (e) => { Object.assign(finger, { x: e.clientX, y: e.clientY, slid: 0 }); if (h.playing) pad.setPointerCapture(e.pointerId); aim(e); });
   pad.addEventListener('keydown', (e) => {
     if (!h.playing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); begin(); return; }
     const way = ARROWS[e.key];

@@ -87,6 +87,33 @@ test('nothing moves by itself in the hunt with less motion, but it can be won', 
   await expect(huntSays(page)).toHaveText('Five! You found them all with your eyes shut.');
 });
 
+test('a child who clicks on what they want to catch still sees that they have won', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a mouse');
+  await openStory(page);
+  await startHunt(page, 'mouse');
+  // They press again and again, and do not stop at once when they have won.
+  let last = { x: 0, y: 0 };
+  await expect.poll(async () => { const { got, prey: [next] } = await readHunt(page); if (next) { last = next; await page.mouse.click(next.x, next.y); } return got; }, { intervals: [120], timeout: 20_000 }).toBe(5);
+  for (let i = 0; i < 4; i++) { await page.mouse.click(last.x, last.y); await page.waitForTimeout(150); }
+  await expect(huntSays(page)).toHaveText('Five! You found them all with your eyes shut.');
+  await page.getByRole('button', { name: 'Hunt again' }).click();
+  await expect(huntSays(page)).toHaveText('Move slowly. Sparks mean something alive is close.');
+});
+
+test('the hunt can be won by tapping, without sliding', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'needs a finger');
+  await openStory(page);
+  await startHunt(page, 'finger');
+  let taps = 0;
+  await expect.poll(async () => {
+    const { x, y, got, prey: [next] } = await readHunt(page);
+    // The sparks end a little before the shrimp, so that is where a child taps.
+    if (next) { taps++; await page.touchscreen.tap(x + (next.x - x) * 0.7, y + (next.y - y) * 0.7); }
+    return got;
+  }, { intervals: [600], timeout: 25_000 }).toBe(5);
+  expect(taps).toBeLessThan(30);
+});
+
 /* ---- Fill the pond ---- */
 
 for (const way of ['finger', 'mouse', 'keys'] as const) {
@@ -375,6 +402,25 @@ test('the games can be used by everyone', async ({ page }) => {
   await expect(page.locator('#hunt-pad')).toBeFocused();
   expect(await shutOut(page)).toEqual([]);
 });
+
+for (const [width, height] of [[375, 553], [360, 560], [320, 568]] as const) {
+  test(`at ${width} by ${height} a game’s button brings its whole picture on the screen`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a phone');
+    await page.setViewportSize({ width, height });
+    await openStory(page);
+    for (const id of ['hunt', 'fill', 'ping', 'spot']) {
+      const go = page.locator(`#${id}-go`);
+      // Two of the buttons come only at the end of their game. The button is below the picture, and half of the picture has gone by then.
+      await go.evaluate((b: HTMLButtonElement) => { b.hidden = false; scrollBy({ top: b.getBoundingClientRect().top - innerHeight * 0.45, behavior: 'instant' }); });
+      const hidden = () => page.locator(`#${id}-pad`).evaluate((pad) => { const { top, bottom } = pad.getBoundingClientRect(); return Math.round(Math.max(0, document.getElementById('bar')!.getBoundingClientRect().bottom - top) + Math.max(0, bottom - innerHeight)); });
+      expect(await hidden(), id).toBeGreaterThan(80);
+      await go.tap();
+      await expect.poll(hidden, id).toBe(0);
+      await expect(page.locator(`#${id}-say`), id).toBeInViewport({ ratio: 0.99 });
+      if (id === 'fill') await expect(go).toBeInViewport({ ratio: 0.99 });
+    }
+  });
+}
 
 for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375]] as const) {
   test(`at ${width} by ${height} every game fits on the screen`, async ({ page, isMobile }) => {

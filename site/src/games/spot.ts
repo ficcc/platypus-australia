@@ -1,4 +1,4 @@
-import { byId, el } from '../dom.ts';
+import { byId, el, intoSight } from '../dom.ts';
 import { drawShape, FLAT, type Shape } from '../draw/afloat.ts';
 import { clamp, mix, paperOf, rise } from '../draw/canvas.ts';
 import { drawDusk } from '../draw/dusk.ts';
@@ -124,6 +124,7 @@ export function mountSpot({ calm, step }: Table): Game {
     rounds = roundsOf(Math.random);
     says.textContent = FIRST;
     ask(0);
+    intoSight(pad.parentElement!, calm);
   });
   ask(0);
 

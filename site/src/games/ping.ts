@@ -1,4 +1,4 @@
-import { byId } from '../dom.ts';
+import { byId, intoSight } from '../dom.ts';
 import { clamp, mix, paperOf, rise, roundBox } from '../draw/canvas.ts';
 import { drawFromAbove } from '../draw/creatures.ts';
 import { drawPond, drawRings, edgeAt, pondBox, SQUASH } from '../draw/pond.ts';
@@ -151,6 +151,7 @@ export function mountPing({ calm, step }: Table): Game {
     says.textContent = NEXT[0]!;
     again.hidden = true;
     pad.focus({ preventScroll: true });
+    intoSight(pad, calm);
   });
 
   function draw(time: number, dt: number): boolean {

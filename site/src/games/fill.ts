@@ -1,4 +1,4 @@
-import { byId } from '../dom.ts';
+import { byId, intoSight } from '../dom.ts';
 import { mix, paperOf, rise } from '../draw/canvas.ts';
 import { keep } from '../draw/keep.ts';
 import { drawPond } from '../draw/pond.ts';
@@ -69,7 +69,10 @@ export function mountFill({ calm, step }: Table): Game {
   }
   for (const sign of ['pointerup', 'pointercancel', 'blur']) addEventListener(sign, () => { held = false; });
   // Holding the button is like holding the sky. A short press, or the keyboard, keeps it raining.
-  go.addEventListener('click', (e) => { if (e.detail === 0 || e.timeStamp - since < SHORT_MS) { on = !on; tell(); } });
+  go.addEventListener('click', (e) => {
+    if (e.detail === 0 || e.timeStamp - since < SHORT_MS) { on = !on; tell(); }
+    intoSight(box, calm);
+  });
 
   function draw(time: number, dt: number): boolean {
     const { ctx: g, w, h } = paper();
