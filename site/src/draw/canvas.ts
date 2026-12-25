@@ -9,8 +9,9 @@ export function sharpFor(w: number, h: number, dense: number, step: number): num
 
 /** Says how many steps of sharpness to give up, so that the device can keep up. It is asked at every picture, with the time since the one before. */
 export function keepPace(lowest: number, many = 24): (gap: number) => number {
-  let [step, took, pictures] = [0, 0, 0];
-  let [slowest, first, judged] = [27, 0, false];
+  let [step, took, pictures, slowest] = [0, 0, 0, 27];
+  // The first pictures come late because the page is still being put together.
+  let [early, tried] = [true, false];
   return (gap) => {
     // Nothing was drawn for a while: the tab was hidden, or nothing had to move.
     if (gap > 400) { took = pictures = 0; return step; }
@@ -18,14 +19,10 @@ export function keepPace(lowest: number, many = 24): (gap: number) => number {
     if (++pictures < many) return step;
     const each = took / many;
     took = pictures = 0;
-    if (step < lowest) {
-      if (each <= slowest) return step;
-      if (step++ === 0) [first, judged] = [each, false];
-    } else if (!judged) {
-      judged = true;
-      // With the fewest dots the pictures come no faster, so it is not the drawing that takes the time. Some phones show 30 a second to save power.
-      if (each > first * 0.9) [step, slowest] = [0, each * 1.35];
-    }
+    if (early) early = false;
+    else if (each > slowest && step < lowest) step++;
+    // Still slow with the fewest dots, so perhaps it is not the drawing: to save power, some phones show only 30 pictures a second. It looks once more, for the sharpest pictures that come about as fast as these.
+    else if (each > slowest && !tried) [step, slowest, tried] = [0, each + 10, true];
     return step;
   };
 }

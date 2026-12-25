@@ -20,27 +20,39 @@ test('each step down is less sharp, and the last one stays', () => {
   expect(sharpFor(1280, 800, 1, 1)).toBeLessThan(1);
 });
 
-/** How many steps of sharpness are given up after each of these stretches: so many pictures, each this long after the one before. */
-const paced = (...stretches: [gap: number, many: number][]) => { const pace = keepPace(3); return stretches.map(([gap, many]) => Array.from({ length: many }, () => pace(gap)).at(-1)); };
+/** How many steps of sharpness a device ends up giving up, if a picture takes it this long at each step. */
+function settles(...takes: [number, number, number, number]): number {
+  const pace = keepPace(3);
+  let step = 0;
+  // The first pictures come late, because the page is still being put together.
+  const steps = Array.from({ length: 3000 }, (_, i) => (step = pace(i < 20 ? 90 : takes[step]!)));
+  expect(new Set(steps.slice(300)).size, 'goes back and forth').toBe(1);
+  return step;
+}
 
 test('a device is slow when it stays slow, not after one late picture', () => {
-  expect(paced([16.7, 100], [120, 1], [16.7, 60])).toEqual([0, 0, 0]);
-  expect(paced([41, 60])[0]).toBeGreaterThan(0);
+  expect(settles(16.7, 16.7, 16.7, 16.7)).toBe(0);
+  const pace = keepPace(3);
+  for (let i = 0; i < 400; i++) expect(pace(i % 60 ? 16.7 : 120)).toBe(0);
   // While the tab is hidden nothing is drawn. That is not slow.
-  const back = keepPace(3);
-  for (let i = 0; i < 100; i++) expect(back(i % 10 ? 16.7 : 4000)).toBe(0);
+  for (let i = 0; i < 400; i++) expect(pace(i % 10 ? 16.7 : 4000)).toBe(0);
 });
 
-test('sharpness is given up only where that makes the pictures come faster', () => {
-  // Two steps down, and it keeps up.
-  expect(paced([33.4, 48], [16.7, 500])).toEqual([2, 2]);
-  // Fewer dots help, but not enough. Then it gets as few as there can be.
-  expect(paced([80, 72], [50, 2000])).toEqual([3, 3]);
-  // A phone that saves power shows 30 pictures a second, however little there is to draw. More to draw is noticed there too.
-  expect(paced([33.4, 96], [33.4, 2000])).toEqual([0, 0]);
-  expect(paced([33.4, 120], [70, 48], [33.4, 500])).toEqual([0, 2, 2]);
-  // Where nothing helps, nothing goes back and forth.
+test('a slow device gets the sharpest pictures that it can still draw about as fast as the least sharp ones', () => {
+  expect(settles(33.4, 33.4, 16.7, 16.7)).toBe(2);
+  expect(settles(50, 33.4, 33.4, 33.4)).toBe(1);
+  expect(settles(80, 65, 55, 50)).toBe(2);
+  expect(settles(120, 100, 80, 50)).toBe(3);
+  // A phone that saves power shows 30 pictures a second, however little there is to draw.
+  expect(settles(33.4, 33.4, 33.4, 33.4)).toBe(0);
+  expect(settles(90, 90, 90, 90)).toBe(0);
+});
+
+test('a phone that saves power is still helped where there is more to draw', () => {
   const pace = keepPace(3);
-  const steps = Array.from({ length: 5000 }, () => pace(90));
-  expect(new Set(steps.slice(100))).toEqual(new Set([0]));
+  for (let i = 0; i < 400; i++) pace(33.4);
+  expect(pace(33.4)).toBe(0);
+  let step = 0;
+  for (let i = 0; i < 400; i++) step = pace([70, 70, 33.4, 33.4][step]!);
+  expect(step).toBe(2);
 });
