@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { drag, faint, no3D, openPlatypus, problemsOn, shutOut, stray } from './helpers.ts';
+import { drag, faint, no3D, openPlatypus, problemsOn, shutOut, stray, within } from './helpers.ts';
 
 const NAMES = ['Bill', 'Eyes and ears', 'Front feet', 'Fur', 'Spur', 'Tail'] as const;
 const ACTS: Partial<Record<(typeof NAMES)[number], string>> = { Bill: 'Sense something', 'Eyes and ears': 'Shut them', 'Front feet': 'Paddle hard', Tail: 'Flick it' };
@@ -160,13 +160,13 @@ test('every part opens from its dot or its name, and all six can be found', asyn
   for (const [i, name] of NAMES.entries()) {
     await expect(card(page).getByRole('heading')).toHaveText(name);
     if (ACTS[name]) await expect(page.locator('#act')).toHaveText(ACTS[name]); else await expect(page.locator('#act')).toBeHidden();
-    if (name === 'Eyes and ears') await expect.poll(() => number(page, 'shut'), { timeout: 10_000 }).toBeGreaterThan(0.9);
+    if (name === 'Eyes and ears') await expect.poll(() => number(page, 'shut'), within(10_000)).toBeGreaterThan(0.9);
     // The part is on the free side of the stage, not behind its card.
     await expect.poll(async () => {
       const dot = (await dots(page))[i]!;
       const box = (await card(page).boundingBox())!;
       return isMobile ? dot.y < box.y : dot.x > box.x + box.width;
-    }, { message: name, timeout: 10_000 }).toBe(true);
+    }, { message: name, ...within(10_000) }).toBe(true);
     if (i < NAMES.length - 1) await page.getByRole('button', { name: 'Next part' }).click();
   }
   await expect(card(page)).toContainText('You found every part!');
@@ -289,7 +289,7 @@ test('after many spins, a part is reached by the short way round', async ({ page
     (document.querySelectorAll('#dots button')[0] as HTMLElement).click();
   });
   let turned: number | null = null;
-  await expect.poll(async () => { const was = turned; const said = await page.locator('#pond').getAttribute('data-turned'); turned = said === null ? null : Number(said); return turned !== null && was !== null && turned - was < 0.02; }, { intervals: [700], timeout: 15_000 }).toBe(true);
+  await expect.poll(async () => { const was = turned; const said = await page.locator('#pond').getAttribute('data-turned'); turned = said === null ? null : Number(said); return turned !== null && was !== null && turned - was < 0.02; }, { intervals: [700], ...within(15_000) }).toBe(true);
   // Thirty presses are 7.5 radians, a little more than one whole turn from where the bill is seen best.
   expect(turned).toBeLessThan(1.8);
 });
@@ -351,7 +351,7 @@ for (const [width, height] of [[768, 1024], [1024, 768], [812, 375], [667, 375],
       const { left, top, right, bottom, low } = await card(page).evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, low: document.querySelector('#menu a')!.getBoundingClientRect().bottom }; });
       expect(left >= 0 && right <= width && top >= low && bottom <= height, `${name}: ${[left, top, right, bottom].map(Math.round).join(' ')}`).toBe(true);
       await expect(card(page).getByRole('heading')).toBeInViewport({ ratio: 1 });
-      await expect.poll(async () => { const d = (await dots(page))[i]!; return d.x > 0 && d.x < width && d.y > 0 && (d.x > right || d.y < top); }, { message: name, timeout: 10_000 }).toBe(true);
+      await expect.poll(async () => { const d = (await dots(page))[i]!; return d.x > 0 && d.x < width && d.y > 0 && (d.x > right || d.y < top); }, { message: name, ...within(10_000) }).toBe(true);
       await page.getByRole('button', { name: 'Next part' }).click();
     }
   });
@@ -394,7 +394,7 @@ test('the 3D code still says who wrote it, as its licence asks', async ({ page }
 test('if the page’s own script cannot be loaded, the parts can still be read', async ({ page }) => {
   await page.route('**/assets/index-*.js', (route) => route.abort());
   await page.goto('/index.html');
-  for (const name of NAMES) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible({ timeout: 10_000 });
+  for (const name of NAMES) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible(within(10_000));
 });
 
 test('if the 3D code cannot be loaded the page goes on without it', async ({ page }) => {
@@ -433,9 +433,15 @@ test('with less motion nothing moves by itself, and an action shows its result a
   await page.waitForTimeout(1000);
   expect(await number(page, 'frames')).toBe(frames);
   expect((await page.screenshot()).toString('base64') === before).toBe(true);
-  await page.evaluate(() => { (document.querySelectorAll('#dots button')[1] as HTMLElement).click(); });
-  await expect.poll(() => number(page, 'shut'), { timeout: 1500 }).toBe(1);
-  await page.waitForTimeout(200);
+  // The eyes shut at once: every value on the way is written down, and there is none between open and shut.
+  await page.evaluate(() => {
+    const pond = document.getElementById('pond')!;
+    new MutationObserver(() => { const now = Number(pond.dataset.shut); if (now > 0 && now < 1) pond.dataset.between = String(now); }).observe(pond, { attributeFilter: ['data-shut'] });
+    (document.querySelectorAll('#dots button')[1] as HTMLElement).click();
+  });
+  await expect.poll(() => number(page, 'shut')).toBe(1);
+  await expect(page.locator('#pond')).not.toHaveAttribute('data-between');
+  await expect.poll(async () => { const drawn = await number(page, 'frames'); await page.waitForTimeout(200); return await number(page, 'frames') === drawn; }).toBe(true);
   const opened = (await page.screenshot()).toString('base64');
   await page.waitForTimeout(500);
   expect((await page.screenshot()).toString('base64') === opened).toBe(true);
@@ -500,7 +506,7 @@ for (const [width, height] of [[375, 812], [390, 664], [375, 553], [320, 568], [
     await openPlatypus(page);
     await openFirst(page);
     // It comes by itself, a moment after the card. The camera is on its way until then.
-    await expect.poll(() => shrimpSeen(page), { timeout: 20_000 }).toBe('yes');
+    await expect.poll(() => shrimpSeen(page), within(20_000)).toBe('yes');
     // It is still there when everything has come to rest.
     await page.waitForTimeout(700);
     expect(await shrimpSeen(page)).toBe('yes');
@@ -515,9 +521,9 @@ test('on a device that draws only three pictures a second, the shrimp still come
   });
   await openPlatypus(page);
   await openFirst(page);
-  await expect.poll(() => shrimpSeen(page), { timeout: 20_000 }).toBe('yes');
+  await expect.poll(() => shrimpSeen(page), within(20_000)).toBe('yes');
   await page.waitForTimeout(2000);
   expect(await shrimpSeen(page)).toBe('yes');
   // It leaves again by itself.
-  await expect.poll(() => shrimpSeen(page), { timeout: 30_000 }).toBe('it is not there');
+  await expect.poll(() => shrimpSeen(page), within(30_000)).toBe('it is not there');
 });

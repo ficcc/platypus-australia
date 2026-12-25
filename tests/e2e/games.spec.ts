@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { gameLayout, openStory, problemsOn, shutOut, toGame, toPart } from './helpers.ts';
+import { gameLayout, openStory, problemsOn, shutOut, toGame, toPart, within } from './helpers.ts';
 import { afloat, canPick, dropThree, HUMPS, huntSays, huntUntil, level, looksAfloat, makeItRain, OTHERS, pickOne, pingSays, pokePond, posts, readHunt, spotSays, startHunt, THREE } from './play.ts';
 
 /* ---- Hunt with your eyes shut ---- */
@@ -93,7 +93,7 @@ test('a child who clicks on what they want to catch still sees that they have wo
   await startHunt(page, 'mouse');
   // They press again and again, and do not stop at once when they have won.
   let last = { x: 0, y: 0 };
-  await expect.poll(async () => { const { got, prey: [next] } = await readHunt(page); if (next) { last = next; await page.mouse.click(next.x, next.y); } return got; }, { intervals: [120], timeout: 20_000 }).toBe(5);
+  await expect.poll(async () => { const { got, prey: [next] } = await readHunt(page); if (next) { last = next; await page.mouse.click(next.x, next.y); } return got; }, { intervals: [120], ...within(20_000) }).toBe(5);
   for (let i = 0; i < 4; i++) { await page.mouse.click(last.x, last.y); await page.waitForTimeout(150); }
   await expect(huntSays(page)).toHaveText('Five! You found them all with your eyes shut.');
   await page.getByRole('button', { name: 'Hunt again' }).click();
@@ -110,7 +110,7 @@ test('the hunt can be won by tapping, without sliding', async ({ page, isMobile 
     // The sparks end a little before the shrimp, so that is where a child taps.
     if (next) { taps++; await page.touchscreen.tap(x + (next.x - x) * 0.7, y + (next.y - y) * 0.7); }
     return got;
-  }, { intervals: [600], timeout: 25_000 }).toBe(5);
+  }, { intervals: [600], ...within(25_000) }).toBe(5);
   expect(taps).toBeLessThan(30);
 });
 
@@ -125,8 +125,8 @@ for (const way of ['finger', 'mouse', 'keys'] as const) {
     await expect(page.locator('#fill-say')).toHaveText('The pond is empty.');
     const top = await page.evaluate(() => scrollY);
     const stop = await makeItRain(page, way);
-    await expect(page.locator('#fill-say')).toHaveText('The water climbs over its old edges.', { timeout: 8_000 });
-    await expect(page.locator('#fill-say')).toHaveText('Full again. A good place for a platypus.', { timeout: 14_000 });
+    await expect(page.locator('#fill-say')).toHaveText('The water climbs over its old edges.', within(8_000));
+    await expect(page.locator('#fill-say')).toHaveText('Full again. A good place for a platypus.', within(14_000));
     if (way !== 'keys') await stop();
     expect(await page.evaluate(() => scrollY)).toBe(top);
     expect(await level(page)).toBe(1);
@@ -170,7 +170,7 @@ test('a finger on the sky makes rain and does not scroll, until the pond is full
   const [sky, pad] = [(await page.locator('#fill-sky').boundingBox())!, (await page.locator('#fill-pad').boundingBox())!];
   expect(sky.height).toBeLessThan(pad.height * 0.45);
   const stop = await makeItRain(page, 'finger');
-  await expect(page.locator('#fill-say')).toHaveText(/^Full again/, { timeout: 16_000 });
+  await expect(page.locator('#fill-say')).toHaveText(/^Full again/, within(16_000));
   await stop();
   await expect(page.locator('#fill-sky')).toBeHidden();
 });
@@ -188,7 +188,7 @@ for (const way of ['finger', 'mouse', 'keys'] as const) {
     await dropThree(page, way);
     await expect(pingSays(page)).toHaveText(/^(Listening…|1 of 3 has heard it\.)$/);
     await expect.poll(() => posts(page)).toHaveLength(3);
-    await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
+    await expect(pingSays(page)).toHaveText('Loud and clear.', within(26_000));
     await expect(page.locator('#ping-pad')).toHaveAttribute('data-heard', '3');
     expect(await page.evaluate(() => scrollY)).toBe(top);
     await page.getByRole('button', { name: 'Play again' }).click();
@@ -219,13 +219,13 @@ test('a ping game left half way is as it was', async ({ page, isMobile }) => {
   await openStory(page);
   await toGame(page, 'ping');
   await dropThree(page, isMobile ? 'finger' : 'mouse');
-  await expect(pingSays(page)).toHaveText('1 of 3 has heard it.', { timeout: 15_000 });
+  await expect(pingSays(page)).toHaveText('1 of 3 has heard it.', within(15_000));
   await toPart(page, 'dry', 0.2);
   await page.waitForTimeout(1500);
   await expect(pingSays(page)).toHaveText('1 of 3 has heard it.');
   await toGame(page, 'ping');
   expect(await posts(page)).toHaveLength(3);
-  await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
+  await expect(pingSays(page)).toHaveText('Loud and clear.', within(26_000));
 });
 
 test('the page always scrolls by finger over the ping game, which only needs taps', async ({ page, isMobile }) => {
@@ -249,7 +249,7 @@ test('with less motion nothing moves in the ping game until the last post is in,
   await page.waitForTimeout(500);
   expect(await picture()).toBe(still);
   for (const at of THREE.slice(1)) await pokePond(page, way, at);
-  await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
+  await expect(pingSays(page)).toHaveText('Loud and clear.', within(26_000));
 });
 
 /* ---- Spot the platypus ---- */

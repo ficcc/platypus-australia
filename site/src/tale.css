@@ -144,8 +144,13 @@
   .tall .foot { margin-top: 4px; }
   .tall .foot.doors { margin-top: 8px; padding-bottom: 4px; }
 }
-/* With names the words are a line longer as well, and the week waits until they have gone. */
 @media (max-height: 349px) and (orientation: landscape) {
+  /* There is room for one line above the words, and for headings of one line. Some devices draw letters a little wider. */
+  .tall .note .more { display: none; }
+  .tall .beat h3 { font-size: 24px; }
+  /* The links of the last card, in two rows. */
+  .tall .foot.doors { column-gap: 12px; font-size: 15px; }
+  /* With names the words are a line longer as well, and the week waits until they have gone. */
   .tall .named .card { bottom: calc(var(--under) + 6px); padding-top: 8px; }
   .tall .named .beat p { line-height: 1.3; }
   .tall .named .note { top: calc(var(--menu) + 4px); }

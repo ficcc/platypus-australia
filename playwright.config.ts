@@ -19,9 +19,9 @@ export default defineConfig({
   fullyParallel: true,
   // GitHub's machines are smaller, and a 3D picture drawn by the processor keeps all of it busy.
   workers: soft ? 2 : 8,
-  // Without a graphics card, 3D takes longer.
-  timeout: soft ? 45_000 : 30_000,
-  expect: { timeout: soft ? 10_000 : 5_000 },
+  // Without a graphics card 3D takes longer, and some of GitHub's machines are three times as slow as others.
+  timeout: soft ? 150_000 : 30_000,
+  expect: { timeout: soft ? 30_000 : 5_000 },
   // On GitHub the log says how long each test took.
   reporter: [[soft ? 'list' : 'dot']],
   use: {

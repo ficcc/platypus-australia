@@ -40,12 +40,14 @@ jobs:
       fail-fast: false
       matrix:
         part:
-          - { name: one, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=1/6' }
-          - { name: two, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=2/6' }
-          - { name: three, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=3/6' }
-          - { name: four, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=4/6' }
-          - { name: five, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=5/6' }
-          - { name: six, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=6/6' }
+          - { name: one, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=1/8' }
+          - { name: two, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=2/8' }
+          - { name: three, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=3/8' }
+          - { name: four, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=4/8' }
+          - { name: five, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=5/8' }
+          - { name: six, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=6/8' }
+          - { name: seven, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=7/8' }
+          - { name: eight, run: '--project=computer --project=phone --project=heard --project=heard-phone --shard=8/8' }
           # Timed alone, on a machine doing nothing else.
           - { name: speed, run: '--project=speed --no-deps' }
     steps:

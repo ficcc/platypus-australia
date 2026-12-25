@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { toGame } from './helpers.ts';
+import { toGame, within } from './helpers.ts';
 
 /* How a child plays the games: with a finger, a mouse or a keyboard. */
 
@@ -39,7 +39,7 @@ export async function huntUntil(page: Page, many: number, way: Way): Promise<voi
       await hold('ArrowDown', dy > 9); await hold('ArrowUp', dy < -9);
     }
     return at.got;
-  }, { intervals: [40], timeout: 25_000 }).toBeGreaterThanOrEqual(many);
+  }, { intervals: [40], ...within(25_000) }).toBeGreaterThanOrEqual(many);
   for (const key of [...held]) await hold(key, false);
   if (phone && finger) await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
@@ -119,14 +119,14 @@ export async function pickOne(page: Page, way: Way, look: string): Promise<void>
 export const winHunt = async (page: Page, way: Way) => { await startHunt(page, way); await huntUntil(page, 5, way); await expect(huntSays(page)).toHaveText(/^Five!/); };
 export async function winFill(page: Page, way: Way): Promise<void> {
   const stop = await makeItRain(page, way);
-  await expect(page.locator('#fill-say')).toHaveText(/^Full again/, { timeout: 16_000 });
+  await expect(page.locator('#fill-say')).toHaveText(/^Full again/, within(16_000));
   // The button has gone by then.
   if (way !== 'keys') await stop();
 }
 export async function winPing(page: Page, way: Way): Promise<void> {
   await toGame(page, 'ping');
   await dropThree(page, way);
-  await expect(pingSays(page)).toHaveText('Loud and clear.', { timeout: 26_000 });
+  await expect(pingSays(page)).toHaveText('Loud and clear.', within(26_000));
 }
 export async function winSpot(page: Page, way: Way): Promise<void> {
   await toGame(page, 'spot');

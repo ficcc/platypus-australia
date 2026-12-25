@@ -3,10 +3,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import type { Place } from '../../shared/heard.ts';
 import { layMap, mapFont, type Around, type Spot } from '../../site/src/draw/map.ts';
 
+/** A time limit. Some of GitHub's machines are three times as slow as others. */
+export const within = (ms: number) => ({ timeout: process.env.GITHUB_ACTIONS ? 3 * ms : ms });
+
 /** Opens the front page and waits for the 3D platypus. */
 export async function openPlatypus(page: Page): Promise<void> {
   await page.goto('/index.html');
-  await expect(page.locator('#meet')).toHaveAttribute('data-platypus', 'ready', { timeout: 25_000 });
+  await expect(page.locator('#meet')).toHaveAttribute('data-platypus', 'ready', within(25_000));
   await expect(page.locator('#pond')).toHaveAttribute('data-frames', /[1-9]/);
 }
 
