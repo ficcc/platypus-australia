@@ -2,8 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 const SPEED = '**/speed.spec.ts';
 const HEARD = '**/heard.spec.ts';
-/** On GitHub there is no graphics card, so 3D is worked out by the processor. SOFT=1 does the same here. */
-const soft = Boolean(process.env.CI || process.env.SOFT);
+/** Only GitHub, which has no graphics card, works out 3D on the processor. Anywhere else that takes over the whole computer, so 3D is always on the graphics card, whatever CI says. */
+const soft = Boolean(process.env.GITHUB_ACTIONS);
 
 const computer = { viewport: { width: 1280, height: 800 } };
 const phone = { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true };

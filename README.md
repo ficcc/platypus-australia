@@ -28,7 +28,7 @@ npm run dev        # opens the site for editing
 npm run build      # writes the finished site to dist/
 ```
 
-Checks: `npm run typecheck`, `npm test`, `npm run e2e` (browser tests) and `npm run check:private`. On a computer without a graphics card, or to test as if there were none, set `SOFT=1` for the browser tests.
+Checks: `npm run typecheck`, `npm test`, `npm run e2e` (browser tests) and `npm run check:private`. The browser tests draw 3D on the graphics card. Only on GitHub, which has none, does the processor do it.
 
 ## The study’s data
 
