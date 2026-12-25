@@ -79,21 +79,35 @@ export const stray = (page: Page, selector: string, mayRunOut = '#chips') => pag
   return found;
 }, [selector, mayRunOut] as const);
 
-/** The words that are too hard to read against what is really drawn behind them. `riding` words move a few pixels between here and the photograph. */
-export async function faint(page: Page, blank: Page, selector: string, riding = ':not(*)'): Promise<string[]> {
-  const words = await page.evaluate(([selector, riding]) => [...document.querySelectorAll(selector!)].flatMap((el) => {
+/** Holds every picture that is drawn frame by frame where it is, and gives back what lets it go on. */
+async function holdStill(page: Page): Promise<() => Promise<void>> {
+  await page.evaluate(async () => {
+    const real = window.requestAnimationFrame.bind(window);
+    const waiting: FrameRequestCallback[] = [];
+    window.requestAnimationFrame = (fn) => waiting.push(fn);
+    (window as unknown as { goOn: () => void }).goOn = () => { window.requestAnimationFrame = real; for (const fn of waiting) real(fn); };
+    // The picture that was already asked for still comes.
+    for (let i = 0; i < 2; i++) await new Promise((done) => { real(done); });
+  });
+  return () => page.evaluate(() => { (window as unknown as { goOn: () => void }).goOn(); });
+}
+
+/** The words that are too hard to read against what is really drawn behind them. */
+export async function faint(page: Page, blank: Page, selector: string): Promise<string[]> {
+  const goOn = await holdStill(page);
+  const words = await page.evaluate((selector) => [...document.querySelectorAll(selector)].flatMap((el) => {
     if (el.closest('details:not([open])') && !el.closest('summary')) return [];
     const range = document.createRange();
     range.selectNodeContents(el);
     const { left, top, right, bottom } = range.getBoundingClientRect();
     const style = getComputedStyle(el);
     if (style.visibility !== 'visible' || right - left < 4 || left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return [];
-    const drift = el.matches(riding!) ? 5 : 0;
-    return [{ name: el.textContent!.trim().slice(0, 30), left, top: top + drift, right, bottom: bottom - drift, colour: style.color.match(/[\d.]+/g)!.map(Number), need: parseFloat(style.fontSize) >= 24 ? 3 : 4.5 }];
-  }), [selector, riding] as const);
+    return [{ name: el.textContent!.trim().slice(0, 30), left, top, right, bottom, colour: style.color.match(/[\d.]+/g)!.map(Number), need: parseFloat(style.fontSize) >= 24 ? 3 : 4.5 }];
+  }), selector);
   const hide = await page.addStyleTag({ content: '* { color: transparent !important; text-decoration: none !important; transition: none !important; }' });
   const shot = (await page.screenshot()).toString('base64');
   await hide.evaluate((el) => { (el as Element).remove(); });
+  await goOn();
   return blank.evaluate(async ({ words, shot, wide }) => {
     const img = new Image();
     img.src = `data:image/png;base64,${shot}`;

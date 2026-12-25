@@ -17,8 +17,8 @@ const serve = (mode: string, port: number, env: Record<string, string> = {}) => 
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  // GitHub's machines are smaller.
-  workers: process.env.CI ? 2 : 8,
+  // GitHub's machines are smaller, and a 3D picture drawn by the processor keeps all of it busy.
+  workers: soft ? 2 : 8,
   // Without a graphics card, 3D takes longer.
   timeout: soft ? 45_000 : 30_000,
   expect: { timeout: soft ? 10_000 : 5_000 },

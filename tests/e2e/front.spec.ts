@@ -240,6 +240,8 @@ test('a slow tap opens the part too: the dot waits while it is held', async ({ p
   const { x, y } = await feet();
   const phone = isMobile ? await page.context().newCDPSession(page) : null;
   if (phone) await phone.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); else { await page.mouse.move(x, y); await page.mouse.down(); }
+  // The picture that was being drawn just then still comes.
+  await page.evaluate(async () => { for (let i = 0; i < 2; i++) await new Promise((done) => { requestAnimationFrame(done); }); });
   const from = await feet();
   await page.waitForTimeout(450);
   const to = await feet();
@@ -342,12 +344,12 @@ test('every word can be read against what is really behind it', async ({ page, c
   await page.bringToFront();
   await openPlatypus(page);
   await page.waitForTimeout(600);
-  expect(await faint(page, blank, words, '#dots span'), 'first view').toEqual([]);
+  expect(await faint(page, blank, words), 'first view').toEqual([]);
   await openFirst(page);
   for (const name of NAMES) {
     await expect(card(page).getByRole('heading')).toHaveText(name);
     await page.waitForTimeout(1800);
-    expect.soft(await faint(page, blank, words, '#dots span'), name).toEqual([]);
+    expect.soft(await faint(page, blank, words), name).toEqual([]);
     await page.getByRole('button', { name: 'Next part' }).click();
   }
 });
@@ -392,7 +394,7 @@ test('Games in the menu goes down the page without starting it again', async ({ 
 
 test('losing the 3D with a card open keeps the card', async ({ page }) => {
   await openPlatypus(page);
-  await page.locator('#chips button, #dots button').filter({ visible: true }).first().click();
+  await openFirst(page);
   await page.locator('#pond').evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
   await expect(page.locator('#meet')).toHaveAttribute('data-platypus', 'flat');
   await expect(page.locator('#parts li.on h2')).toBeVisible();
