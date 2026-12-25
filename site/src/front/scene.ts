@@ -25,6 +25,10 @@ const LOOKS: Record<Part, { turn: number; tilt: number; far: number; faces: [num
 };
 /** The parts that have a twin on the platypus's other side. */
 const TWINS = new Set<Part>(['eyes', 'feet', 'spur']);
+/** Where the shrimp is, from the bill. On an upright screen the open card is below the bill, so there it is beside it, */
+const PREY = { below: new Vector3(1.2, -0.58, 0.5), beside: new Vector3(0.9, 0.2, -0.55) };
+/** and the picture moves over by this share of its width, to make room. */
+const ASIDE = 0.12;
 const REST: Hold = { shut: 0, stroke: 1, swish: 0.2 };
 const WHOLE_TURN = 2 * Math.PI;
 /** How much of the pond the camera sees across, for each unit of distance on a square stage. */
@@ -148,7 +152,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       const at = model.spotOf(part);
       return {
         turn: look.turn + spun.turn, tilt: clamp(look.tilt + spun.tilt, -0.35, 1.3), far: look.far * Math.max(1, stacked ? (0.95 * height) / width : (1.15 * height) / (width * free)),
-        x: at.x * 0.9, y: at.y * 0.8, z: at.z * 0.6, right: stacked ? 0 : -words.right / 2, down: stacked ? 0.47 - words.top / 2 : 0,
+        x: at.x * 0.9, y: at.y * 0.8, z: at.z * 0.6, right: stacked ? ASIDE * sensing : -words.right / 2, down: stacked ? 0.47 - words.top / 2 : 0,
       };
     }
     const edge = EDGE_PX / width;
@@ -206,7 +210,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     sparks.points.visible = prey.group.visible = sense > 0.03;
     if (sparks.points.visible) {
       const bill = model.spotOf('bill');
-      const from = new Vector3(1.2, -0.58, 0.5).add(bill);
+      const from = (STACKED.matches ? PREY.beside : PREY.below).clone().add(bill);
       prey.pose(from, clock, sense);
       for (const [i, p] of pulse.entries()) {
         p.t = (p.t + flow * p.v) % 1;
@@ -229,6 +233,11 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       at.project(camera);
       seen.set(p, { x: ((at.x + 1) / 2) * width, y: ((1 - at.y) / 2) * height, shown });
     }
+    // From its tail to its head, and from its back to its feet.
+    canvas.dataset.shrimp = sense < 0.9 ? '' : [[-0.33, 0.12], [0.36, 0.12], [-0.33, -0.2], [0.36, -0.2]].map(([x, y]) => {
+      const at = prey.group.localToWorld(new Vector3(x, y, 0)).project(camera);
+      return `${Math.round(((at.x + 1) / 2) * width)},${Math.round(((1 - at.y) / 2) * height)}`;
+    }).join(' ');
     renderer.render(scene, camera);
     canvas.dataset.frames = String(Number(canvas.dataset.frames ?? 0) + 1);
     canvas.dataset.turn = eye.turn.toFixed(2);

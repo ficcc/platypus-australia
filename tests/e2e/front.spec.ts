@@ -460,3 +460,28 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('button:visible')).toHaveCount(0);
   });
 });
+
+for (const [width, height] of [[375, 812], [390, 664], [375, 553], [320, 568], [768, 1024], [1280, 800]] as const) {
+  test(`at ${width} by ${height} the shrimp that the bill feels can be seen`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.setViewportSize({ width, height });
+    await openPlatypus(page);
+    await openFirst(page);
+    // It comes by itself, a moment after the card. The camera is on its way until then.
+    const seen = () => page.evaluate(() => {
+      const pond = document.getElementById('pond')!;
+      if (!pond.dataset.shrimp) return 'it is not there';
+      const stage = pond.getBoundingClientRect();
+      const ends = pond.dataset.shrimp.split(' ').map((p) => p.split(',').map(Number)).map(([x, y]) => [x! + stage.left, y! + stage.top] as const);
+      if (ends.some(([x, y]) => x < stage.left || x > stage.right || y > stage.bottom)) return 'some of it is outside the picture';
+      const [left, right] = [Math.min(...ends.map(([x]) => x)), Math.max(...ends.map(([x]) => x))];
+      const [top, bottom] = [Math.min(...ends.map(([, y]) => y)), Math.max(...ends.map(([, y]) => y))];
+      const over = [...document.querySelectorAll('#menu, #parts li.on, #chips button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && Math.min(b.right, right) > Math.max(b.left, left) && Math.min(b.bottom, bottom) > Math.max(b.top, top); });
+      return over.length ? `behind ${over.map((e) => e.id || e.textContent!.trim().slice(0, 12)).join(', ')}` : 'yes';
+    });
+    await expect.poll(seen, { timeout: 12_000 }).toBe('yes');
+    // It is still there when everything has come to rest.
+    await page.waitForTimeout(700);
+    expect(await seen()).toBe('yes');
+  });
+}
