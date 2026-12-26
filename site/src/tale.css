@@ -152,11 +152,14 @@
   .tall .foot.doors { column-gap: 12px; font-size: 15px; }
   .tall .doors .go { min-height: 44px; padding: 10px 14px; }
 }
+/* So does the smallest upright phone, because some people make their letters wider. */
+@media (max-width: 360px) and (max-height: 599px) { .tall .doors a:last-child { display: none; } }
 @media (max-height: 349px) and (orientation: landscape) {
   /* There is room for one line above the words, and for headings of one line. Some devices draw letters a little wider. */
   .tall .note .more { display: none; }
   .tall .beat h3 { font-size: 24px; }
-  /* The links of the last card, in two rows. */
+  /* The last card has one row of links: "All our animals" goes to each of them. */
+  .tall .doors a:not(.go, :nth-last-child(-n + 2)) { display: none; }
   .tall .foot.doors { column-gap: 12px; font-size: 15px; }
   /* With names the words are a line longer as well, and the week waits until they have gone. */
   .tall .named .card { bottom: calc(var(--under) + 6px); padding-top: 8px; }
