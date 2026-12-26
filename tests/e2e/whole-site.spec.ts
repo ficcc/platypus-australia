@@ -29,7 +29,8 @@ test('the front page asks no other site for anything and stores nothing, whateve
   await quietly(page, context, baseURL!, async () => {
     // Every part of the platypus, with what it can do and how we know.
     await openPlatypus(page);
-    await names(page).first().click();
+    // The dots sway with the platypus. On a slow machine it takes minutes until one stands still, and no visitor waits for that.
+    await names(page).first().click({ force: true });
     for (let i = 0; i < 6; i++) {
       const card = page.locator('#parts li.on');
       await expect(card).toBeVisible();
