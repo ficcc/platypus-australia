@@ -62,7 +62,7 @@ test('the pond shrinks as the page scrolls, and where the water was there is dry
   await expect.poll(async () => { const [r, g] = await pixel(page, 'dry', ...spot); return r! > g! + 8; }).toBe(true);
 });
 
-/** How many dots of a picture are the yellow of his rings: near the middle of the water, where he swims, and further out, where only the others do. */
+/** How much of a picture is the yellow of his rings: near the middle of the water, where he swims, and further out, where only the others do. In points of the screen, because a slow machine draws with fewer dots. */
 const yellow = (page: Page, id: string, { x, y, r }: { x: number; y: number; r: number }) => page.locator(`[data-part="${id}"] .scene`).evaluate((c: HTMLCanvasElement, [x, y, wide, high]) => {
   const k = c.width / c.clientWidth;
   const [across, down] = [Math.round(2 * wide! * k), Math.round(2 * high! * k)];
@@ -76,7 +76,7 @@ const yellow = (page: Page, id: string, { x, y, r }: { x: number; y: number; r: 
     // Between the outermost of his rings and the bank.
     if (far < 0.42) found.his++; else if (far > 0.71 && far < 0.76) found.others++;
   }
-  return found;
+  return { his: found.his / k ** 2, others: found.others };
 }, [x, y, r, r * SQUASH] as const);
 test('our platypus has his yellow rings from the first picture on, and nobody else has them', async ({ page }) => {
   await openStory(page);
