@@ -48,18 +48,28 @@ test('chapter 1 has the study’s day and numbers', () => {
   expect(says('dry')).toContain(`${capital(inWords(study.drought.died))} platypuses have already died.`);
 });
 
+test('the story is about our platypus from its first sentence on, and asks after him when he has gone', () => {
+  expect(beatsOf('dry')[0]!.text).toMatch(/^Our platypus lives in the ponds here\. /);
+  expect(beatsOf('find')[0]!.text).toMatch(/ Is he one of them\? We don’t know\.$/);
+});
+
+const monthOf = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
 test('chapters 2 and 4 agree on how many came home, and when', () => {
   const back = study.home.back;
   expect(says('zoo')).toContain(`${capital(inWords(study.rescue.caught - back))} never made it home.`);
   expect(says('zoo')).toContain(`The other ${inWords(back)} all got heavier.`);
   expect(beatsOf('home')[1]!.title).toBe(`${longDay(study.home.from).replace(/^\d+ /, '')}.`);
   expect(study.home.to.slice(0, 7)).toBe(study.home.from.slice(0, 7));
-  expect(says('home')).toContain(`${capital(inWords(back))} of them go back to the ponds they came from. Our platypus is one of the ${inWords(back)}.`);
+  const away = monthOf(study.home.from) - monthOf(study.rescue.day);
+  expect(beatsOf('home')[1]!.text).toBe(`All ${inWords(back)} go home. He is let go where he was caught ${inWords(away)} months ago. That same day, a listening post hears him.`);
 });
 
 test('chapters 5 and 6 have the study’s places, its last day and those who were still heard', () => {
   expect(says('wander')).toContain(`${capital(inWords(study.places.count))} places have something listening for his tag.`);
   expect(plain(partOf('wander'))).toContain(`${capital(inWords(study.places.count))} circles for ${inWords(study.places.count)} places. This is not a map.`);
+  // Why he moves so much is asked right after it is said.
+  expect(beatsOf('wander').map((b) => b.title)).toEqual(['This is where he lives.', 'He gets about.', 'But why?', 'Not everyone roams.']);
+  expect(beatsOf('wander')[2]!.text).toBe('Maybe he is looking for a mate. Maybe he is guarding his home. Nobody is sure.');
   expect(beatsOf('silence')[0]!.title).toBe(`${longDay(study.silence.last)}.`);
   expect(says('silence')).toContain(`${capital(inWords(study.silence.stillHeard))} females were still heard in ${longDay(study.silence.others).split(' ')[1]}.`);
   expect(study.silence.others > study.silence.last).toBe(true);
@@ -103,12 +113,19 @@ test('the short texts say no more than the sources in their panels', () => {
     ['tail', card('tail'), 'more than half of all the'],
     ['zoo', says('zoo'), 'is thought to have died'],
     ['hunt', plain(partOf('hunt')), 'looks for food under water'],
+    ['home', says('home'), 'listening post'],
+    ['wander', says('wander'), 'looking for a mate'],
+    ['wander', says('wander'), 'guarding his home'],
   ] as const) {
     expect(text.toLowerCase(), panel).toContain(words);
     expect(panels[panel]!.facts.map((f) => f.text.toLowerCase()).join(' '), panel).toContain(words);
   }
   // The picture of the hunt is light until it starts.
   expect(plain(partOf('hunt'))).not.toContain('dark');
+  // The first two pictures have seven platypuses, and the panels say which one is ours.
+  for (const id of ['dry', 'zoo']) expect(panels[id]!.ours, id).toContain('The yellow rings are round our platypus.');
+  // Nobody we have read says that he has gone, or that he is still there.
+  expect(panels.find!.ours).toContain(`does not say if our platypus is one of the ${study.now.about}`);
   // Without the study’s data every place shines in chapter 6, which is not what was heard.
   expect(panels.silence!.ours).toContain('does not show which of them heard him last');
 });

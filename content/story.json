@@ -25,14 +25,14 @@
       },
       {
         "id": "dry-seven",
-        "text": "Seven platypuses were caught in three ponds on 27 December 2019.",
+        "text": "Seven platypuses were caught in three ponds on 27 December 2019. Our platypus was one of them.",
         "authors": "Bino, Hawke, Lind, Cory and May",
         "year": 2026,
         "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
         "url": "https://doi.org/10.1071/MF26034",
-        "where": "Materials and methods, Rescue, captive holding and condition data",
+        "where": "Materials and methods, Rescue, captive holding and condition data; Table 1",
         "label": "Peer-reviewed study",
-        "checked": "2026-12-25"
+        "checked": "2026-12-26"
       },
       {
         "id": "dry-evening",
@@ -46,7 +46,7 @@
         "checked": "2026-12-25"
       }
     ],
-    "ours": "The pond is our drawing. It is not the shape of a real pond, and nobody measured how fast it shrank."
+    "ours": "The pond is our drawing. It is not the shape of a real pond, and nobody measured how fast it shrank. The yellow rings are round our platypus."
   },
   "zoo": {
     "facts": [
@@ -211,6 +211,17 @@
         "where": "Materials and methods, Rescue, captive holding and condition data",
         "label": "Peer-reviewed study",
         "checked": "2026-12-25"
+      },
+      {
+        "id": "home-heard",
+        "text": "The study says that listening posts heard all five platypuses on the day they were let go.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Results, Survival, body condition and repatriation outcomes",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-26"
       }
     ],
     "ours": "The pond is our drawing, not a real one. All five had a tag, but we only drew his."
@@ -254,6 +265,17 @@
         "where": "Results, movement networks; Table 1",
         "label": "Peer-reviewed study",
         "checked": "2026-12-25"
+      },
+      {
+        "id": "wander-why",
+        "text": "The scientists say that our platypus may have been looking for a mate, guarding his home, or finding food in his own way.",
+        "authors": "Bino, Hawke, Lind, Cory and May",
+        "year": 2026,
+        "title": "Rescue, return and re-establishment: movement ecology of repatriated platypuses following a drought-driven emergency rescue",
+        "url": "https://doi.org/10.1071/MF26034",
+        "where": "Discussion, Habitat-type context: lentic v. lotic comparison; Discussion, Behavioural state dynamics and temporal patterns",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-26"
       },
       {
         "id": "wander-stay",
@@ -341,7 +363,7 @@
         "checked": "2026-12-25"
       }
     ],
-    "ours": "The pond and the evening are our drawing. No real platypus was watched for it."
+    "ours": "The pond and the evening are our drawing. No real platypus was watched for it. The news story does not say if our platypus is one of the 20."
   },
   "spot": {
     "facts": [

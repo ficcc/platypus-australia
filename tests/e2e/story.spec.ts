@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { emptySpot } from '../../site/src/draw/map.ts';
 import { countDrawing, drawn, faint, LIT, mapIn, openStory, shining, shutOut, spotsIn, toPart, withAddressBar } from './helpers.ts';
 import { duskBox } from '../../site/src/draw/dusk.ts';
-import { pondBox } from '../../site/src/draw/pond.ts';
+import { pondBox, reachOf, SQUASH } from '../../site/src/draw/pond.ts';
 
 /* The parts, chapters and sentences come from the page itself, so every new chapter is tested as soon as it is written. */
 const html = readFileSync('site/story.html', 'utf8');
@@ -62,13 +62,48 @@ test('the pond shrinks as the page scrolls, and where the water was there is dry
   await expect.poll(async () => { const [r, g] = await pixel(page, 'dry', ...spot); return r! > g! + 8; }).toBe(true);
 });
 
+/** How many dots of a picture are the yellow of his rings: near the middle of the water, where he swims, and further out, where only the others do. */
+const yellow = (page: Page, id: string, { x, y, r }: { x: number; y: number; r: number }) => page.locator(`[data-part="${id}"] .scene`).evaluate((c: HTMLCanvasElement, [x, y, wide, high]) => {
+  const k = c.width / c.clientWidth;
+  const [across, down] = [Math.round(2 * wide! * k), Math.round(2 * high! * k)];
+  const { data } = c.getContext('2d')!.getImageData((x! - wide!) * k, (y! - high!) * k, across, down);
+  const found = { his: 0, others: 0 };
+  for (let i = 0; i < data.length; i += 4) {
+    const [red, green, blue] = [data[i]!, data[i + 1]!, data[i + 2]!];
+    // A brown back is much redder, and the other rings are nearly white.
+    if (red < 100 || green - blue < 45 || Math.abs(red - green) > 34) continue;
+    const far = Math.hypot((2 * ((i / 4) % across)) / across - 1, (2 * Math.floor(i / 4 / across)) / down - 1);
+    // Between the outermost of his rings and the bank.
+    if (far < 0.42) found.his++; else if (far > 0.71 && far < 0.76) found.others++;
+  }
+  return found;
+}, [x, y, r, r * SQUASH] as const);
+test('our platypus has his yellow rings from the first picture on, and nobody else has them', async ({ page }) => {
+  await openStory(page);
+  const { width, height } = page.viewportSize()!;
+  const pond = pondBox(width, height);
+  // The pond gets smaller, and he stays in the middle of it. At the zoo he has the same rings. They have to be strong enough to find him by.
+  for (const [id, p, reach, strong] of [['dry', 0, 1, 2.1], ['dry', 0.38, reachOf(0.5), 2.1], ['dry', 0.75, reachOf(0.05), 1.1], ['zoo', 0, 0.9, 2.1]] as const) {
+    const water = { ...pond, r: pond.r * reach };
+    await toPart(page, id, p);
+    await expect.poll(async () => (await yellow(page, id, water)).his, { message: `${id} at ${p}` }).toBeGreaterThan(strong * pond.r);
+    expect((await yellow(page, id, water)).others, `${id} at ${p}`).toBe(0);
+  }
+  // He is the last to leave.
+  const puddle = { ...pond, r: pond.r * reachOf(0.05) };
+  await toPart(page, 'dry', 0.9);
+  await expect.poll(async () => (await yellow(page, 'dry', puddle)).his).toBeGreaterThan(pond.r * 0.5);
+  await toPart(page, 'dry', 1);
+  await expect.poll(async () => (await yellow(page, 'dry', puddle)).his).toBe(0);
+});
+
 const ELEVEN = Array.from({ length: 11 }, () => ({ name: '' }));
 test('chapter 5 says only what everybody may know: eleven places, all of which heard him, and one female who stays', async ({ page }) => {
   // The game needs the study’s data. A link to it opens its chapter.
   await openStory(page, '#guess');
   expect(await seen(page)).toEqual(['This is where he lives.']);
   await expect(page.locator('#now-at')).toHaveText('Chapter 5: The wanderer');
-  await expect(page.locator('[data-part="wander"] .beat')).toHaveCount(3);
+  await expect(page.locator('[data-part="wander"] .beat')).toHaveCount(4);
   await expect(page.locator('[data-part="wander"] .note')).toHaveText('Eleven circles for eleven places. This is not a map.');
   await expect(page.locator('#week, .weeks, [data-part="guess"]')).toHaveCount(0);
   const lights = () => shining(page.locator('[data-part="wander"] .scene'), ELEVEN);
@@ -78,6 +113,8 @@ test('chapter 5 says only what everybody may know: eleven places, all of which h
   await expect.poll(async () => (await lights()).filter((v) => v > 120).length).toBe(11);
   const all = await lights();
   expect(Math.max(...all) - Math.min(...all)).toBeLessThan(12);
+  // They are lit when the words say so, and still when the words ask why.
+  for (const p of [0.33, 0.7]) { await toPart(page, 'wander', p); await expect.poll(async () => (await lights()).filter((v) => v > 120).length, { message: `at ${p}` }).toBe(11); }
   await toPart(page, 'wander', 0.95);
   await expect.poll(async () => (await lights()).filter((v) => v > 60).length).toBe(0);
   await page.goto('/index.html');

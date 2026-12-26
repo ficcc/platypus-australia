@@ -99,7 +99,8 @@ export function yearPainters({ places = NAMELESS, weeks, neighbour }: HeardFile)
       drawPlaces(g, { spots: laid.spots, names: laid.names, glow: laid.glow, lit: ease(p < 0.09 ? places.map(() => 0) : lightsOf(weeks[now]!), time, calm), fresh, hers: hers < 0 ? undefined : { place: hers, there: rise(0.49, 0.51, p) * (1 - rise(0.7, 0.72, p)) }, dark: 0, time, calm });
       return;
     }
-    const [all, her] = [rise(0.32, 0.42, p), rise(0.66, 0.75, p)];
+    // All are lit when the words say that he gets about, and stay so while they ask why.
+    const [all, her] = [rise(0.23, 0.31, p), rise(0.72, 0.79, p)];
     drawPlaces(g, { spots: laid.spots, glow: laid.glow, lit: places.map(() => all * mix(1, 0.2, her)), hers: { place: HERS, there: her }, dark: 0, posts: true, time, calm });
     drawHim(g, laid, { there: mix(1, 0.45, her), light: all * (1 - her), time, calm });
     if (her > 0) drawHer(g, laid.spots[HERS]!, her, time);

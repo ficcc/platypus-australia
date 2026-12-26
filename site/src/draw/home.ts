@@ -1,6 +1,6 @@
 import { clamp, mix, rise } from './canvas.ts';
 import { drawFromAbove } from './creatures.ts';
-import { allWater, drawPond, drawRings, drawWater, pondBox, SQUASH, swimmersIn } from './pond.ts';
+import { allWater, drawPond, drawRings, drawWater, pondBox, SQUASH, swimmersIn, YELLOW } from './pond.ts';
 
 type Ctx = CanvasRenderingContext2D;
 type Size = { w: number; h: number };
@@ -16,7 +16,6 @@ export interface HomeLook {
 }
 
 const TAU = Math.PI * 2;
-const YELLOW = '255 210 74';
 const CLOSEST = 5;
 /** Which of the seven places in the pond are taken now. Ours is the first, in the middle. */
 const FIVE = [0, 1, 3, 4, 5];

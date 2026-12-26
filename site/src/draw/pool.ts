@@ -1,7 +1,7 @@
 import { mix, rise, scatter } from './canvas.ts';
 import { drawFromAbove, drawShrimp } from './creatures.ts';
 import { keep } from './keep.ts';
-import { drawRings, pondBox, SQUASH, swimmersIn, type Box } from './pond.ts';
+import { drawHisRings, drawRings, pondBox, SQUASH, swimmersIn, type Box } from './pond.ts';
 
 type Ctx = CanvasRenderingContext2D;
 type Size = { w: number; h: number };
@@ -146,7 +146,7 @@ export function drawPool(ctx: Ctx, { w, h }: Size, { gone, grown, time, alone }:
     }
     if (left >= 1) continue;
     const size = long * (1 + 0.2 * (place < 0 ? grown : 0));
-    drawRings(ctx, px, py, size * 0.95, time + i * 0.37, 1 - left, i === 0 ? '255 210 74' : undefined);
+    (i === 0 ? drawHisRings : drawRings)(ctx, px, py, size * 0.95, time + i * 0.37, 1 - left);
     ctx.globalAlpha = 1 - left;
     drawFromAbove(ctx, { x: px, y: py, angle: Math.atan2(Math.sin(s.angle) * SQUASH, Math.cos(s.angle)), scale: size / 64, time: time + i });
     ctx.globalAlpha = 1;

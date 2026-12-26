@@ -10,7 +10,7 @@ export type Box = { x: number; y: number; r: number };
 export interface PondLook {
   /** From 0, empty and cracked, to 1, full. */
   level: number;
-  /** How many platypuses are in it. Part of one is a platypus on its way out. */
+  /** How many platypuses are in it. Part of one is a platypus on its way out. The first is ours, and he is the last to leave. */
   platypuses: number;
   time: number;
   /** How green the land is after rain, 0 to 1. */
@@ -220,17 +220,21 @@ export function drawWater(ctx: Ctx, box: Box, k: number, time: number): void {
   }
 }
 
+/** The rings round our platypus have a colour of their own, in every chapter. */
+export const YELLOW = '255 210 74';
 /** Rings that spread from a spot on the water, and fade. */
-export function drawRings(ctx: Ctx, x: number, y: number, size: number, time: number, light: number, colour = '255 250 226', squash = SQUASH): void {
+export function drawRings(ctx: Ctx, x: number, y: number, size: number, time: number, light: number, colour = '255 250 226', squash = SQUASH, thick = 1): void {
   for (let i = 0; i < 3; i++) {
     const t = (time * 0.3 + i / 3) % 1;
     ctx.beginPath();
     ctx.ellipse(x, y, size * (0.25 + t * 0.75), size * (0.25 + t * 0.75) * squash, 0, 0, TAU);
     ctx.strokeStyle = `rgb(${colour} / ${(1 - t) * rise(0, 0.15, t) * light})`;
-    ctx.lineWidth = Math.max(1.2, size * 0.035);
+    ctx.lineWidth = Math.max(1.2, size * 0.035) * thick;
     ctx.stroke();
   }
 }
+/** The rings round our platypus, among the others: stronger than theirs, so that a child can find him. */
+export const drawHisRings = (ctx: Ctx, x: number, y: number, size: number, time: number, light: number): void => drawRings(ctx, x, y, size * 1.1, time, light * 1.4, YELLOW, SQUASH, 1.9);
 
 /** Where each of the seven swims: one in the middle and six round it, each in its own slow loop. They get closer together as the water goes. */
 export function swimmersIn(k: number, time: number): { x: number; y: number; angle: number }[] {
@@ -261,11 +265,12 @@ export function drawPond(ctx: Ctx, { w, h }: Size, { level, platypuses, time, lu
   if (k <= 0) return;
   drawWater(ctx, box, k, time);
   const long = Math.min(62 * (r / 340) ** 0.6, r * k * 0.52);
-  for (const [i, s] of swimmersIn(k, time).entries()) {
+  // Ours comes last, so that no other rings cover his.
+  for (const [i, s] of [...swimmersIn(k, time).entries()].reverse()) {
     const there = clamp(platypuses - i);
     if (there <= 0) continue;
     const [px, py] = [x + s.x * r, y + s.y * r * SQUASH];
-    drawRings(ctx, px, py, long * 0.95, time + i * 0.37, there);
+    (i === 0 ? drawHisRings : drawRings)(ctx, px, py, long * 0.95, time + i * 0.37, there);
     ctx.globalAlpha = there;
     drawFromAbove(ctx, { x: px, y: py, angle: Math.atan2(Math.sin(s.angle) * SQUASH, Math.cos(s.angle)), scale: long / 64, time: time + i });
     ctx.globalAlpha = 1;
