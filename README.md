@@ -4,7 +4,7 @@
 
 A free website for children aged 7 to 12. It has a platypus in 3D to spin around, and the true story of one platypus who was rescued from a drought in 2019 and went home again. Every fact links to its source.
 
-It is a sister of [Humpback whales around Australia](https://ficcc.github.io/humpbacks-australia/).
+It is a sister of [Humpback whales around Australia](https://ficcc.github.io/humpbacks-australia/) and [The wombat who moved in](https://ficcc.github.io/wombat-australia/).
 
 ## What it shows
 

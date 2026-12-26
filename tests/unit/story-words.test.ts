@@ -77,6 +77,7 @@ test('the end says what to do, and where to go next', () => {
   expect(doors).toEqual([
     ['Tell the platy-project', 'https://www.acf.org.au/platy-project'],
     ['Meet a whale', 'https://ficcc.github.io/humpbacks-australia/'],
+    ['Meet a wombat', 'https://ficcc.github.io/wombat-australia/'],
     ['Back to the chapters', 'index.html#chapters'],
   ]);
 });

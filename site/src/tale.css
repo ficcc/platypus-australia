@@ -143,6 +143,14 @@
   .tall .note.started { opacity: 0; }
   .tall .foot { margin-top: 4px; }
   .tall .foot.doors { margin-top: 8px; padding-bottom: 4px; }
+  /* The last card has links under its words, so it is wider. */
+  .tall #end .card { width: min(540px, 60vw); }
+}
+/* On low screens the last card leaves out the way back to the chapters: "Games" in the menu above it goes there too. */
+@media (max-height: 599px) and (orientation: landscape), (max-height: 520px) {
+  .tall .doors a:last-child { display: none; }
+  .tall .foot.doors { column-gap: 12px; font-size: 15px; }
+  .tall .doors .go { min-height: 44px; padding: 10px 14px; }
 }
 @media (max-height: 349px) and (orientation: landscape) {
   /* There is room for one line above the words, and for headings of one line. Some devices draw letters a little wider. */

@@ -62,6 +62,7 @@ test('curious people can get to the sources and to the whale', async ({ page }) 
   await expect(more.getByRole('link', { name: 'Sources' })).toHaveAttribute('href', 'sources.html');
   await expect(more).toContainText('Where every fact comes from.');
   await expect(more.getByRole('link', { name: 'Meet a whale who swam 6,200 km' })).toHaveAttribute('href', 'https://ficcc.github.io/humpbacks-australia/');
+  await expect(more.getByRole('link', { name: 'Meet a wombat who moved in' })).toHaveAttribute('href', 'https://ficcc.github.io/wombat-australia/');
 });
 
 test('the cards leave no gap at the end of a row', async ({ page }) => {
